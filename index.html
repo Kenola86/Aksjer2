@@ -959,7 +959,7 @@
           <td class="num">${price !== null ? fmtNOK(price) : "–"}</td>
           <td>
             <div style="display:flex;flex-direction:column;gap:4px;min-width:108px;">
-              <span class="badge ${recClass}" style="text-align:center;">${rec}</span>
+              <span class="badge ${recClass}" style="text-align:center;">${rec}${q && q.analystCount ? ` (${q.analystCount})` : ""}</span>
               <select onchange="updateField('${h.id}', 'recommendation', this.value)" style="padding:3px 6px;font-size:0.76rem;">
                 <option value="Sterk kjøp" ${rec === "Sterk kjøp" ? "selected" : ""}>Sterk kjøp</option>
                 <option value="Kjøp" ${rec === "Kjøp" ? "selected" : ""}>Kjøp</option>
@@ -1076,6 +1076,12 @@
         const data = await res.json();
         if (data.quotes) {
           state.quotes = { ...state.quotes, ...data.quotes };
+          state.holdings.forEach(h => {
+            const q = data.quotes[h.symbol];
+            if (!q) return;
+            if (q.recommendation) h.recommendation = q.recommendation;
+            if (typeof q.targetPrice === "number") h.targetPrice = q.targetPrice;
+          });
           state.quotesUpdatedAt = Date.now();
           saveState();
         }

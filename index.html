@@ -1008,7 +1008,7 @@
         const val = price !== null ? h.shares * price : null;
 
         const cellHtml = (p) => {
-          const ref = q?.perf?.[p]?.refPrice;
+          const ref = (p === 'day' && typeof q?.previousClose === 'number' && q.previousClose > 0) ? q.previousClose : q?.perf?.[p]?.refPrice;
           if (price === null || typeof ref !== "number" || ref <= 0) {
             return `<td class="num perf-cell">–</td>`;
           }
@@ -1255,7 +1255,7 @@
       errEl.textContent = "";
 
       try {
-        const res = await fetch(`/.netlify/functions/quotes?symbols=${encodeURIComponent(symbols.join(","))}`);
+        const res = await fetch(`/.netlify/functions/quotes?force=1&symbols=${encodeURIComponent(symbols.join(","))}`);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         if (data.quotes) {

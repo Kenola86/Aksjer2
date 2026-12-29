@@ -316,6 +316,40 @@
       border-radius: 3px;
       margin-right: 5px;
     }
+    .perf-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .perf-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .perf-title {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .perf-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      padding: 2px 0;
+    }
+    .perf-cell {
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .perf-sub {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--muted);
+      font-weight: 400;
+    }
     .pos { color: var(--ok); }
     .neg { color: var(--danger); }
     .links-list {
@@ -405,6 +439,30 @@
         <span><span class="dot seg-k"></span>Kenneth</span>
         <span><span class="dot seg-m"></span>Marielle</span>
         <span><span class="dot seg-u"></span>Ufordelt</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="controls-row" style="margin-bottom:10px;">
+        <h2 style="margin:0;font-size:1.1rem;">Porteføljeutvikling (dag, uke, måned og år)</h2>
+        <span style="font-size:0.78rem;color:var(--muted);">Beregnet fra siste kurs vs. historisk sluttkurs (Yahoo Finance 1Y)</span>
+      </div>
+      <div id="perfSummaryGrid" class="perf-grid"></div>
+      <div class="table-wrap">
+        <table style="min-width:760px;">
+          <thead>
+            <tr>
+              <th>Aksje</th>
+              <th>Eier</th>
+              <th class="num">Verdi nå</th>
+              <th class="num">1 dag</th>
+              <th class="num">1 uke (7 d)</th>
+              <th class="num">1 måned (30 d)</th>
+              <th class="num">1 år (365 d)</th>
+            </tr>
+          </thead>
+          <tbody id="perfTableBody"></tbody>
+        </table>
       </div>
     </div>
 
@@ -632,7 +690,8 @@
       ownerFilter: "Alle",
       holdings: [],
       quotes: {},
-      quotesUpdatedAt: null
+      quotesUpdatedAt: null,
+      cloudUpdatedAt: null
     };
 
     let newSelectedMonths = [4];
@@ -673,6 +732,7 @@
         state.scenario = Number(parsed.scenario) || 1;
         state.quotes = (parsed.quotes && Object.keys(parsed.quotes).length) ? parsed.quotes : structuredClone(INITIAL_QUOTES);
         state.quotesUpdatedAt = parsed.quotesUpdatedAt || null;
+        state.cloudUpdatedAt = parsed.cloudUpdatedAt || null;
       } catch (e) {
         state.holdings = structuredClone(DEFAULT_HOLDINGS);
       }
@@ -682,12 +742,16 @@
     async function loadFromCloud() {
       const statusEl = document.getElementById("quoteStatus");
       try {
-        const res = await fetch("/.netlify/functions/state", { cache: "no-store" });
-        if (!res.ok) return false;
+        const res = await fetch("/.netlify/functions/state?_=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) {
+          statusEl.textContent = "Kunne ikke synkronisere fra skyen (HTTP " + res.status + ").";
+          return false;
+        }
         const data = await res.json();
         if (data.exists && data.state && Array.isArray(data.state.holdings)) {
           state.holdings = data.state.holdings;
           state.scenario = Number(data.state.scenario) || 1;
+          state.cloudUpdatedAt = data.state.updatedAt || null;
           saveState(false, true);
           render();
           statusEl.textContent = "Synkronisert fra skyen (" + new Date(data.state.updatedAt).toLocaleTimeString("nb-NO") + ").";
@@ -695,6 +759,7 @@
         }
         return false;
       } catch (e) {
+        statusEl.textContent = "Nettverksfeil ved synkronisering fra skyen.";
         return false;
       }
     }
@@ -708,18 +773,35 @@
           body: JSON.stringify({
             schemaVersion: SCHEMA_VERSION,
             scenario: state.scenario,
-            holdings: state.holdings
+            holdings: state.holdings,
+            baseUpdatedAt: state.cloudUpdatedAt
           })
         });
+        if (res.status === 409) {
+          const conflictData = await res.json();
+          if (conflictData.state && Array.isArray(conflictData.state.holdings)) {
+            state.holdings = conflictData.state.holdings;
+            state.scenario = Number(conflictData.state.scenario) || 1;
+            state.cloudUpdatedAt = conflictData.state.updatedAt || null;
+            saveState(false, true);
+            render();
+          }
+          statusEl.textContent = "Skyen hadde nyere endringer – hentet nyeste versjon i stedet for å overskrive.";
+          return false;
+        }
         if (!res.ok) throw new Error("HTTP " + res.status);
         const data = await res.json();
+        state.cloudUpdatedAt = data.updatedAt || state.cloudUpdatedAt;
+        saveState(false, true);
         if (showMessage) {
           statusEl.textContent = "Lagret og synkronisert til skyen (" + new Date(data.updatedAt).toLocaleTimeString("nb-NO") + ").";
         }
+        return true;
       } catch (err) {
         if (showMessage) {
-          statusEl.textContent = "Lagret lokalt (sky-synk utilgjengelig akkurat nå).";
+          statusEl.textContent = "Lagret lokalt (sky-synk feilet: " + err.message + ").";
         }
+        return false;
       }
     }
 
@@ -730,7 +812,8 @@
         scenario: state.scenario,
         holdings: state.holdings,
         quotes: state.quotes,
-        quotesUpdatedAt: state.quotesUpdatedAt
+        quotesUpdatedAt: state.quotesUpdatedAt,
+        cloudUpdatedAt: state.cloudUpdatedAt
       }));
       if (showAlert) {
         document.getElementById("quoteStatus").textContent = "Endringer lagret lokalt – synkroniserer…";
@@ -847,6 +930,106 @@
       }
       saveState();
       render();
+    }
+
+
+    function fmtChangeNOK(n) {
+      if (n === null || n === undefined || Number.isNaN(n)) return "–";
+      const sign = n > 0 ? "+" : "";
+      return sign + new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(n) + " kr";
+    }
+
+    function fmtChangePct(n) {
+      if (n === null || n === undefined || Number.isNaN(n)) return "–";
+      const sign = n > 0 ? "+" : "";
+      return sign + new Intl.NumberFormat("nb-NO", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(n) + " %";
+    }
+
+    function renderPerformance() {
+      const grid = document.getElementById("perfSummaryGrid");
+      const tbody = document.getElementById("perfTableBody");
+      if (!grid || !tbody) return;
+
+      const buckets = ["Totalt", "Kenneth", "Marielle", "Ufordelt"];
+      const periods = ["day", "week", "month", "year"];
+      const periodLabels = { day: "1 dag", week: "1 uke", month: "1 måned", year: "1 år" };
+
+      const agg = {};
+      buckets.forEach(b => {
+        agg[b] = { value: 0, day: { ref: 0, diff: 0 }, week: { ref: 0, diff: 0 }, month: { ref: 0, diff: 0 }, year: { ref: 0, diff: 0 } };
+      });
+
+      const filtered = state.ownerFilter === "Alle"
+        ? state.holdings
+        : state.holdings.filter(h => h.owner === state.ownerFilter);
+
+      state.holdings.forEach(h => {
+        const q = state.quotes[h.symbol];
+        if (!q || typeof q.price !== "number") return;
+        const val = h.shares * q.price;
+        const owners = ["Totalt", h.owner];
+        owners.forEach(o => {
+          if (!agg[o]) return;
+          agg[o].value += val;
+          periods.forEach(p => {
+            const ref = q.perf?.[p]?.refPrice;
+            if (typeof ref === "number" && ref > 0) {
+              const refVal = h.shares * ref;
+              agg[o][p].ref += refVal;
+              agg[o][p].diff += (val - refVal);
+            }
+          });
+        });
+      });
+
+      grid.innerHTML = "";
+      buckets.forEach(b => {
+        if (b === "Ufordelt" && agg[b].value === 0) return;
+        const box = document.createElement("div");
+        box.className = "perf-box";
+        const rowsHtml = periods.map(p => {
+          const ref = agg[b][p].ref;
+          const diff = agg[b][p].diff;
+          const pct = ref > 0 ? (diff / ref) * 100 : null;
+          const cls = pct === null ? "" : (diff >= 0 ? "pos" : "neg");
+          return `<div class="perf-row">
+            <span>${periodLabels[p]}</span>
+            <span class="${cls}"><strong>${pct !== null ? fmtChangePct(pct) : "–"}</strong> (${ref > 0 ? fmtChangeNOK(diff) : "–"})</span>
+          </div>`;
+        }).join("");
+        box.innerHTML = `<div class="perf-title">${b} · ${fmtNOK(agg[b].value)}</div>${rowsHtml}`;
+        grid.appendChild(box);
+      });
+
+      tbody.innerHTML = "";
+      filtered.forEach(h => {
+        const q = state.quotes[h.symbol];
+        const price = q && typeof q.price === "number" ? q.price : null;
+        const val = price !== null ? h.shares * price : null;
+
+        const cellHtml = (p) => {
+          const ref = q?.perf?.[p]?.refPrice;
+          if (price === null || typeof ref !== "number" || ref <= 0) {
+            return `<td class="num perf-cell">–</td>`;
+          }
+          const diff = h.shares * (price - ref);
+          const pct = ((price - ref) / ref) * 100;
+          const cls = diff >= 0 ? "pos" : "neg";
+          return `<td class="num perf-cell ${cls}"><strong>${fmtChangePct(pct)}</strong><span class="perf-sub">${fmtChangeNOK(diff)}</span></td>`;
+        };
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${h.name}</strong><div style="font-size:0.75rem;color:var(--muted);">${h.symbol}</div></td>
+          <td><span class="badge badge-${h.owner.toLowerCase()}">${h.owner}</span></td>
+          <td class="num">${val !== null ? fmtNOK(val) : "–"}</td>
+          ${cellHtml("day")}
+          ${cellHtml("week")}
+          ${cellHtml("month")}
+          ${cellHtml("year")}
+        `;
+        tbody.appendChild(tr);
+      });
     }
 
     function render() {
@@ -1004,6 +1187,7 @@
         chart.appendChild(col);
       });
 
+      renderPerformance();
       if (state.quotesUpdatedAt) {
         const mins = Math.max(0, Math.round((Date.now() - state.quotesUpdatedAt) / 60000));
         document.getElementById("quoteStatus").textContent = `Siste kursoppdatering: for ${mins} min siden.`;
@@ -1083,7 +1267,7 @@
             if (typeof q.targetPrice === "number") h.targetPrice = q.targetPrice;
           });
           state.quotesUpdatedAt = Date.now();
-          saveState();
+          saveState(false, true);
         }
         if (Array.isArray(data.errors) && data.errors.length) {
           errEl.textContent = "Kunne ikke hente: " + data.errors.map(e => `${e.symbol} (${e.error})`).join(", ");

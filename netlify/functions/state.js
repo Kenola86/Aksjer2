@@ -1,6 +1,6 @@
 // Netlify Function: netlify/functions/state.js
-// Lagrer og henter porteføljen i Netlify Blobs slik at PC og mobil deler samme data.
-// Krever at Netlify Blobs er tilgjengelig i site/miljøet (automatisk på Netlify).
+// Lagrer og henter porteføljen i Netlify Blobs med tidsstempel-sjekk (konfliktvern).
+// Hindrer at en enhet med eldre data overskriver nyere endringer fra PC/mobil.
 
 const STORE_NAME = "aksjer-oversikt-store";
 const KEY = "portfolio-state-v2";
@@ -8,7 +8,7 @@ const KEY = "portfolio-state-v2";
 exports.handler = async (event) => {
   const headers = {
     "Content-Type": "application/json",
-    "Cache-Control": "no-store"
+    "Cache-Control": "no-store, no-cache, must-revalidate"
   };
 
   try {
@@ -41,6 +41,24 @@ exports.handler = async (event) => {
         };
       }
 
+      const existing = await store.get(KEY, { type: "json" });
+      const existingMs = existing?.updatedAt ? Date.parse(existing.updatedAt) : 0;
+      const clientBaseMs = payload.baseUpdatedAt ? Date.parse(payload.baseUpdatedAt) : 0;
+
+      // Konfliktvern: Hvis skyen har nyere endringer enn det klienten bygde på,
+      // returner 409 Conflict sammen med nyeste sky-state (med mindre force: true).
+      if (!payload.force && existing && existingMs > 0 && clientBaseMs > 0 && existingMs > clientBaseMs) {
+        return {
+          statusCode: 409,
+          headers,
+          body: JSON.stringify({
+            conflict: true,
+            message: "Skyen har nyere endringer enn enheten din. Synkroniserer nyeste versjon.",
+            state: existing
+          })
+        };
+      }
+
       const toSave = {
         schemaVersion: 2,
         scenario: Number(payload.scenario) || 1,
@@ -52,7 +70,7 @@ exports.handler = async (event) => {
       return {
         statusCode: 200,
         headers,
-        body: JSON.stringify({ ok: true, updatedAt: toSave.updatedAt })
+        body: JSON.stringify({ ok: true, updatedAt: toSave.updatedAt, state: toSave })
       };
     }
 

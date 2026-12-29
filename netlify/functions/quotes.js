@@ -99,18 +99,33 @@ async function fetchYahooChartRange(symbol, range = "1y") {
       const adjCloses = result?.indicators?.adjclose?.[0]?.adjclose || [];
       const closes = rawCloses.some(v => typeof v === "number" && !Number.isNaN(v)) ? rawCloses : adjCloses;
 
-      let prevDay = typeof meta.chartPreviousClose === "number" && meta.chartPreviousClose > 0
-        ? meta.chartPreviousClose
-        : (typeof meta.previousClose === "number" && meta.previousClose > 0 ? meta.previousClose : null);
-
-      if (prevDay === null && closes.length >= 2) {
-        for (let i = closes.length - 2; i >= 0; i--) {
-          const c = closes[i];
-          if (typeof c === "number" && !Number.isNaN(c) && c > 0) {
-            prevDay = c;
-            break;
-          }
+      // Finn siste gyldige sluttkurs i tidsserien som er forskjellig fra dagens/siste bar hvis markedet er åpent,
+      // eller nest siste sluttkurs (forrige handelsdag) for å unngå feil fra meta.chartPreviousClose.
+      let lastSeriesClose = null;
+      let prevSeriesClose = null;
+      for (let i = closes.length - 1; i >= 0; i--) {
+        const c = closes[i];
+        if (typeof c !== "number" || Number.isNaN(c) || c <= 0) continue;
+        if (lastSeriesClose === null) {
+          lastSeriesClose = c;
+        } else if (prevSeriesClose === null) {
+          prevSeriesClose = c;
+          break;
         }
+      }
+
+      // Hvis siste bar i 1y-serien har samme kurs som regularMarketPrice (børsen er stengt eller bar er lukket),
+      // er forrige handelsdag prevSeriesClose. Hvis regularMarketPrice er nyere intradag-kurs, er lastSeriesClose gårsdagens slutt.
+      const metaPrev = (typeof meta.previousClose === "number" && meta.previousClose > 0) ? meta.previousClose : null;
+      let prevDay = null;
+      if (lastSeriesClose !== null && Math.abs(price - lastSeriesClose) < 1e-6 && prevSeriesClose !== null) {
+        prevDay = prevSeriesClose;
+      } else if (lastSeriesClose !== null && Math.abs(price - lastSeriesClose) >= 1e-6) {
+        prevDay = lastSeriesClose;
+      } else if (metaPrev !== null) {
+        prevDay = metaPrev;
+      } else if (typeof meta.chartPreviousClose === "number" && meta.chartPreviousClose > 0) {
+        prevDay = meta.chartPreviousClose;
       }
 
       const prevWeek = findCloseDaysAgo(timestamps, closes, 7, prevDay);

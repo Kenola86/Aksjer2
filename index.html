@@ -1008,7 +1008,7 @@
         const val = price !== null ? h.shares * price : null;
 
         const cellHtml = (p) => {
-          const ref = (p === 'day' && typeof q?.previousClose === 'number' && q.previousClose > 0) ? q.previousClose : q?.perf?.[p]?.refPrice;
+          const ref = (typeof q?.perf?.[p]?.refPrice === 'number' && q.perf[p].refPrice > 0) ? q.perf[p].refPrice : ((p === 'day' && typeof q?.previousClose === 'number' && q.previousClose > 0) ? q.previousClose : null);
           if (price === null || typeof ref !== "number" || ref <= 0) {
             return `<td class="num perf-cell">–</td>`;
           }

@@ -256,6 +256,10 @@
     .badge-kenneth { background: rgba(2, 132, 199, 0.15); color: var(--kenneth); }
     .badge-marielle { background: rgba(219, 39, 119, 0.15); color: var(--marielle); }
     .badge-ufordelt { background: rgba(148, 163, 184, 0.22); color: var(--muted); }
+    .badge-buy { background: rgba(21, 128, 61, 0.15); color: var(--ok); }
+    .badge-hold { background: rgba(202, 138, 4, 0.18); color: #a16207; }
+    .badge-sell { background: rgba(220, 38, 38, 0.15); color: var(--danger); }
+    .badge-none { background: rgba(148, 163, 184, 0.22); color: var(--muted); }
 
     .chart {
       display: grid;
@@ -448,6 +452,20 @@
             <option value="innbetalt">Tilbakebetaling innbetalt kapital</option>
           </select>
         </div>
+        <div>
+          <label for="newRec">Anbefaling</label>
+          <select id="newRec">
+            <option value="Ingen">Ingen</option>
+            <option value="Sterk kjøp">Sterk kjøp</option>
+            <option value="Kjøp">Kjøp</option>
+            <option value="Hold">Hold</option>
+            <option value="Selg">Selg</option>
+          </select>
+        </div>
+        <div>
+          <label for="newTarget">Kursmål (kr)</label>
+          <input id="newTarget" type="number" min="0" step="0.01" placeholder="f.eks. 45.00" />
+        </div>
       </div>
       <label>Forventede utbyttemåneder</label>
       <div id="newMonthChips" class="month-chips" style="margin-bottom:12px;"></div>
@@ -477,6 +495,9 @@
               <th class="num">Antall</th>
               <th class="num">Kr/aksje</th>
               <th class="num">Siste kurs</th>
+              <th>Anbefaling</th>
+              <th class="num">Kursmål</th>
+              <th class="num">Oppside</th>
               <th class="num">Yield</th>
               <th class="num">Estimert (brutto)</th>
               <th>Utbyttemåneder</th>
@@ -513,13 +534,15 @@
       {
             "id": "enh-u",
             "symbol": "ENH.OL",
-            "name": "ENH",
+            "name": "SED Energy Holdings",
             "owner": "Ufordelt",
             "account": "ASK",
             "taxType": "utbytte",
             "shares": 4067,
             "dividendPerShare": 0,
-            "months": []
+            "months": [],
+            "recommendation": "Sterk kjøp",
+            "targetPrice": 8.50
       },
       {
             "id": "epr-u",
@@ -530,7 +553,9 @@
             "taxType": "utbytte",
             "shares": 124,
             "dividendPerShare": 0,
-            "months": []
+            "months": [],
+            "recommendation": "Ingen",
+            "targetPrice": null
       },
       {
             "id": "idex-u",
@@ -541,7 +566,9 @@
             "taxType": "utbytte",
             "shares": 1,
             "dividendPerShare": 0,
-            "months": []
+            "months": [],
+            "recommendation": "Ingen",
+            "targetPrice": null
       },
       {
             "id": "pen-u",
@@ -552,7 +579,9 @@
             "taxType": "innbetalt",
             "shares": 814,
             "dividendPerShare": 0,
-            "months": []
+            "months": [],
+            "recommendation": "Sterk kjøp",
+            "targetPrice": 45.60
       },
       {
             "id": "prot-u",
@@ -563,7 +592,9 @@
             "taxType": "utbytte",
             "shares": 21,
             "dividendPerShare": 0,
-            "months": []
+            "months": [],
+            "recommendation": "Hold",
+            "targetPrice": 557.50
       }
 ];
 
@@ -634,7 +665,9 @@
           taxType: h.taxType === "innbetalt" ? "innbetalt" : "utbytte",
           shares: Number(h.shares) || 0,
           dividendPerShare: Number(h.dividendPerShare) || 0,
-          months: Array.isArray(h.months) ? h.months.filter(m => m >= 1 && m <= 12) : []
+          months: Array.isArray(h.months) ? h.months.filter(m => m >= 1 && m <= 12) : [],
+          recommendation: ["Sterk kjøp", "Kjøp", "Hold", "Selg", "Ingen"].includes(h.recommendation) ? h.recommendation : "Ingen",
+          targetPrice: (h.targetPrice !== null && h.targetPrice !== undefined && h.targetPrice !== "") ? Number(h.targetPrice) : null
         }));
         state.holdings = migrated.length ? migrated : structuredClone(DEFAULT_HOLDINGS);
         state.scenario = Number(parsed.scenario) || 1;
@@ -750,6 +783,9 @@
       const taxType = document.getElementById("newTaxType").value;
       const shares = Number(document.getElementById("newShares").value) || 0;
       const dividendPerShare = Number(document.getElementById("newDiv").value) || 0;
+      const recommendation = document.getElementById("newRec").value || "Ingen";
+      const targetRaw = document.getElementById("newTarget").value;
+      const targetPrice = targetRaw !== "" ? Number(targetRaw) : null;
 
       if (!symbol) {
         alert("Skriv inn et symbol, f.eks. DNB.OL");
@@ -765,13 +801,17 @@
         taxType,
         shares,
         dividendPerShare,
-        months: [...newSelectedMonths]
+        months: [...newSelectedMonths],
+        recommendation,
+        targetPrice
       });
 
       document.getElementById("newSymbol").value = "";
       document.getElementById("newName").value = "";
       document.getElementById("newShares").value = "";
       document.getElementById("newDiv").value = "";
+      document.getElementById("newTarget").value = "";
+      document.getElementById("newRec").value = "Ingen";
       saveState();
       render();
     }
@@ -800,6 +840,8 @@
       if (!h) return;
       if (field === "shares" || field === "dividendPerShare") {
         h[field] = Number(value) || 0;
+      } else if (field === "targetPrice") {
+        h[field] = value === "" ? null : Number(value);
       } else {
         h[field] = value;
       }
@@ -878,6 +920,10 @@
         const price = q && typeof q.price === "number" ? q.price : null;
         const gross = h.shares * h.dividendPerShare * state.scenario;
         const yieldPct = price && price > 0 ? ((h.dividendPerShare * state.scenario) / price) * 100 : null;
+        const target = (h.targetPrice !== null && h.targetPrice !== undefined && !Number.isNaN(h.targetPrice)) ? Number(h.targetPrice) : null;
+        const upsidePct = (price && price > 0 && target && target > 0) ? ((target - price) / price) * 100 : null;
+        const rec = h.recommendation || "Ingen";
+        const recClass = (rec === "Sterk kjøp" || rec === "Kjøp") ? "badge-buy" : (rec === "Hold" ? "badge-hold" : (rec === "Selg" ? "badge-sell" : "badge-none"));
 
         const tr = document.createElement("tr");
         const chipsHtml = MONTHS.map((label, idx) => {
@@ -911,6 +957,20 @@
           <td class="num"><input type="number" min="0" step="1" value="${h.shares}" style="width:76px;text-align:right;" onchange="updateField('${h.id}', 'shares', this.value)" /></td>
           <td class="num"><input type="number" min="0" step="0.01" value="${h.dividendPerShare}" style="width:82px;text-align:right;" onchange="updateField('${h.id}', 'dividendPerShare', this.value)" /></td>
           <td class="num">${price !== null ? fmtNOK(price) : "–"}</td>
+          <td>
+            <div style="display:flex;flex-direction:column;gap:4px;min-width:108px;">
+              <span class="badge ${recClass}" style="text-align:center;">${rec}</span>
+              <select onchange="updateField('${h.id}', 'recommendation', this.value)" style="padding:3px 6px;font-size:0.76rem;">
+                <option value="Sterk kjøp" ${rec === "Sterk kjøp" ? "selected" : ""}>Sterk kjøp</option>
+                <option value="Kjøp" ${rec === "Kjøp" ? "selected" : ""}>Kjøp</option>
+                <option value="Hold" ${rec === "Hold" ? "selected" : ""}>Hold</option>
+                <option value="Selg" ${rec === "Selg" ? "selected" : ""}>Selg</option>
+                <option value="Ingen" ${rec === "Ingen" ? "selected" : ""}>Ingen</option>
+              </select>
+            </div>
+          </td>
+          <td class="num"><input type="number" min="0" step="0.01" value="${target !== null ? target : ""}" placeholder="–" style="width:78px;text-align:right;" onchange="updateField('${h.id}', 'targetPrice', this.value)" /></td>
+          <td class="num ${upsidePct !== null ? (upsidePct >= 0 ? "pos" : "neg") : ""}"><strong>${upsidePct !== null ? ((upsidePct > 0 ? "+" : "") + fmtPct(upsidePct)) : "–"}</strong></td>
           <td class="num">${yieldPct !== null ? fmtPct(yieldPct) : "–"}</td>
           <td class="num"><strong>${fmtNOK(gross)}</strong></td>
           <td><div class="month-chips" style="min-width:220px;">${chipsHtml}</div></td>
@@ -1065,7 +1125,7 @@
     }
 
     function exportCSV() {
-      const header = ["Symbol", "Navn", "Eier", "Konto", "Skattetype", "Antall", "UtbyttePerAksje", "Maneder"];
+      const header = ["Symbol", "Navn", "Eier", "Konto", "Skattetype", "Antall", "UtbyttePerAksje", "Anbefaling", "Kursmal", "Maneder"];
       const rows = state.holdings.map(h => [
         h.symbol,
         `"${(h.name || "").replace(/"/g, '""')}"`,
@@ -1074,6 +1134,8 @@
         h.taxType,
         h.shares,
         h.dividendPerShare,
+        h.recommendation || "Ingen",
+        h.targetPrice !== null && h.targetPrice !== undefined ? h.targetPrice : "",
         `"${h.months.join(",")}"`
       ]);
       const csv = [header.join(";"), ...rows.map(r => r.join(";"))].join("\n");

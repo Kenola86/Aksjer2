@@ -341,6 +341,7 @@
         <p class="subtitle">Utbytte, beholdning, skattetype og scenario-stresstest · Alle beløp i NOK</p>
       </div>
       <div class="header-actions">
+        <button id="syncCloudBtn">Synk nå</button>
         <button id="refreshQuotesBtn" class="primary">Oppdater kurser</button>
         <button id="themeBtn">Mørk / lys</button>
       </div>
@@ -497,7 +498,7 @@
     </div>
 
     <footer>
-      Personlig oversikt · Schema v2 · Lagres lokalt i nettleseren (bruk JSON-eksport for backup mellom enheter).
+      Personlig oversikt · Schema v2 · Synkroniseres automatisk mellom PC og mobil via Netlify Blobs.
     </footer>
   </div>
 
@@ -509,39 +510,89 @@
 
     const DEFAULT_HOLDINGS = [
       {
-        id: "dnb-u",
-        symbol: "DNB.OL",
-        name: "DNB Bank",
-        owner: "Ufordelt",
-        account: "ASK",
-        taxType: "utbytte",
-        shares: 50,
-        dividendPerShare: 16.75,
-        months: [4]
+            "id": "enh-u",
+            "symbol": "ENH.OL",
+            "name": "ENH",
+            "owner": "Ufordelt",
+            "account": "ASK",
+            "taxType": "utbytte",
+            "shares": 4067,
+            "dividendPerShare": 0,
+            "months": []
       },
       {
-        id: "bnor-u",
-        symbol: "BNOR.OL",
-        name: "BlueNord",
-        owner: "Ufordelt",
-        account: "ASK",
-        taxType: "utbytte",
-        shares: 10,
-        dividendPerShare: 145.83,
-        months: [2, 5, 8, 11]
+            "id": "epr-u",
+            "symbol": "EPR.OL",
+            "name": "EPR",
+            "owner": "Ufordelt",
+            "account": "ASK",
+            "taxType": "utbytte",
+            "shares": 124,
+            "dividendPerShare": 0,
+            "months": []
       },
       {
-        id: "pen-u",
-        symbol: "PEN.OL",
-        name: "Panoro Energy",
-        owner: "Ufordelt",
-        account: "AF",
-        taxType: "innbetalt",
-        shares: 200,
-        dividendPerShare: 2.50,
-        months: [3, 6, 9, 12]
+            "id": "idex-u",
+            "symbol": "IDEX.OL",
+            "name": "IDEX",
+            "owner": "Ufordelt",
+            "account": "ASK",
+            "taxType": "utbytte",
+            "shares": 1,
+            "dividendPerShare": 0,
+            "months": []
+      },
+      {
+            "id": "pen-u",
+            "symbol": "PEN.OL",
+            "name": "Panoro Energy",
+            "owner": "Ufordelt",
+            "account": "AF",
+            "taxType": "innbetalt",
+            "shares": 814,
+            "dividendPerShare": 0,
+            "months": []
+      },
+      {
+            "id": "prot-u",
+            "symbol": "PROT.OL",
+            "name": "Protector Forsikring",
+            "owner": "Ufordelt",
+            "account": "ASK",
+            "taxType": "utbytte",
+            "shares": 21,
+            "dividendPerShare": 0,
+            "months": []
       }
-    ];
+];
+
+    const INITIAL_QUOTES = {
+      "ENH.OL": {
+            "symbol": "ENH.OL",
+            "price": 6.91,
+            "currency": "NOK"
+      },
+      "EPR.OL": {
+            "symbol": "EPR.OL",
+            "price": 84.9,
+            "currency": "NOK"
+      },
+      "IDEX.OL": {
+            "symbol": "IDEX.OL",
+            "price": 11.95,
+            "currency": "NOK"
+      },
+      "PEN.OL": {
+            "symbol": "PEN.OL",
+            "price": 30.35,
+            "currency": "NOK"
+      },
+      "PROT.OL": {
+            "symbol": "PROT.OL",
+            "price": 524.5,
+            "currency": "NOK"
+      }
+};
 
     let state = {
       schemaVersion: SCHEMA_VERSION,
@@ -569,6 +620,7 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) {
           state.holdings = structuredClone(DEFAULT_HOLDINGS);
+          state.quotes = structuredClone(INITIAL_QUOTES);
           return;
         }
         const parsed = JSON.parse(raw);
@@ -585,14 +637,59 @@
         }));
         state.holdings = migrated.length ? migrated : structuredClone(DEFAULT_HOLDINGS);
         state.scenario = Number(parsed.scenario) || 1;
-        state.quotes = parsed.quotes || {};
+        state.quotes = (parsed.quotes && Object.keys(parsed.quotes).length) ? parsed.quotes : structuredClone(INITIAL_QUOTES);
         state.quotesUpdatedAt = parsed.quotesUpdatedAt || null;
       } catch (e) {
         state.holdings = structuredClone(DEFAULT_HOLDINGS);
       }
     }
 
-    function saveState(showAlert = false) {
+
+    async function loadFromCloud() {
+      const statusEl = document.getElementById("quoteStatus");
+      try {
+        const res = await fetch("/.netlify/functions/state", { cache: "no-store" });
+        if (!res.ok) return false;
+        const data = await res.json();
+        if (data.exists && data.state && Array.isArray(data.state.holdings)) {
+          state.holdings = data.state.holdings;
+          state.scenario = Number(data.state.scenario) || 1;
+          saveState(false, true);
+          render();
+          statusEl.textContent = "Synkronisert fra skyen (" + new Date(data.state.updatedAt).toLocaleTimeString("nb-NO") + ").";
+          return true;
+        }
+        return false;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function saveToCloud(showMessage = false) {
+      const statusEl = document.getElementById("quoteStatus");
+      try {
+        const res = await fetch("/.netlify/functions/state", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            schemaVersion: SCHEMA_VERSION,
+            scenario: state.scenario,
+            holdings: state.holdings
+          })
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        if (showMessage) {
+          statusEl.textContent = "Lagret og synkronisert til skyen (" + new Date(data.updatedAt).toLocaleTimeString("nb-NO") + ").";
+        }
+      } catch (err) {
+        if (showMessage) {
+          statusEl.textContent = "Lagret lokalt (sky-synk utilgjengelig akkurat nå).";
+        }
+      }
+    }
+
+    function saveState(showAlert = false, skipCloud = false) {
       state.schemaVersion = SCHEMA_VERSION;
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
         schemaVersion: state.schemaVersion,
@@ -602,7 +699,10 @@
         quotesUpdatedAt: state.quotesUpdatedAt
       }));
       if (showAlert) {
-        document.getElementById("quoteStatus").textContent = "Endringer lagret lokalt i nettleseren.";
+        document.getElementById("quoteStatus").textContent = "Endringer lagret lokalt – synkroniserer…";
+      }
+      if (!skipCloud) {
+        saveToCloud(showAlert);
       }
     }
 
@@ -946,6 +1046,7 @@
     });
 
     document.getElementById("refreshQuotesBtn").addEventListener("click", fetchQuotes);
+    document.getElementById("syncCloudBtn").addEventListener("click", async () => { await loadFromCloud(); });
 
     document.getElementById("themeBtn").addEventListener("click", () => {
       const current = document.documentElement.getAttribute("data-theme");
@@ -960,7 +1061,7 @@
     loadState();
     renderNewMonthChips();
     render();
-    fetchQuotes();
+    loadFromCloud().then(() => fetchQuotes());
     setInterval(fetchQuotes, 15 * 60 * 1000);
   </script>
 </body>

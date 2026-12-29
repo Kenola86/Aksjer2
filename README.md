@@ -1,13 +1,11 @@
-# Kenneth og Marielles aksjeoversikt 2027
+# Kenneth og Marielles aksjeoversikt 2027 (med PC ↔ mobil-synk)
 
-Klar til publisering på GitHub + Netlify.
+## Nye filer for sky-synk
+- `package.json` – legger til `@netlify/blobs`
+- `netlify/functions/state.js` – lagrer og henter porteføljen i Netlify Blobs
+- `index.html` – synkroniserer automatisk ved åpning og lagring
 
-## Filstruktur
-- `index.html` – selve nettsiden
-- `netlify.toml` – Netlify-konfigurasjon
-- `netlify/functions/quotes.js` – serverfunksjon som henter kurser fra Yahoo Finance med 10 min cache
-
-## Slik legger du det ut på GitHub og oppdaterer Netlify
-1. Pakk ut zip-filen og last opp innholdet (`index.html`, `netlify.toml` og `netlify/`-mappen) til roten av GitHub-repoet ditt.
-2. Commit og push endringene til `main`-branchen.
-3. Netlify oppdaterer siden automatisk så snart push er ferdig.
+## Slik legger du det ut på GitHub / Netlify
+1. Pakk ut `aksjer-netlify-github-v2.zip`.
+2. Erstatt filene i roten av GitHub-repoet ditt (`index.html`, `package.json`, `netlify.toml` og `netlify/`-mappen).
+3. Commit og push til `main`. Netlify installerer `@netlify/blobs` og bygger automatisk.

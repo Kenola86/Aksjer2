@@ -1511,7 +1511,13 @@
 
         const tr = document.createElement("tr");
         tr.innerHTML = `
-          <td><strong>${h.name}</strong><div style="font-size:0.75rem;color:var(--muted);">${h.symbol}</div></td>
+          <td>
+            <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;">
+              <strong>${h.name}</strong>
+              <span style="font-size:0.8rem;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;">${val !== null ? fmtNOK(val) : "–"}</span>
+            </div>
+            <div style="font-size:0.75rem;color:var(--muted);">${h.symbol}</div>
+          </td>
           <td><span class="badge badge-${h.owner.toLowerCase()}">${h.owner}</span></td>
           <td class="num">${val !== null ? fmtNOK(val) : "–"}</td>
           ${cellHtml("day")}
@@ -1575,7 +1581,13 @@
 
         const tr = document.createElement("tr");
         tr.innerHTML = `
-          <td><strong>${g.name}</strong><div style="font-size:0.75rem;color:var(--muted);">Fond${g.symbol ? " · " + g.symbol : ""}</div></td>
+          <td>
+            <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;">
+              <strong>${g.name}</strong>
+              <span style="font-size:0.8rem;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;">${fmtNOK(totalVal)}</span>
+            </div>
+            <div style="font-size:0.75rem;color:var(--muted);">Fond${g.symbol ? " · " + g.symbol : ""}</div>
+          </td>
           <td>${ownersHtml}</td>
           <td class="num">${valuesHtml}</td>
           ${fundCellHtml("day")}

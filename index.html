@@ -1,3 +1,5 @@
+vercel_site_v2/index.html
+100 %
 <!doctype html>
 <html lang="no">
 <head>
@@ -316,11 +318,28 @@
       border-radius: 3px;
       margin-right: 5px;
     }
+    .perf-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .perf-row-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .perf-row-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
     .perf-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       gap: 10px;
-      margin-bottom: 14px;
     }
     .perf-box {
       background: var(--surface-alt);
@@ -452,7 +471,7 @@
         <h2 style="margin:0;font-size:1.1rem;">Porteføljeutvikling (dag, uke, måned, 3 mnd, 6 mnd og 1 år)</h2>
         <span style="font-size:0.78rem;color:var(--muted);">Inkluderer både aksjer og fond · Siste kurs vs. historisk sluttkurs</span>
       </div>
-      <div id="perfSummaryGrid" class="perf-grid"></div>
+      <div id="perfSummaryGrid" class="perf-rows"></div>
       <div class="table-wrap">
         <table style="min-width:940px;">
           <thead>
@@ -1099,33 +1118,47 @@
       const tbody = document.getElementById("perfTableBody");
       if (!grid || !tbody) return;
 
-      const buckets = ["Totalt (aksjer + fond)", "Totalt aksjer", "Totalt fond", "Kenneth", "Marielle", "Ufordelt"];
+      const owners = ["Totalt", "Kenneth", "Marielle", "Ufordelt"];
       const periods = ["day", "week", "month", "m3", "m6", "year"];
       const periodLabels = { day: "1 dag", week: "1 uke", month: "1 måned", m3: "3 mnd", m6: "6 mnd", year: "1 år" };
 
-      const agg = {};
-      buckets.forEach(b => {
-        agg[b] = { value: 0, day: { ref: 0, diff: 0 }, week: { ref: 0, diff: 0 }, month: { ref: 0, diff: 0 }, m3: { ref: 0, diff: 0 }, m6: { ref: 0, diff: 0 }, year: { ref: 0, diff: 0 } };
-      });
+      const makeBucketMap = () => {
+        const m = {};
+        owners.forEach(o => {
+          m[o] = { value: 0, day: { ref: 0, diff: 0 }, week: { ref: 0, diff: 0 }, month: { ref: 0, diff: 0 }, m3: { ref: 0, diff: 0 }, m6: { ref: 0, diff: 0 }, year: { ref: 0, diff: 0 } };
+        });
+        return m;
+      };
 
-      const filtered = state.ownerFilter === "Alle"
-        ? state.holdings
-        : state.holdings.filter(h => h.owner === state.ownerFilter);
+      const stocksAgg = makeBucketMap();
+      const fundsAgg = makeBucketMap();
+      const totalAgg = makeBucketMap();
+
+      const getRef = (q, p) => {
+        const r = q?.perf?.[p]?.refPrice;
+        if (typeof r === "number" && r > 0) return r;
+        if (p === "day" && typeof q?.previousClose === "number" && q.previousClose > 0) return q.previousClose;
+        return null;
+      };
 
       state.holdings.forEach(h => {
         const q = state.quotes[h.symbol];
         if (!q || typeof q.price !== "number") return;
         const val = h.shares * q.price;
-        const owners = ["Totalt (aksjer + fond)", "Totalt aksjer", h.owner];
-        owners.forEach(o => {
-          if (!agg[o]) return;
-          agg[o].value += val;
+        const keys = ["Totalt", h.owner];
+        keys.forEach(k => {
+          if (!stocksAgg[k]) return;
+          stocksAgg[k].value += val;
+          totalAgg[k].value += val;
           periods.forEach(p => {
-            const ref = (typeof q?.perf?.[p]?.refPrice === 'number' && q.perf[p].refPrice > 0) ? q.perf[p].refPrice : ((p === 'day' && typeof q?.previousClose === 'number' && q.previousClose > 0) ? q.previousClose : null);
-            if (typeof ref === "number" && ref > 0) {
+            const ref = getRef(q, p);
+            if (ref !== null) {
               const refVal = h.shares * ref;
-              agg[o][p].ref += refVal;
-              agg[o][p].diff += (val - refVal);
+              const diff = val - refVal;
+              stocksAgg[k][p].ref += refVal;
+              stocksAgg[k][p].diff += diff;
+              totalAgg[k][p].ref += refVal;
+              totalAgg[k][p].diff += diff;
             }
           });
         });
@@ -1135,65 +1168,91 @@
         const val = Number(f.amount) || 0;
         const q = f.symbol ? state.quotes[f.symbol] : null;
         const price = q && typeof q.price === "number" ? q.price : null;
-        const owners = ["Totalt (aksjer + fond)", "Totalt fond", f.owner];
-        owners.forEach(o => {
-          if (!agg[o]) return;
-          agg[o].value += val;
+        const keys = ["Totalt", f.owner];
+        keys.forEach(k => {
+          if (!fundsAgg[k]) return;
+          fundsAgg[k].value += val;
+          totalAgg[k].value += val;
           if (price !== null && val > 0) {
             periods.forEach(p => {
-              const ref = (typeof q?.perf?.[p]?.refPrice === 'number' && q.perf[p].refPrice > 0) ? q.perf[p].refPrice : ((p === 'day' && typeof q?.previousClose === 'number' && q.previousClose > 0) ? q.previousClose : null);
-              if (typeof ref === "number" && ref > 0) {
+              const ref = getRef(q, p);
+              if (ref !== null) {
                 const pct = (price - ref) / ref;
                 const refVal = val / (1 + pct);
-                agg[o][p].ref += refVal;
-                agg[o][p].diff += (val - refVal);
+                const diff = val - refVal;
+                fundsAgg[k][p].ref += refVal;
+                fundsAgg[k][p].diff += diff;
+                totalAgg[k][p].ref += refVal;
+                totalAgg[k][p].diff += diff;
               }
             });
           }
         });
       });
 
-      const tot = agg["Totalt (aksjer + fond)"];
-      const dayRef = tot.day.ref;
-      const dayDiff = tot.day.diff;
-      const dayPct = dayRef > 0 ? (dayDiff / dayRef) * 100 : null;
+      const totDay = totalAgg["Totalt"].day;
+      const dayPct = totDay.ref > 0 ? (totDay.diff / totDay.ref) * 100 : null;
       const kpiDay = document.getElementById("kpiDayChange");
       const kpiPeriod = document.getElementById("kpiPeriodChange");
       if (kpiDay) {
         if (dayPct !== null) {
-          kpiDay.textContent = `${fmtChangePct(dayPct)} (${fmtChangeNOK(dayDiff)})`;
-          kpiDay.className = `kpi-value ${dayDiff >= 0 ? "pos" : "neg"}`;
+          kpiDay.textContent = `${fmtChangePct(dayPct)} (${fmtChangeNOK(totDay.diff)})`;
+          kpiDay.className = `kpi-value ${totDay.diff >= 0 ? "pos" : "neg"}`;
         } else {
           kpiDay.textContent = "–";
           kpiDay.className = "kpi-value";
         }
       }
       if (kpiPeriod) {
-        const wRef = tot.week.ref, wDiff = tot.week.diff;
-        const mRef = tot.month.ref, mDiff = tot.month.diff;
-        const wStr = wRef > 0 ? `${fmtChangePct((wDiff / wRef) * 100)} (${fmtChangeNOK(wDiff)})` : "–";
-        const mStr = mRef > 0 ? `${fmtChangePct((mDiff / mRef) * 100)} (${fmtChangeNOK(mDiff)})` : "–";
+        const w = totalAgg["Totalt"].week;
+        const m = totalAgg["Totalt"].month;
+        const wStr = w.ref > 0 ? `${fmtChangePct((w.diff / w.ref) * 100)} (${fmtChangeNOK(w.diff)})` : "–";
+        const mStr = m.ref > 0 ? `${fmtChangePct((m.diff / m.ref) * 100)} (${fmtChangeNOK(m.diff)})` : "–";
         kpiPeriod.textContent = `1 uke: ${wStr} · 1 mnd: ${mStr}`;
       }
 
+      const buildRowSection = (label, map, titlePrefix) => {
+        const section = document.createElement("div");
+        section.className = "perf-row-section";
+        const heading = document.createElement("div");
+        heading.className = "perf-row-label";
+        heading.textContent = label;
+        section.appendChild(heading);
+
+        const rowGrid = document.createElement("div");
+        rowGrid.className = "perf-grid";
+
+        owners.forEach(o => {
+          if (o === "Ufordelt" && map[o].value === 0) return;
+          const box = document.createElement("div");
+          box.className = "perf-box";
+          const cardTitle = o === "Totalt" ? `${titlePrefix} · ${fmtNOK(map[o].value)}` : `${o} · ${fmtNOK(map[o].value)}`;
+          const rowsHtml = periods.map(p => {
+            const ref = map[o][p].ref;
+            const diff = map[o][p].diff;
+            const pct = ref > 0 ? (diff / ref) * 100 : null;
+            const cls = pct === null ? "" : (diff >= 0 ? "pos" : "neg");
+            return `<div class="perf-row">
+              <span>${periodLabels[p]}</span>
+              <span class="${cls}"><strong>${pct !== null ? fmtChangePct(pct) : "–"}</strong> (${ref > 0 ? fmtChangeNOK(diff) : "–"})</span>
+            </div>`;
+          }).join("");
+          box.innerHTML = `<div class="perf-title">${cardTitle}</div>${rowsHtml}`;
+          rowGrid.appendChild(box);
+        });
+
+        section.appendChild(rowGrid);
+        return section;
+      };
+
       grid.innerHTML = "";
-      buckets.forEach(b => {
-        if (b === "Ufordelt" && agg[b].value === 0) return;
-        const box = document.createElement("div");
-        box.className = "perf-box";
-        const rowsHtml = periods.map(p => {
-          const ref = agg[b][p].ref;
-          const diff = agg[b][p].diff;
-          const pct = ref > 0 ? (diff / ref) * 100 : null;
-          const cls = pct === null ? "" : (diff >= 0 ? "pos" : "neg");
-          return `<div class="perf-row">
-            <span>${periodLabels[p]}</span>
-            <span class="${cls}"><strong>${pct !== null ? fmtChangePct(pct) : "–"}</strong> (${ref > 0 ? fmtChangeNOK(diff) : "–"})</span>
-          </div>`;
-        }).join("");
-        box.innerHTML = `<div class="perf-title">${b} · ${fmtNOK(agg[b].value)}</div>${rowsHtml}`;
-        grid.appendChild(box);
-      });
+      grid.appendChild(buildRowSection("Aksjer", stocksAgg, "Totalt aksjer"));
+      grid.appendChild(buildRowSection("Fond", fundsAgg, "Totalt fond"));
+      grid.appendChild(buildRowSection("Totalt (aksjer + fond)", totalAgg, "Totalt begge"));
+
+      const filtered = state.ownerFilter === "Alle"
+        ? state.holdings
+        : state.holdings.filter(h => h.owner === state.ownerFilter);
 
       tbody.innerHTML = "";
       filtered.forEach(h => {
@@ -1202,8 +1261,8 @@
         const val = price !== null ? h.shares * price : null;
 
         const cellHtml = (p) => {
-          const ref = (typeof q?.perf?.[p]?.refPrice === 'number' && q.perf[p].refPrice > 0) ? q.perf[p].refPrice : ((p === 'day' && typeof q?.previousClose === 'number' && q.previousClose > 0) ? q.previousClose : null);
-          if (price === null || typeof ref !== "number" || ref <= 0) {
+          const ref = getRef(q, p);
+          if (price === null || ref === null) {
             return `<td class="num perf-cell">–</td>`;
           }
           const diff = h.shares * (price - ref);
@@ -1237,8 +1296,8 @@
         const price = q && typeof q.price === "number" ? q.price : null;
 
         const fundCellHtml = (p) => {
-          const ref = (typeof q?.perf?.[p]?.refPrice === 'number' && q.perf[p].refPrice > 0) ? q.perf[p].refPrice : ((p === 'day' && typeof q?.previousClose === 'number' && q.previousClose > 0) ? q.previousClose : null);
-          if (price === null || typeof ref !== "number" || ref <= 0 || val <= 0) {
+          const ref = getRef(q, p);
+          if (price === null || ref === null || val <= 0) {
             return `<td class="num perf-cell">–</td>`;
           }
           const pct = ((price - ref) / ref) * 100;
@@ -1604,3 +1663,4 @@
   </script>
 </body>
 </html>
+Viser vercel_site_v2/index.html.

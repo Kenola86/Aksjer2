@@ -11,7 +11,7 @@
       --muted: #64748b; --border: #e2e8f0; --primary: #0d9488; --primary-hover: #0f766e;
       --kenneth: #0284c7; --marielle: #db2777; --ufordelt: #94a3b8; --danger: #dc2626;
       --ok: #16a34a; --radius: 12px;
-      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
     }
     [data-theme="dark"] {
       --bg: #0f172a; --surface: #1e293b; --surface-alt: #334155; --text: #f8fafc;
@@ -21,7 +21,7 @@
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; padding-bottom: 40px; transition: background 0.3s, color 0.3s; }
-    .container { max-width: 1200px; margin: 0 auto; padding: 20px 16px; }
+    .container { max-width: 1280px; margin: 0 auto; padding: 20px 16px; }
     
     header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 24px; }
     h1 { margin: 0; font-size: 1.5rem; font-weight: 700; letter-spacing: -0.025em; }
@@ -35,7 +35,7 @@
     button.danger { color: var(--danger); border-color: rgba(220, 38, 38, 0.3); }
     button.sm { padding: 4px 10px; font-size: 0.75rem; }
 
-    .grid-kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .grid-kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 20px; }
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); margin-bottom: 20px; transition: background 0.3s, border-color 0.3s; }
     .kpi-label { font-size: 0.8rem; color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; }
     .kpi-value { font-size: 1.6rem; font-weight: 700; margin-top: 6px; letter-spacing: -0.025em; }
@@ -44,7 +44,7 @@
     .controls-row { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
     .slider-box { display: flex; align-items: center; gap: 12px; }
     .filter-pills { display: flex; gap: 6px; background: var(--surface-alt); padding: 4px; border-radius: 99px; }
-    .pill { padding: 6px 14px; border-radius: 99px; font-size: 0.8rem; border: none; background: transparent; color: var(--muted); }
+    .pill { padding: 6px 14px; border-radius: 99px; font-size: 0.8rem; border: none; background: transparent; color: var(--muted); cursor: pointer; }
     .pill.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,0.1); font-weight: 600; }
 
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin-bottom: 16px; }
@@ -53,8 +53,8 @@
     input:focus, select:focus { outline: none; border-color: var(--primary); }
 
     .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 8px; border: 1px solid var(--border); }
-    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; min-width: 900px; background: var(--surface); }
-    th, td { padding: 12px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; min-width: 1100px; background: var(--surface); }
+    th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
     th { font-size: 0.75rem; color: var(--muted); font-weight: 600; background: var(--surface-alt); position: sticky; top: 0; z-index: 10; }
     td.num, th.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
     
@@ -69,6 +69,7 @@
     .pos { color: var(--ok); font-weight: 600; }
     .neg { color: var(--danger); font-weight: 600; }
     .muted { color: var(--muted); }
+    .perf-sub { display: block; font-size: 0.68rem; color: var(--muted); font-weight: 400; margin-top: 2px; }
 
     .month-chips { display: flex; flex-wrap: wrap; gap: 4px; }
     .chip { padding: 4px 7px; font-size: 0.7rem; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: var(--muted); cursor: pointer; }
@@ -188,7 +189,11 @@
               <th class="num">Gj.snitt</th>
               <th class="num">Siste kurs</th>
               <th class="num">Verdi</th>
-              <th class="num">Avkastning</th>
+              <th class="num">Total avk.</th>
+              <th class="num">I dag</th>
+              <th class="num">Uke</th>
+              <th class="num">Måned</th>
+              <th class="num">År</th>
               <th class="num">Utbytte/aksje</th>
               <th>Utbyttemåneder</th>
               <th></th>
@@ -215,16 +220,16 @@
         <button class="primary" onclick="addFund()" style="margin-top:8px;">Legg til fond</button>
       </div>
 
-      <div class="table-wrap">
+      <div class="table-wrap" style="margin-top: 16px;">
         <table>
           <thead>
             <tr>
               <th>Fond</th>
               <th class="num">Sum investert</th>
               <th class="num">I dag</th>
-              <th class="num">Denne uken</th>
-              <th class="num">Denne måneden</th>
-              <th class="num">I år</th>
+              <th class="num">Uke</th>
+              <th class="num">Måned</th>
+              <th class="num">År</th>
               <th>Trend</th>
               <th></th>
             </tr>
@@ -246,7 +251,7 @@
     const MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Des"];
     const TAX_RATE = 0.3784;
 
-    // AKSJER FRA DIN JSON-FIL (avgPrice=0 for manuell utfylling)
+    // DINE AKSJER FRA JSON-FIL (avgPrice=0 til du fyller inn selv)
     const DEFAULT_HOLDINGS = [
       { id: "dnb-u", symbol: "DNB.OL", name: "DNB Bank", owner: "Marielle", account: "ASK", taxType: "utbytte", shares: 156, avgPrice: 0, dividendPerShare: 16.75, months: [4] },
       { id: "bnor-u", symbol: "BNOR.OL", name: "BlueNord", owner: "Marielle", account: "ASK", taxType: "utbytte", shares: 36, avgPrice: 0, dividendPerShare: 145.83, months: [2, 5, 8, 11] },
@@ -274,8 +279,8 @@
     let cloudSaveTimeout;
     let chartInstance = null;
 
-    const fmtNOK = (n) => (n === null || isNaN(n)) ? "–" : new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(n) + " kr";
-    const fmtPct = (n) => (n === null || isNaN(n)) ? "–" : new Intl.NumberFormat("nb-NO", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(n) + " %";
+    const fmtNOK = (n) => (n === null || n === undefined || isNaN(n)) ? "–" : new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(n) + " kr";
+    const fmtPct = (n) => (n === null || n === undefined || isNaN(n)) ? "–" : new Intl.NumberFormat("nb-NO", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(n) + " %";
     
     function showToast(msg) {
       const t = document.getElementById("toast");
@@ -409,6 +414,19 @@
       });
     }
 
+    // Hjelpemetode for periode-avkastning (bruker shares for å regne ut kr-endring)
+    function fmtPeriodPerfCell(q, shares, periodKey) {
+      const p = q?.perf?.[periodKey];
+      if (!p || p.changePct === null || p.changePct === undefined) {
+        return `<td class="num muted">–</td>`;
+      }
+      const cls = p.changePct >= 0 ? "pos" : "neg";
+      const sign = p.changePct > 0 ? "+" : "";
+      const krChange = shares * (p.changeKr || 0);
+      const krText = krChange !== 0 ? `<span class="perf-sub">${fmtNOK(krChange)}</span>` : "";
+      return `<td class="num ${cls}"><strong>${sign}${fmtPct(p.changePct)}</strong>${krText}</td>`;
+    }
+
     function render() {
       const filtered = state.ownerFilter === "Alle" ? state.holdings : state.holdings.filter(h => h.owner === state.ownerFilter);
       let totalValue = 0, totalNetDiv = 0, totalUnrealized = 0, kGross = 0, mGross = 0;
@@ -470,6 +488,10 @@
           <td class="num">${price !== null ? fmtNOK(price) : "–"}</td>
           <td class="num">${val !== null ? fmtNOK(val) : "–"}</td>
           <td class="num ${ret !== null ? (ret >= 0 ? 'pos' : 'neg') : ''}">${ret !== null ? fmtPct(ret) : "–"}</td>
+          ${fmtPeriodPerfCell(q, h.shares, 'day')}
+          ${fmtPeriodPerfCell(q, h.shares, 'week')}
+          ${fmtPeriodPerfCell(q, h.shares, 'month')}
+          ${fmtPeriodPerfCell(q, h.shares, 'year')}
           <td class="num"><input type="number" inputmode="decimal" value="${h.dividendPerShare}" style="width:70px;text-align:right;" onchange="updateField('${h.id}', 'dividendPerShare', this.value)" /></td>
           <td><div class="month-chips">${chipsHtml}</div></td>
           <td><button class="sm danger" onclick="deleteHolding('${h.id}')">✕</button></td>
@@ -538,6 +560,7 @@
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "aksjer-backup.json"; a.click();
     }
 
+    // --- FOND LOGIKK ---
     function addFund() {
       const name = document.getElementById("newFundName").value.trim();
       const symbol = document.getElementById("newFundSymbol").value.trim().toUpperCase();
@@ -563,35 +586,49 @@
       saveLocal(); scheduleCloudSave(); render();
     }
 
+    // Hjelpemetode for fond (bruker sum for å regne ut kr-endring)
+    function fmtFundPerfCell(perf, sum, periodKey) {
+      const p = perf?.[periodKey];
+      if (!p || p.changePct === null || p.changePct === undefined) {
+        return `<td class="num muted">–</td>`;
+      }
+      const cls = p.changePct >= 0 ? "pos" : "neg";
+      const sign = p.changePct > 0 ? "+" : "";
+      const krChange = sum * (p.changePct / 100);
+      return `<td class="num ${cls}"><strong>${sign}${fmtPct(p.changePct)}</strong><span class="perf-sub">${fmtNOK(krChange)}</span></td>`;
+    }
+
     function renderFunds() {
       const body = document.getElementById("fundsBody"); 
       if (!body) return;
       body.innerHTML = "";
 
+      if (state.funds.length === 0) {
+        body.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:20px;">Ingen fond lagt til ennå. Klikk "+ Nytt fond" for å starte.</td></tr>`;
+        return;
+      }
+
       state.funds.forEach(f => {
         const q = state.quotes[f.symbol];
         const perf = q?.perf || {};
         
-        const fmtPerf = (p) => {
-          if (!p || p.changePct === null) return `<span class="muted">–</span>`;
-          const cls = p.changePct >= 0 ? "pos" : "neg";
-          const sign = p.changePct > 0 ? "+" : "";
-          return `<span class="${cls}">${sign}${fmtPct(p.changePct)}</span>`;
-        };
-
         let trendIcon = `<span class="muted" style="font-size:0.8rem;">–</span>`;
-        if (q?.perf?.year?.changePct > 0) trendIcon = `<span class="pos">↗</span>`;
-        else if (q?.perf?.year?.changePct < 0) trendIcon = `<span class="neg">↘</span>`;
+        const yearPerf = perf.year?.changePct;
+        if (yearPerf !== null && yearPerf !== undefined) {
+          trendIcon = yearPerf > 0 ? `<span class="pos" title="Positiv avkastning i år">↗</span>` : 
+                      yearPerf < 0 ? `<span class="neg" title="Negativ avkastning i år">↘</span>` : 
+                      `<span class="muted">→</span>`;
+        }
 
         const tr = document.createElement("tr");
         tr.innerHTML = `
           <td><strong>${f.name}</strong><div style="font-size:0.7rem;color:var(--muted);">${f.symbol}</div></td>
           <td class="num">${fmtNOK(f.sum)}</td>
-          <td class="num">${fmtPerf(perf.day)}</td>
-          <td class="num">${fmtPerf(perf.week)}</td>
-          <td class="num">${fmtPerf(perf.month)}</td>
-          <td class="num">${fmtPerf(perf.year)}</td>
-          <td style="text-align:center;">${trendIcon}</td>
+          ${fmtFundPerfCell(perf, f.sum, 'day')}
+          ${fmtFundPerfCell(perf, f.sum, 'week')}
+          ${fmtFundPerfCell(perf, f.sum, 'month')}
+          ${fmtFundPerfCell(perf, f.sum, 'year')}
+          <td style="text-align:center;font-size:1.1rem;">${trendIcon}</td>
           <td><button class="sm danger" onclick="deleteFund('${f.id}')">✕</button></td>
         `;
         body.appendChild(tr);
@@ -607,14 +644,19 @@
       setStatus("Henter kurser...", "sync");
       try {
         const res = await fetch(`/.netlify/functions/quotes?symbols=${encodeURIComponent(symbols.join(","))}`);
-        if (!res.ok) throw new Error("Feil");
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         if (data.quotes) {
           state.quotes = { ...state.quotes, ...data.quotes };
           saveLocal(); render();
           setStatus("Kurser oppdatert", "ok");
+        } else {
+          throw new Error("Ingen quotedata mottatt");
         }
-      } catch (err) { setStatus("Kunne ikke hente kurser", "ok"); }
+      } catch (err) { 
+        console.error("Quote fetch error:", err);
+        setStatus("Kunne ikke hente kurser", "ok"); 
+      }
     }
 
     document.getElementById("scenarioSlider").addEventListener("input", e => { state.scenario = Number(e.target.value); saveLocal(); scheduleCloudSave(); render(); });

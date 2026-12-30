@@ -417,11 +417,6 @@ vercel_site_v2/index.html
         <div class="kpi-sub" id="kpiGrossSub">Scenario 1,0× (basert på 2026)</div>
       </div>
       <div class="card">
-        <div class="kpi-label">Estimert etter skatt (ASK/AF/IKZ)</div>
-        <div class="kpi-value" id="kpiNet">–</div>
-        <div class="kpi-sub">Tar hensyn til innbetalt kapital</div>
-      </div>
-      <div class="card">
         <div class="kpi-label">Porteføljeverdi (siste kurs)</div>
         <div class="kpi-value" id="kpiValue">–</div>
         <div class="kpi-sub" id="kpiYield">Direkteavkastning: –</div>
@@ -532,8 +527,6 @@ vercel_site_v2/index.html
               <th>Eier</th>
               <th class="num">Beløp nå (kr)</th>
               <th class="num">Innskudd (kr/mnd)</th>
-              <th class="num">Innskudd neste 12 mnd</th>
-              <th class="num">Estimert om 1 år (inkl. innskudd)</th>
               <th></th>
             </tr>
           </thead>
@@ -624,8 +617,6 @@ vercel_site_v2/index.html
             <tr>
               <th>Aksje</th>
               <th>Eier</th>
-              <th>Konto</th>
-              <th>Type</th>
               <th class="num">Antall</th>
               <th class="num">Kr/aksje</th>
               <th class="num">Siste kurs</th>
@@ -1083,7 +1074,7 @@ vercel_site_v2/index.html
         : state.funds.filter(f => f.owner === state.ownerFilter);
 
       if (!filteredFunds.length) {
-        tbody.innerHTML = `<tr><td colspan="7" style="color:var(--muted);text-align:center;">Ingen fond lagt til enda.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" style="color:var(--muted);text-align:center;">Ingen fond lagt til enda.</td></tr>`;
         return;
       }
 
@@ -1105,8 +1096,6 @@ vercel_site_v2/index.html
           </td>
           <td class="num"><input type="number" min="0" step="100" value="${f.amount}" style="width:110px;text-align:right;" onchange="updateFundField('${f.id}', 'amount', this.value)" /></td>
           <td class="num"><input type="number" min="0" step="100" value="${f.monthlyDeposit || 0}" style="width:110px;text-align:right;" onchange="updateFundField('${f.id}', 'monthlyDeposit', this.value)" /></td>
-          <td class="num">${fmtNOK(deposit12m)}</td>
-          <td class="num"><strong>${fmtNOK(proj1y)}</strong></td>
           <td><button class="sm danger" onclick="deleteFund('${f.id}')">Slett</button></td>
         `;
         tbody.appendChild(tr);
@@ -1412,19 +1401,6 @@ vercel_site_v2/index.html
               <option value="Kenneth" ${h.owner === "Kenneth" ? "selected" : ""}>Kenneth</option>
               <option value="Marielle" ${h.owner === "Marielle" ? "selected" : ""}>Marielle</option>
               <option value="Ufordelt" ${h.owner === "Ufordelt" ? "selected" : ""}>Ufordelt</option>
-            </select>
-          </td>
-          <td>
-            <select onchange="updateField('${h.id}', 'account', this.value)" style="min-width:74px;">
-              <option value="ASK" ${h.account === "ASK" ? "selected" : ""}>ASK</option>
-              <option value="AF" ${h.account === "AF" ? "selected" : ""}>AF</option>
-              <option value="IKZ" ${h.account === "IKZ" ? "selected" : ""}>IKZ</option>
-            </select>
-          </td>
-          <td>
-            <select onchange="updateField('${h.id}', 'taxType', this.value)" style="min-width:104px;">
-              <option value="utbytte" ${h.taxType === "utbytte" ? "selected" : ""}>Utbytte</option>
-              <option value="innbetalt" ${h.taxType === "innbetalt" ? "selected" : ""}>Innb. kap.</option>
             </select>
           </td>
           <td class="num"><input type="number" min="0" step="1" value="${h.shares}" style="width:76px;text-align:right;" onchange="updateField('${h.id}', 'shares', this.value)" /></td>

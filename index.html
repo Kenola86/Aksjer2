@@ -444,24 +444,76 @@
 
     <div class="card">
       <div class="controls-row" style="margin-bottom:10px;">
-        <h2 style="margin:0;font-size:1.1rem;">Porteføljeutvikling (dag, uke, måned og år)</h2>
-        <span style="font-size:0.78rem;color:var(--muted);">Beregnet fra siste kurs vs. historisk sluttkurs (Yahoo Finance 1Y)</span>
+        <h2 style="margin:0;font-size:1.1rem;">Porteføljeutvikling (dag, uke, måned, 3 mnd, 6 mnd og 1 år)</h2>
+        <span style="font-size:0.78rem;color:var(--muted);">Inkluderer både aksjer og fond · Siste kurs vs. historisk sluttkurs</span>
       </div>
       <div id="perfSummaryGrid" class="perf-grid"></div>
+      <div class="table-wrap">
+        <table style="min-width:940px;">
+          <thead>
+            <tr>
+              <th>Aksje / Fond</th>
+              <th>Eier</th>
+              <th class="num">Verdi nå</th>
+              <th class="num">1 dag</th>
+              <th class="num">1 uke</th>
+              <th class="num">1 måned</th>
+              <th class="num">3 mnd</th>
+              <th class="num">6 mnd</th>
+              <th class="num">1 år</th>
+            </tr>
+          </thead>
+          <tbody id="perfTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="controls-row" style="margin-bottom:10px;">
+        <h2 style="margin:0;font-size:1.1rem;">Fond (beløp nå & fremtidig innskudd)</h2>
+        <span style="font-size:0.78rem;color:var(--muted);">Legg inn beløp nå, månedlig innskudd og valgfritt symbol (f.eks. 0P0000XXXX.IR) for automatisk kursutvikling</span>
+      </div>
+      <div class="form-grid" style="margin-bottom:10px;">
+        <div>
+          <label for="newFundName">Fondsnavn</label>
+          <input id="newFundName" placeholder="f.eks. DNB Global Indeks" />
+        </div>
+        <div>
+          <label for="newFundSymbol">Symbol (valgfritt)</label>
+          <input id="newFundSymbol" placeholder="f.eks. 0P00000R7W.IR" />
+        </div>
+        <div>
+          <label for="newFundOwner">Eier</label>
+          <select id="newFundOwner">
+            <option value="Kenneth">Kenneth</option>
+            <option value="Marielle">Marielle</option>
+            <option value="Ufordelt">Ufordelt</option>
+          </select>
+        </div>
+        <div>
+          <label for="newFundAmount">Beløp nå (kr)</label>
+          <input id="newFundAmount" type="number" min="0" step="100" placeholder="f.eks. 50000" />
+        </div>
+        <div>
+          <label for="newFundMonthly">Fremtidig innskudd (kr/mnd)</label>
+          <input id="newFundMonthly" type="number" min="0" step="100" placeholder="f.eks. 2000" />
+        </div>
+      </div>
+      <button class="primary" onclick="addFund()" style="margin-bottom:14px;">Legg til fond</button>
       <div class="table-wrap">
         <table style="min-width:760px;">
           <thead>
             <tr>
-              <th>Aksje</th>
+              <th>Fond</th>
               <th>Eier</th>
-              <th class="num">Verdi nå</th>
-              <th class="num">1 dag</th>
-              <th class="num">1 uke (7 d)</th>
-              <th class="num">1 måned (30 d)</th>
-              <th class="num">1 år (365 d)</th>
+              <th class="num">Beløp nå (kr)</th>
+              <th class="num">Innskudd (kr/mnd)</th>
+              <th class="num">Innskudd neste 12 mnd</th>
+              <th class="num">Estimert om 1 år (inkl. innskudd)</th>
+              <th></th>
             </tr>
           </thead>
-          <tbody id="perfTableBody"></tbody>
+          <tbody id="fundsBody"></tbody>
         </table>
       </div>
     </div>
@@ -584,7 +636,7 @@
 
   <script>
     const STORAGE_KEY = "aksjer_oversikt_2027_v2";
-    const SCHEMA_VERSION = 2;
+    const SCHEMA_VERSION = 3;
     const MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Des"];
     const TAX_RATE_DIVIDEND = 0.3784; // Veiledende norsk utbytteskatt utenfor ASK
 
@@ -689,6 +741,7 @@
       scenario: 1,
       ownerFilter: "Alle",
       holdings: [],
+      funds: [],
       quotes: {},
       quotesUpdatedAt: null,
       cloudUpdatedAt: null
@@ -729,6 +782,7 @@
           targetPrice: (h.targetPrice !== null && h.targetPrice !== undefined && h.targetPrice !== "") ? Number(h.targetPrice) : null
         }));
         state.holdings = migrated.length ? migrated : structuredClone(DEFAULT_HOLDINGS);
+        state.funds = Array.isArray(parsed.funds) ? parsed.funds : [];
         state.scenario = Number(parsed.scenario) || 1;
         state.quotes = (parsed.quotes && Object.keys(parsed.quotes).length) ? parsed.quotes : structuredClone(INITIAL_QUOTES);
         state.quotesUpdatedAt = parsed.quotesUpdatedAt || null;
@@ -750,6 +804,7 @@
         const data = await res.json();
         if (data.exists && data.state && Array.isArray(data.state.holdings)) {
           state.holdings = data.state.holdings;
+          state.funds = Array.isArray(data.state.funds) ? data.state.funds : state.funds;
           state.scenario = Number(data.state.scenario) || 1;
           state.cloudUpdatedAt = data.state.updatedAt || null;
           saveState(false, true);
@@ -774,6 +829,7 @@
             schemaVersion: SCHEMA_VERSION,
             scenario: state.scenario,
             holdings: state.holdings,
+            funds: state.funds,
             baseUpdatedAt: state.cloudUpdatedAt
           })
         });
@@ -811,6 +867,7 @@
         schemaVersion: state.schemaVersion,
         scenario: state.scenario,
         holdings: state.holdings,
+        funds: state.funds,
         quotes: state.quotes,
         quotesUpdatedAt: state.quotesUpdatedAt,
         cloudUpdatedAt: state.cloudUpdatedAt
@@ -945,18 +1002,105 @@
       return sign + new Intl.NumberFormat("nb-NO", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(n) + " %";
     }
 
+
+    function addFund() {
+      const name = document.getElementById("newFundName").value.trim();
+      const symbol = document.getElementById("newFundSymbol").value.trim().toUpperCase();
+      const owner = document.getElementById("newFundOwner").value;
+      const amount = Number(document.getElementById("newFundAmount").value) || 0;
+      const monthlyDeposit = Number(document.getElementById("newFundMonthly").value) || 0;
+      if (!name) {
+        alert("Skriv inn et fondsnavn, f.eks. DNB Global Indeks");
+        return;
+      }
+      state.funds.push({
+        id: `fund-${Date.now()}`,
+        name,
+        symbol,
+        owner,
+        amount,
+        monthlyDeposit
+      });
+      document.getElementById("newFundName").value = "";
+      document.getElementById("newFundSymbol").value = "";
+      document.getElementById("newFundAmount").value = "";
+      document.getElementById("newFundMonthly").value = "";
+      saveState();
+      render();
+      if (symbol) fetchQuotes();
+    }
+
+    function updateFundField(id, field, value) {
+      const f = state.funds.find(x => x.id === id);
+      if (!f) return;
+      if (field === "amount" || field === "monthlyDeposit") {
+        f[field] = Number(value) || 0;
+      } else if (field === "symbol") {
+        f[field] = value.trim().toUpperCase();
+      } else {
+        f[field] = value;
+      }
+      saveState();
+      render();
+    }
+
+    function deleteFund(id) {
+      state.funds = state.funds.filter(f => f.id !== id);
+      saveState();
+      render();
+    }
+
+    function renderFunds() {
+      const tbody = document.getElementById("fundsBody");
+      if (!tbody) return;
+      tbody.innerHTML = "";
+      const filteredFunds = state.ownerFilter === "Alle"
+        ? state.funds
+        : state.funds.filter(f => f.owner === state.ownerFilter);
+
+      if (!filteredFunds.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="color:var(--muted);text-align:center;">Ingen fond lagt til enda.</td></tr>`;
+        return;
+      }
+
+      filteredFunds.forEach(f => {
+        const deposit12m = (Number(f.monthlyDeposit) || 0) * 12;
+        const proj1y = (Number(f.amount) || 0) + deposit12m;
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>
+            <input value="${f.name}" style="min-width:150px;margin-bottom:4px;" onchange="updateFundField('${f.id}', 'name', this.value)" />
+            <input value="${f.symbol || ''}" placeholder="Symbol (valgfritt)" style="min-width:130px;font-size:0.76rem;padding:3px 6px;" onchange="updateFundField('${f.id}', 'symbol', this.value)" />
+          </td>
+          <td>
+            <select onchange="updateFundField('${f.id}', 'owner', this.value)" style="min-width:100px;">
+              <option value="Kenneth" ${f.owner === "Kenneth" ? "selected" : ""}>Kenneth</option>
+              <option value="Marielle" ${f.owner === "Marielle" ? "selected" : ""}>Marielle</option>
+              <option value="Ufordelt" ${f.owner === "Ufordelt" ? "selected" : ""}>Ufordelt</option>
+            </select>
+          </td>
+          <td class="num"><input type="number" min="0" step="100" value="${f.amount}" style="width:110px;text-align:right;" onchange="updateFundField('${f.id}', 'amount', this.value)" /></td>
+          <td class="num"><input type="number" min="0" step="100" value="${f.monthlyDeposit || 0}" style="width:110px;text-align:right;" onchange="updateFundField('${f.id}', 'monthlyDeposit', this.value)" /></td>
+          <td class="num">${fmtNOK(deposit12m)}</td>
+          <td class="num"><strong>${fmtNOK(proj1y)}</strong></td>
+          <td><button class="sm danger" onclick="deleteFund('${f.id}')">Slett</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
     function renderPerformance() {
       const grid = document.getElementById("perfSummaryGrid");
       const tbody = document.getElementById("perfTableBody");
       if (!grid || !tbody) return;
 
       const buckets = ["Totalt", "Kenneth", "Marielle", "Ufordelt"];
-      const periods = ["day", "week", "month", "year"];
-      const periodLabels = { day: "1 dag", week: "1 uke", month: "1 måned", year: "1 år" };
+      const periods = ["day", "week", "month", "m3", "m6", "year"];
+      const periodLabels = { day: "1 dag", week: "1 uke", month: "1 måned", m3: "3 mnd", m6: "6 mnd", year: "1 år" };
 
       const agg = {};
       buckets.forEach(b => {
-        agg[b] = { value: 0, day: { ref: 0, diff: 0 }, week: { ref: 0, diff: 0 }, month: { ref: 0, diff: 0 }, year: { ref: 0, diff: 0 } };
+        agg[b] = { value: 0, day: { ref: 0, diff: 0 }, week: { ref: 0, diff: 0 }, month: { ref: 0, diff: 0 }, m3: { ref: 0, diff: 0 }, m6: { ref: 0, diff: 0 }, year: { ref: 0, diff: 0 } };
       });
 
       const filtered = state.ownerFilter === "Alle"
@@ -979,6 +1123,28 @@
               agg[o][p].diff += (val - refVal);
             }
           });
+        });
+      });
+
+      state.funds.forEach(f => {
+        const val = Number(f.amount) || 0;
+        const q = f.symbol ? state.quotes[f.symbol] : null;
+        const price = q && typeof q.price === "number" ? q.price : null;
+        const owners = ["Totalt", f.owner];
+        owners.forEach(o => {
+          if (!agg[o]) return;
+          agg[o].value += val;
+          if (price !== null && val > 0) {
+            periods.forEach(p => {
+              const ref = (typeof q?.perf?.[p]?.refPrice === 'number' && q.perf[p].refPrice > 0) ? q.perf[p].refPrice : ((p === 'day' && typeof q?.previousClose === 'number' && q.previousClose > 0) ? q.previousClose : null);
+              if (typeof ref === "number" && ref > 0) {
+                const pct = (price - ref) / ref;
+                const refVal = val / (1 + pct);
+                agg[o][p].ref += refVal;
+                agg[o][p].diff += (val - refVal);
+              }
+            });
+          }
         });
       });
 
@@ -1026,7 +1192,44 @@
           ${cellHtml("day")}
           ${cellHtml("week")}
           ${cellHtml("month")}
+          ${cellHtml("m3")}
+          ${cellHtml("m6")}
           ${cellHtml("year")}
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const filteredFunds = state.ownerFilter === "Alle"
+        ? state.funds
+        : state.funds.filter(f => f.owner === state.ownerFilter);
+
+      filteredFunds.forEach(f => {
+        const q = f.symbol ? state.quotes[f.symbol] : null;
+        const val = Number(f.amount) || 0;
+        const price = q && typeof q.price === "number" ? q.price : null;
+
+        const fundCellHtml = (p) => {
+          const ref = (typeof q?.perf?.[p]?.refPrice === 'number' && q.perf[p].refPrice > 0) ? q.perf[p].refPrice : ((p === 'day' && typeof q?.previousClose === 'number' && q.previousClose > 0) ? q.previousClose : null);
+          if (price === null || typeof ref !== "number" || ref <= 0 || val <= 0) {
+            return `<td class="num perf-cell">–</td>`;
+          }
+          const pct = ((price - ref) / ref) * 100;
+          const diff = val - (val / (1 + pct / 100));
+          const cls = diff >= 0 ? "pos" : "neg";
+          return `<td class="num perf-cell ${cls}"><strong>${fmtChangePct(pct)}</strong><span class="perf-sub">${fmtChangeNOK(diff)}</span></td>`;
+        };
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${f.name}</strong><div style="font-size:0.75rem;color:var(--muted);">Fond${f.symbol ? " · " + f.symbol : ""}</div></td>
+          <td><span class="badge badge-${f.owner.toLowerCase()}">${f.owner}</span></td>
+          <td class="num">${fmtNOK(val)}</td>
+          ${fundCellHtml("day")}
+          ${fundCellHtml("week")}
+          ${fundCellHtml("month")}
+          ${fundCellHtml("m3")}
+          ${fundCellHtml("m6")}
+          ${fundCellHtml("year")}
         `;
         tbody.appendChild(tr);
       });
@@ -1187,6 +1390,7 @@
         chart.appendChild(col);
       });
 
+      renderFunds();
       renderPerformance();
       if (state.quotesUpdatedAt) {
         const mins = Math.max(0, Math.round((Date.now() - state.quotesUpdatedAt) / 60000));
@@ -1247,7 +1451,7 @@
     }
 
     async function fetchQuotes() {
-      const symbols = [...new Set(state.holdings.map(h => h.symbol).filter(Boolean))];
+      const symbols = [...new Set([...state.holdings.map(h => h.symbol), ...state.funds.map(f => f.symbol)].filter(Boolean))];
       if (!symbols.length) return;
       const statusEl = document.getElementById("quoteStatus");
       const errEl = document.getElementById("quoteErrors");

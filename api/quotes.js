@@ -58,7 +58,7 @@ function findCloseDaysAgo(timestamps, closes, targetDaysAgo, fallbackPrice) {
   return fallbackPrice;
 }
 
-function buildPerf(price, prevDay, prevWeek, prevMonth, prevYear) {
+function buildPerf(price, prevDay, prevWeek, prevMonth, prev3m, prev6m, prevYear) {
   const calc = (ref) => ({
     refPrice: typeof ref === "number" && ref > 0 ? ref : null,
     changeKr: typeof ref === "number" && ref > 0 ? price - ref : null,
@@ -68,6 +68,8 @@ function buildPerf(price, prevDay, prevWeek, prevMonth, prevYear) {
     day: calc(prevDay),
     week: calc(prevWeek),
     month: calc(prevMonth),
+    m3: calc(prev3m),
+    m6: calc(prev6m),
     year: calc(prevYear)
   };
 }
@@ -130,7 +132,9 @@ async function fetchYahooChartRange(symbol, range = "1y") {
 
       const prevWeek = findCloseDaysAgo(timestamps, closes, 7, prevDay);
       const prevMonth = findCloseDaysAgo(timestamps, closes, 30, prevWeek);
-      const prevYear = findCloseDaysAgo(timestamps, closes, 365, prevMonth);
+      const prev3m = findCloseDaysAgo(timestamps, closes, 90, prevMonth);
+      const prev6m = findCloseDaysAgo(timestamps, closes, 180, prev3m);
+      const prevYear = findCloseDaysAgo(timestamps, closes, 365, prev6m);
 
       return {
         symbol,
@@ -140,7 +144,7 @@ async function fetchYahooChartRange(symbol, range = "1y") {
         updatedAt: Date.now(),
         source: `Yahoo (${host})`,
         hasHistory: closes.filter(v => typeof v === "number" && !Number.isNaN(v)).length >= 2,
-        perf: buildPerf(price, prevDay, prevWeek, prevMonth, prevYear)
+        perf: buildPerf(price, prevDay, prevWeek, prevMonth, prev3m, prev6m, prevYear)
       };
     } catch (err) {
       lastErr = err;
@@ -178,7 +182,9 @@ async function fetchStooqFallback(symbol) {
   const prevDay = rows.length >= 2 ? rows[rows.length - 2].close : price;
   const prevWeek = findCloseDaysAgo(timestamps, closes, 7, prevDay);
   const prevMonth = findCloseDaysAgo(timestamps, closes, 30, prevWeek);
-  const prevYear = findCloseDaysAgo(timestamps, closes, 365, prevMonth);
+  const prev3m = findCloseDaysAgo(timestamps, closes, 90, prevMonth);
+  const prev6m = findCloseDaysAgo(timestamps, closes, 180, prev3m);
+  const prevYear = findCloseDaysAgo(timestamps, closes, 365, prev6m);
 
   return {
     symbol,
@@ -188,7 +194,7 @@ async function fetchStooqFallback(symbol) {
     updatedAt: Date.now(),
     source: "Stooq",
     hasHistory: rows.length >= 2,
-    perf: buildPerf(price, prevDay, prevWeek, prevMonth, prevYear)
+    perf: buildPerf(price, prevDay, prevWeek, prevMonth, prev3m, prev6m, prevYear)
   };
 }
 

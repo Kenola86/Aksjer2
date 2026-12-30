@@ -46,9 +46,10 @@ export default async function handler(req, res) {
       }
 
       const toSave = {
-        schemaVersion: 2,
+        schemaVersion: 3,
         scenario: Number(payload.scenario) || 1,
         holdings: payload.holdings,
+        funds: Array.isArray(payload.funds) ? payload.funds : [],
         updatedAt: new Date().toISOString()
       };
 

@@ -1,7 +1,5 @@
-# Kenneth og Marielles aksjeoversikt 2027 (Vercel)
+# Kenneth og Marielles aksje- og fondsoversikt 2027 (Vercel v2)
 
-## Oppsett på Vercel
-1. Pakk ut filene i et nytt eller eksisterende GitHub-repo (`index.html`, `package.json`, `vercel.json`, `api/`).
-2. Gå til [vercel.com](https://vercel.com) → **Add New…** → **Project** → velg GitHub-repoet og klikk **Deploy**.
-3. For sky-synkronisering mellom PC og mobil: gå til prosjektet ditt i Vercel → **Storage** → **Create Database / Store** → velg **Blob** → koble den til prosjektet.
-4. Klikk **Redeploy** én gang under **Deployments**, slik at miljøvariabelen `BLOB_READ_WRITE_TOKEN` blir aktivert.
+## Nytt i denne versjonen
+- **Fond:** Ny seksjon for fond hvor du legger inn **beløp nå** og **fremtidig innskudd (kr/mnd)** (med valgfritt Yahoo-symbol for automatisk kursutvikling).
+- **Utvidet avkastningsoversikt:** Viser nå **1 dag**, **1 uke**, **1 måned**, **3 mnd**, **6 mnd** og **1 år** i både **%** og **kr** for aksjer, fond, per person og totalt.

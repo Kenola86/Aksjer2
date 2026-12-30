@@ -544,6 +544,23 @@
           <tbody id="fundsBody"></tbody>
         </table>
       </div>
+      <div style="margin-top:16px;">
+        <h3 style="margin:0 0 8px;font-size:0.95rem;color:var(--muted);">Innskuddshistorikk</h3>
+        <div class="table-wrap">
+          <table style="min-width:600px;">
+            <thead>
+              <tr>
+                <th>Dato</th>
+                <th>Fond</th>
+                <th>Eier</th>
+                <th class="num">Beløp</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="depositHistoryBody"></tbody>
+          </table>
+        </div>
+      </div>
     </div>
 
     <div class="card">
@@ -768,6 +785,7 @@
       ownerFilter: "Alle",
       holdings: [],
       funds: [],
+      fundDeposits: [],
       quotes: {},
       quotesUpdatedAt: null,
       cloudUpdatedAt: null
@@ -809,6 +827,7 @@
         }));
         state.holdings = migrated.length ? migrated : structuredClone(DEFAULT_HOLDINGS);
         state.funds = Array.isArray(parsed.funds) ? parsed.funds : [];
+        state.fundDeposits = Array.isArray(parsed.fundDeposits) ? parsed.fundDeposits : [];
         state.scenario = Number(parsed.scenario) || 1;
         state.quotes = (parsed.quotes && Object.keys(parsed.quotes).length) ? parsed.quotes : structuredClone(INITIAL_QUOTES);
         state.quotesUpdatedAt = parsed.quotesUpdatedAt || null;
@@ -835,6 +854,9 @@
           if (Array.isArray(data.state.funds) && (data.state.funds.length > 0 || state.funds.length === 0)) {
             state.funds = data.state.funds;
           }
+          if (Array.isArray(data.state.fundDeposits) && (data.state.fundDeposits.length > 0 || state.fundDeposits.length === 0)) {
+            state.fundDeposits = data.state.fundDeposits;
+          }
           state.scenario = Number(data.state.scenario) || state.scenario || 1;
           state.cloudUpdatedAt = data.state.updatedAt || null;
           saveState(false, true);
@@ -860,6 +882,7 @@
             scenario: state.scenario,
             holdings: state.holdings,
             funds: state.funds,
+            fundDeposits: state.fundDeposits,
             baseUpdatedAt: state.cloudUpdatedAt
           })
         });
@@ -898,6 +921,7 @@
         scenario: state.scenario,
         holdings: state.holdings,
         funds: state.funds,
+        fundDeposits: state.fundDeposits,
         quotes: state.quotes,
         quotesUpdatedAt: state.quotesUpdatedAt,
         cloudUpdatedAt: state.cloudUpdatedAt
@@ -1118,6 +1142,15 @@
         return;
       }
       fund.amount = Math.round(((Number(fund.amount) || 0) + deposit) * 100) / 100;
+      if (!Array.isArray(state.fundDeposits)) state.fundDeposits = [];
+      state.fundDeposits.unshift({
+        id: `dep-${Date.now()}`,
+        date: new Date().toISOString().slice(0, 10),
+        fundId: fund.id,
+        fundName: fund.name,
+        owner: fund.owner,
+        amount: deposit
+      });
       input.value = "";
       saveState(true);
       render();
@@ -1143,6 +1176,36 @@
       if (changed) {
         saveState(false);
       }
+    }
+
+    function deleteDeposit(id) {
+      state.fundDeposits = (state.fundDeposits || []).filter(d => d.id !== id);
+      saveState(true);
+      render();
+    }
+
+    function renderDepositHistory() {
+      const tbody = document.getElementById("depositHistoryBody");
+      if (!tbody) return;
+      tbody.innerHTML = "";
+      const list = (state.fundDeposits || []).filter(d =>
+        state.ownerFilter === "Alle" ? true : d.owner === state.ownerFilter
+      );
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="color:var(--muted);text-align:center;">Ingen registrerte innskudd enda.</td></tr>`;
+        return;
+      }
+      list.forEach(d => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${d.date || "–"}</td>
+          <td><strong>${d.fundName || "Fond"}</strong></td>
+          <td><span class="badge badge-${(d.owner || "Ufordelt").toLowerCase()}">${d.owner || "Ufordelt"}</span></td>
+          <td class="num"><strong>${fmtNOK(Number(d.amount) || 0)}</strong></td>
+          <td><button class="sm danger" onclick="deleteDeposit('${d.id}')">Slett</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
     }
 
     function renderFunds() {
@@ -1181,6 +1244,7 @@
         tbody.appendChild(tr);
       });
       syncDepositSelect();
+      renderDepositHistory();
     }
 
     function renderPerformance() {

@@ -21,22 +21,27 @@ async function getYahooCrumb() {
   if (yahooAuth.cookie && yahooAuth.crumb && now - yahooAuth.fetchedAt < 30 * 60 * 1000) {
     return yahooAuth;
   }
-  const res1 = await fetch("https://fc.yahoo.com", {
-    headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" }
-  });
-  const setCookie = res1.headers.get("set-cookie");
-  const cookie = setCookie ? setCookie.split(";")[0] : "";
+  try {
+    const res1 = await fetch("https://fc.yahoo.com", {
+      headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" }
+    });
+    const setCookie = res1.headers.get("set-cookie");
+    const cookie = setCookie ? setCookie.split(";")[0] : "";
 
-  const res2 = await fetch("https://query1.finance.yahoo.com/v1/test/getcrumb", {
-    headers: {
-      "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
-      "Cookie": cookie
-    }
-  });
-  if (!res2.ok) throw new Error(`Crumb HTTP ${res2.status}`);
-  const crumb = (await res2.text()).trim();
-  yahooAuth = { cookie, crumb, fetchedAt: now };
-  return yahooAuth;
+    const res2 = await fetch("https://query1.finance.yahoo.com/v1/test/getcrumb", {
+      headers: {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
+        "Cookie": cookie
+      }
+    });
+    if (!res2.ok) throw new Error(`Crumb HTTP ${res2.status}`);
+    const crumb = (await res2.text()).trim();
+    yahooAuth = { cookie, crumb, fetchedAt: now };
+    return yahooAuth;
+  } catch (err) {
+    console.warn("Kunne ikke hente Yahoo crumb:", err.message);
+    return { cookie: null, crumb: null, fetchedAt: now };
+  }
 }
 
 function findCloseDaysAgo(timestamps, closes, targetDaysAgo, fallbackPrice) {
@@ -112,26 +117,21 @@ async function fetchYahooChartRange(symbol, range = "1y") {
   }
 
   const lastEntry = validCloses.length ? validCloses[validCloses.length - 1] : null;
-  const price = typeof meta.regularMarketPrice === "number" && meta.regularMarketPrice > 0
-    ? meta.regularMarketPrice
-    : (lastEntry ? lastEntry.close : null);
+
+  // FORBEDRING 1: Bruk siste sluttkurs som primærpris i stedet for regularMarketPrice
+  // regularMarketPrice kan være upålitelig for Oslo Børs-aksjer
+  const price = lastEntry ? lastEntry.close :
+    (typeof meta.regularMarketPrice === "number" && meta.regularMarketPrice > 0 ? meta.regularMarketPrice : null);
+
   if (typeof price !== "number" || Number.isNaN(price) || price <= 0) {
     throw new Error("Ugyldig kurs");
   }
 
-  // Finn forrige handelsdag:
-  // 1) Hvis vi har minst 2 gyldige sluttkurser:
-  //    - Hvis siste close i serien er lavere/forskjellig fra price (intradag), bruk lastEntry.close
-  //    - Ellers bruk validCloses[validCloses.length - 2].close
-  // 2) Fallback til chartPreviousClose / previousClose
+  // FORBEDRING 2: Forenklet og mer robust prevDay-logikk
+  // Bruk alltid nest siste sluttkurs som forrige dags pris når tilgjengelig
   let prevDay = null;
   if (validCloses.length >= 2) {
-    const prevEntry = validCloses[validCloses.length - 2];
-    if (lastEntry && Math.abs(price - lastEntry.close) > 1e-6) {
-      prevDay = lastEntry.close;
-    } else {
-      prevDay = prevEntry.close;
-    }
+    prevDay = validCloses[validCloses.length - 2].close;
   } else if (typeof meta.chartPreviousClose === "number" && meta.chartPreviousClose > 0) {
     prevDay = meta.chartPreviousClose;
   } else if (typeof meta.previousClose === "number" && meta.previousClose > 0) {
@@ -139,6 +139,9 @@ async function fetchYahooChartRange(symbol, range = "1y") {
   } else {
     prevDay = price;
   }
+
+  // DEBUGGING: Logging for å hjelpe med feilsøking
+  console.log(`[${symbol}] price=${price}, prevDay=${prevDay}, validCloses.length=${validCloses.length}, lastEntry.close=${lastEntry?.close}, meta.regularMarketPrice=${meta.regularMarketPrice}`);
 
   const prevWeek = findCloseDaysAgo(timestamps, closes, 7, prevDay);
   const prevMonth = findCloseDaysAgo(timestamps, closes, 30, prevWeek);
@@ -211,26 +214,35 @@ async function fetchStooqFallback(symbol) {
 
 async function fetchYahooAnalysis(symbol) {
   const { cookie, crumb } = await getYahooCrumb();
-  const url = `https://query1.finance.yahoo.com/v10/finance/quoteSummary/${encodeURIComponent(symbol)}?modules=financialData&crumb=${encodeURIComponent(crumb)}`;
-  const res = await fetch(url, {
-    headers: {
-      "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
-      "Cookie": cookie,
-      "Accept": "application/json"
-    }
-  });
-  if (!res.ok) throw new Error(`quoteSummary HTTP ${res.status}`);
-  const data = await res.json();
-  const fd = data?.quoteSummary?.result?.[0]?.financialData;
-  if (!fd) return {};
+  if (!cookie || !crumb) {
+    console.warn(`[${symbol}] Mangler Yahoo crumb, hopper over analysis`);
+    return {};
+  }
+  try {
+    const url = `https://query1.finance.yahoo.com/v10/finance/quoteSummary/${encodeURIComponent(symbol)}?modules=financialData&crumb=${encodeURIComponent(crumb)}`;
+    const res = await fetch(url, {
+      headers: {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
+        "Cookie": cookie,
+        "Accept": "application/json"
+      }
+    });
+    if (!res.ok) throw new Error(`quoteSummary HTTP ${res.status}`);
+    const data = await res.json();
+    const fd = data?.quoteSummary?.result?.[0]?.financialData;
+    if (!fd) return {};
 
-  const recKey = (fd.recommendationKey || "").toLowerCase();
-  return {
-    recommendation: REC_MAP[recKey] || null,
-    targetPrice: typeof fd.targetMeanPrice?.raw === "number" ? fd.targetMeanPrice.raw : null,
-    analystCount: typeof fd.numberOfAnalystOpinions?.raw === "number" ? fd.numberOfAnalystOpinions.raw : null,
-    recommendationSource: "Yahoo Finance"
-  };
+    const recKey = (fd.recommendationKey || "").toLowerCase();
+    return {
+      recommendation: REC_MAP[recKey] || null,
+      targetPrice: typeof fd.targetMeanPrice?.raw === "number" ? fd.targetMeanPrice.raw : null,
+      analystCount: typeof fd.numberOfAnalystOpinions?.raw === "number" ? fd.numberOfAnalystOpinions.raw : null,
+      recommendationSource: "Yahoo Finance"
+    };
+  } catch (err) {
+    console.warn(`[${symbol}] Kunne ikke hente analysis:`, err.message);
+    return {};
+  }
 }
 
 export default async function handler(req, res) {
@@ -257,17 +269,21 @@ export default async function handler(req, res) {
         let base;
         try {
           base = await fetchYahooChartRange(symbol, "1y");
-        } catch (_) {
+        } catch (yahooErr) {
+          console.warn(`[${symbol}] Yahoo feilet, prøver Stooq fallback:`, yahooErr.message);
           base = await fetchStooqFallback(symbol);
         }
         let analysis = {};
         try {
           analysis = await fetchYahooAnalysis(symbol);
-        } catch (_) {}
+        } catch (analysisErr) {
+          console.warn(`[${symbol}] Analysis feilet:`, analysisErr.message);
+        }
         const merged = { ...base, ...analysis };
         cache.set(symbol, merged);
         quotes[symbol] = merged;
       } catch (err) {
+        console.error(`[${symbol}] Fullstendig feil:`, err.message);
         if (cached) quotes[symbol] = { ...cached, stale: true };
         errors.push({ symbol, error: err.message });
       }
@@ -276,4 +292,4 @@ export default async function handler(req, res) {
 
   res.setHeader("Cache-Control", "no-store");
   return res.status(200).json({ quotes, errors, fetchedAt: now });
-};
+}

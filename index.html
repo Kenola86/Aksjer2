@@ -6,95 +6,44 @@
   <title>Kenneth og Marielles aksjeoversikt 2027</title>
   <style>
     :root {
-      --bg: #f8fafc;
-      --surface: #ffffff;
-      --surface-alt: #f1f5f9;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --primary: #3b82f6;
-      --primary-hover: #2563eb;
-      --primary-light: #dbeafe;
-      --kenneth: #0ea5e9;
-      --kenneth-light: #e0f2fe;
-      --marielle: #ec4899;
-      --marielle-light: #fce7f3;
-      --ufordelt: #94a3b8;
-      --ufordelt-light: #f1f5f9;
-      --danger: #ef4444;
-      --danger-light: #fee2e2;
-      --warn-bg: #fef3c7;
-      --warn-text: #92400e;
-      --warn-border: #fde68a;
-      --ok: #10b981;
-      --ok-light: #d1fae5;
-      --hold: #f59e0b;
-      --fund-color: #8b5cf6;
-      --fund-light: rgba(139, 92, 246, 0.15);
+      --bg: #f8fafc; --surface: #ffffff; --surface-alt: #f1f5f9;
+      --text: #0f172a; --muted: #64748b; --border: #e2e8f0;
+      --primary: #3b82f6; --primary-hover: #2563eb; --primary-light: #dbeafe;
+      --kenneth: #0ea5e9; --kenneth-light: #e0f2fe;
+      --marielle: #ec4899; --marielle-light: #fce7f3;
+      --ufordelt: #94a3b8; --ufordelt-light: #f1f5f9;
+      --danger: #ef4444; --danger-light: #fee2e2;
+      --warn-bg: #fef3c7; --warn-text: #92400e; --warn-border: #fde68a;
+      --ok: #10b981; --ok-light: #d1fae5; --hold: #f59e0b;
+      --fund-color: #8b5cf6; --fund-light: rgba(139, 92, 246, 0.15);
       --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
       --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
       --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
-      --radius: 8px;
-      --radius-lg: 12px;
+      --radius: 8px; --radius-lg: 12px;
     }
-
     [data-theme="dark"] {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --surface-alt: #334155;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --border: #334155;
-      --primary: #60a5fa;
-      --primary-hover: #3b82f6;
-      --primary-light: #1e3a8a;
-      --kenneth: #38bdf8;
-      --kenneth-light: #0c4a6e;
-      --marielle: #f472b6;
-      --marielle-light: #831843;
-      --ufordelt: #64748b;
-      --ufordelt-light: #1e293b;
-      --danger: #f87171;
-      --danger-light: #7f1d1d;
-      --warn-bg: #451a03;
-      --warn-text: #fde68a;
-      --warn-border: #78350f;
-      --ok: #34d399;
-      --ok-light: #064e3b;
-      --hold: #fbbf24;
-      --fund-color: #a78bfa;
-      --fund-light: rgba(167, 139, 250, 0.15);
+      --bg: #0f172a; --surface: #1e293b; --surface-alt: #334155;
+      --text: #f8fafc; --muted: #94a3b8; --border: #334155;
+      --primary: #60a5fa; --primary-hover: #3b82f6; --primary-light: #1e3a8a;
+      --kenneth: #38bdf8; --kenneth-light: #0c4a6e;
+      --marielle: #f472b6; --marielle-light: #831843;
+      --ufordelt: #64748b; --ufordelt-light: #1e293b;
+      --danger: #f87171; --danger-light: #7f1d1d;
+      --warn-bg: #451a03; --warn-text: #fde68a; --warn-border: #78350f;
+      --ok: #34d399; --ok-light: #064e3b; --hold: #fbbf24;
+      --fund-color: #a78bfa; --fund-light: rgba(167, 139, 250, 0.15);
       --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
       --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.4);
       --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
     }
-
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
-    }
-
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; -webkit-font-smoothing: antialiased; }
     .container { max-width: 1400px; margin: 0 auto; padding: 24px 20px 60px; }
-
-    header {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 16px; margin-bottom: 32px; padding-bottom: 20px; border-bottom: 1px solid var(--border);
-    }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 32px; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
     h1 { margin: 0; font-size: 1.75rem; font-weight: 700; letter-spacing: -0.025em; }
     .subtitle { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
     .header-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-
-    button, .btn {
-      border: 1px solid var(--border); background: var(--surface); color: var(--text);
-      padding: 10px 16px; border-radius: var(--radius); font-size: 0.875rem; font-weight: 500;
-      cursor: pointer; transition: all 0.15s ease; display: inline-flex; align-items: center; gap: 6px;
-      box-shadow: var(--shadow-sm);
-    }
+    button, .btn { border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 10px 16px; border-radius: var(--radius); font-size: 0.875rem; font-weight: 500; cursor: pointer; transition: all 0.15s ease; display: inline-flex; align-items: center; gap: 6px; box-shadow: var(--shadow-sm); }
     button:hover { background: var(--surface-alt); border-color: var(--primary); transform: translateY(-1px); box-shadow: var(--shadow); }
     button:active { transform: translateY(0); }
     button.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
@@ -102,220 +51,100 @@
     button.danger { color: var(--danger); border-color: var(--danger-light); }
     button.danger:hover { background: var(--danger-light); border-color: var(--danger); }
     button.sm { padding: 6px 10px; font-size: 0.8rem; }
-
-    .banner {
-      display: none; background: var(--warn-bg); color: var(--warn-text);
-      border: 1px solid var(--warn-border); border-radius: var(--radius-lg);
-      padding: 14px 18px; margin-bottom: 20px; justify-content: space-between;
-      align-items: center; gap: 12px; flex-wrap: wrap; box-shadow: var(--shadow-sm);
-    }
+    .banner { display: none; background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-border); border-radius: var(--radius-lg); padding: 14px 18px; margin-bottom: 20px; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; box-shadow: var(--shadow-sm); }
     .banner.visible { display: flex; animation: slideDown 0.3s ease; }
     @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
-
     .grid-kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 24px; }
-    .card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
-      padding: 20px; box-shadow: var(--shadow); margin-bottom: 16px;
-      transition: box-shadow 0.2s ease;
-    }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px; box-shadow: var(--shadow); margin-bottom: 16px; transition: box-shadow 0.2s ease; }
     .card:hover { box-shadow: var(--shadow-md); }
     .kpi-card { position: relative; overflow: hidden; }
-    .kpi-card::before {
-      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
-      background: linear-gradient(90deg, var(--primary), var(--kenneth));
-    }
+    .kpi-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--primary), var(--kenneth)); }
     .kpi-icon { font-size: 1.5rem; margin-bottom: 8px; display: block; }
     .kpi-label { font-size: 0.8rem; color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
     .kpi-value { font-size: 1.75rem; font-weight: 700; margin-top: 4px; letter-spacing: -0.025em; font-variant-numeric: tabular-nums; }
     .kpi-sub { font-size: 0.85rem; color: var(--muted); margin-top: 6px; font-weight: 500; }
     .kpi-sub.positive { color: var(--ok); }
     .kpi-sub.negative { color: var(--danger); }
-
     .controls-row { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
-    .slider-box {
-      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
-      background: var(--surface-alt); padding: 12px 16px; border-radius: var(--radius); border: 1px solid var(--border);
-    }
+    .slider-box { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; background: var(--surface-alt); padding: 12px 16px; border-radius: var(--radius); border: 1px solid var(--border); }
     .slider-box label { margin: 0; font-weight: 600; color: var(--text); }
     .slider-box input[type="range"] { width: 160px; accent-color: var(--primary); }
     .slider-box strong { font-size: 1.1rem; color: var(--primary); min-width: 60px; }
-
     .filter-pills { display: flex; gap: 8px; flex-wrap: wrap; }
     .pill { padding: 8px 16px; border-radius: 999px; font-size: 0.85rem; font-weight: 500; }
     .pill:hover { border-color: var(--primary); background: var(--primary-light); }
     .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: var(--shadow-sm); }
-
-    .status-line {
-      font-size: 0.85rem; color: var(--muted); margin-top: 8px; padding: 8px 12px;
-      background: var(--surface-alt); border-radius: var(--radius); border-left: 3px solid var(--primary);
-    }
-    .error-list {
-      color: var(--danger); font-size: 0.85rem; margin-top: 8px; padding: 8px 12px;
-      background: var(--danger-light); border-radius: var(--radius); border-left: 3px solid var(--danger);
-    }
-
+    .status-line { font-size: 0.85rem; color: var(--muted); margin-top: 8px; padding: 8px 12px; background: var(--surface-alt); border-radius: var(--radius); border-left: 3px solid var(--primary); }
+    .error-list { color: var(--danger); font-size: 0.85rem; margin-top: 8px; padding: 8px 12px; background: var(--danger-light); border-radius: var(--radius); border-left: 3px solid var(--danger); }
     .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px; }
     .section-header h2 { margin: 0; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.025em; }
     .section-header .subtitle { font-size: 0.85rem; color: var(--muted); }
-
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }
     label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
-    input, select {
-      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius);
-      background: var(--surface); color: var(--text); font-size: 0.9rem; transition: all 0.15s ease;
-    }
+    input, select { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text); font-size: 0.9rem; transition: all 0.15s ease; }
     input:focus, select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
-
     .month-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-    .chip {
-      padding: 6px 12px; font-size: 0.8rem; border-radius: var(--radius); border: 1px solid var(--border);
-      background: var(--surface); color: var(--muted); cursor: pointer; user-select: none;
-      transition: all 0.15s ease; font-weight: 500;
-    }
+    .chip { padding: 6px 12px; font-size: 0.8rem; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); color: var(--muted); cursor: pointer; user-select: none; transition: all 0.15s ease; font-weight: 500; }
     .chip:hover { border-color: var(--primary); color: var(--primary); }
     .chip.selected { background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: var(--shadow-sm); }
-
     .table-wrap { overflow-x: auto; border-radius: var(--radius-lg); border: 1px solid var(--border); background: var(--surface); -webkit-overflow-scrolling: touch; }
     table { width: 100%; border-collapse: collapse; font-size: 0.875rem; min-width: 920px; }
     th, td { padding: 12px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
-    th {
-      font-size: 0.75rem; color: var(--muted); font-weight: 600; background: var(--surface-alt);
-      text-transform: uppercase; letter-spacing: 0.05em; position: sticky; top: 0; z-index: 2;
-    }
+    th { font-size: 0.75rem; color: var(--muted); font-weight: 600; background: var(--surface-alt); text-transform: uppercase; letter-spacing: 0.05em; position: sticky; top: 0; z-index: 2; }
     td.num, th.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
     tbody tr { transition: background 0.1s ease; }
     tbody tr:hover { background: var(--surface-alt); }
     tbody tr:last-child td { border-bottom: none; }
-
-    .sticky-col {
-      position: sticky !important;
-      left: 0;
-      z-index: 2;
-      background: var(--surface);
-      box-shadow: 2px 0 6px rgba(0, 0, 0, 0.05);
-      min-width: 140px;
-      max-width: 200px;
-      padding: 8px 6px !important;
-    }
+    .sticky-col { position: sticky !important; left: 0; z-index: 2; background: var(--surface); box-shadow: 2px 0 6px rgba(0, 0, 0, 0.05); min-width: 140px; max-width: 200px; padding: 8px 6px !important; }
     thead .sticky-col { z-index: 4; background: var(--surface-alt); }
     [data-theme="dark"] .sticky-col { background: var(--surface); }
     [data-theme="dark"] thead .sticky-col { background: var(--surface-alt); }
     .sticky-col strong { font-size: 0.82rem; display: inline; line-height: 1.2; }
     .sticky-col .ticker-text { font-size: 0.68rem; color: var(--muted); opacity: 0.8; }
-
     .drag-handle { cursor: grab; user-select: none; color: var(--muted); margin-right: 4px; font-size: 0.8rem; opacity: 0.4; transition: opacity 0.15s ease; }
     .drag-handle:hover { opacity: 1; }
     .drag-handle:active { cursor: grabbing; }
     tr.drag-over { outline: 2px solid var(--primary); outline-offset: -2px; }
     .row-move-btns { display: inline-flex; flex-direction: column; gap: 1px; margin-right: 4px; vertical-align: middle; }
     .row-move-btns button { padding: 0 2px; min-height: 16px; line-height: 1; font-size: 0.65rem; border-radius: 3px; }
-
-    /* Asset-type ikon (aksje vs fond) */
-    .asset-icon {
-      display: inline-flex; align-items: center; justify-content: center;
-      width: 16px; height: 16px; margin-left: 2px; margin-right: 4px;
-      vertical-align: middle; border-radius: 3px; cursor: help;
-      transition: transform 0.15s ease; position: relative; flex-shrink: 0;
-    }
+    .asset-icon { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; margin-left: 2px; margin-right: 4px; vertical-align: middle; border-radius: 3px; cursor: help; transition: transform 0.15s ease; position: relative; flex-shrink: 0; }
     .asset-icon:hover { transform: scale(1.3); }
     .asset-icon.stock { background: rgba(16, 185, 129, 0.15); color: var(--ok); }
     .asset-icon.fund { background: var(--fund-light); color: var(--fund-color); }
     .asset-icon svg { width: 11px; height: 11px; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; fill: none; stroke: currentColor; }
-    .asset-icon[data-tip]:hover::after {
-      content: attr(data-tip); position: absolute; bottom: calc(100% + 6px); left: 50%;
-      transform: translateX(-50%); background: var(--text); color: var(--surface);
-      padding: 4px 8px; border-radius: 4px; font-size: 0.7rem; font-weight: 500;
-      white-space: nowrap; z-index: 10; pointer-events: none;
-    }
-    .asset-icon[data-tip]:hover::before {
-      content: ''; position: absolute; bottom: calc(100% + 2px); left: 50%;
-      transform: translateX(-50%); border: 4px solid transparent; border-top-color: var(--text);
-      z-index: 10; pointer-events: none;
-    }
-
-    /* Anbefalings-indikator (farget prikk) */
-    .rec-dot {
-      display: inline-block; width: 8px; height: 8px; border-radius: 50%;
-      margin-left: 5px; vertical-align: middle; position: relative; cursor: help;
-      transition: transform 0.15s ease;
-    }
+    .asset-icon[data-tip]:hover::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); background: var(--text); color: var(--surface); padding: 4px 8px; border-radius: 4px; font-size: 0.7rem; font-weight: 500; white-space: nowrap; z-index: 10; pointer-events: none; }
+    .asset-icon[data-tip]:hover::before { content: ''; position: absolute; bottom: calc(100% + 2px); left: 50%; transform: translateX(-50%); border: 4px solid transparent; border-top-color: var(--text); z-index: 10; pointer-events: none; }
+    .rec-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-left: 5px; vertical-align: middle; position: relative; cursor: help; transition: transform 0.15s ease; }
     .rec-dot:hover { transform: scale(1.4); }
     .rec-dot.strong-buy, .rec-dot.buy { background: var(--ok); box-shadow: 0 0 0 2px var(--ok-light); }
     .rec-dot.hold { background: var(--hold); box-shadow: 0 0 0 2px var(--warn-bg); }
     .rec-dot.sell { background: var(--danger); box-shadow: 0 0 0 2px var(--danger-light); }
-    .rec-dot[data-tip]:hover::after {
-      content: attr(data-tip); position: absolute; bottom: calc(100% + 6px); left: 50%;
-      transform: translateX(-50%); background: var(--text); color: var(--surface);
-      padding: 4px 8px; border-radius: 4px; font-size: 0.7rem; font-weight: 500;
-      white-space: nowrap; z-index: 10; pointer-events: none;
-    }
-    .rec-dot[data-tip]:hover::before {
-      content: ''; position: absolute; bottom: calc(100% + 2px); left: 50%;
-      transform: translateX(-50%); border: 4px solid transparent; border-top-color: var(--text);
-      z-index: 10; pointer-events: none;
-    }
-
-    /* Legend under tabell */
-    .rec-legend {
-      display: flex; gap: 16px; padding: 10px 12px; font-size: 0.75rem;
-      color: var(--muted); background: var(--surface-alt); border-radius: var(--radius);
-      margin-top: 10px; flex-wrap: wrap; align-items: center;
-    }
+    .rec-dot[data-tip]:hover::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); background: var(--text); color: var(--surface); padding: 4px 8px; border-radius: 4px; font-size: 0.7rem; font-weight: 500; white-space: nowrap; z-index: 10; pointer-events: none; }
+    .rec-dot[data-tip]:hover::before { content: ''; position: absolute; bottom: calc(100% + 2px); left: 50%; transform: translateX(-50%); border: 4px solid transparent; border-top-color: var(--text); z-index: 10; pointer-events: none; }
+    .rec-legend { display: flex; gap: 16px; padding: 10px 12px; font-size: 0.75rem; color: var(--muted); background: var(--surface-alt); border-radius: var(--radius); margin-top: 10px; flex-wrap: wrap; align-items: center; }
     .rec-legend-item { display: inline-flex; align-items: center; gap: 6px; }
     .rec-legend-dot { width: 8px; height: 8px; border-radius: 50%; }
     .rec-legend-dot.buy { background: var(--ok); box-shadow: 0 0 0 2px var(--ok-light); }
     .rec-legend-dot.hold { background: var(--hold); box-shadow: 0 0 0 2px var(--warn-bg); }
     .rec-legend-dot.sell { background: var(--danger); box-shadow: 0 0 0 2px var(--danger-light); }
-
-    /* Månedlig utbytte-detalj grid */
-    .monthly-detail-grid {
-      display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px;
-      margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border);
-    }
-    .month-card {
-      background: var(--surface-alt); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 10px; transition: all 0.15s ease;
-      min-height: 80px;
-    }
+    .monthly-detail-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
+    .month-card { background: var(--surface-alt); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px; transition: all 0.15s ease; min-height: 80px; }
     .month-card:hover { border-color: var(--primary); box-shadow: var(--shadow-sm); }
     .month-card.has-dividend { border-left: 3px solid var(--primary); }
-    .month-card-header {
-      display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 6px; padding-bottom: 6px; border-bottom: 1px solid var(--border);
-    }
-    .month-card-name {
-      font-size: 0.78rem; font-weight: 700; color: var(--text);
-      text-transform: uppercase; letter-spacing: 0.05em;
-    }
-    .month-card-total {
-      font-size: 0.72rem; font-weight: 600; color: var(--primary);
-      font-variant-numeric: tabular-nums;
-    }
+    .month-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+    .month-card-name { font-size: 0.78rem; font-weight: 700; color: var(--text); text-transform: uppercase; letter-spacing: 0.05em; }
+    .month-card-total { font-size: 0.72rem; font-weight: 600; color: var(--primary); font-variant-numeric: tabular-nums; }
     .month-card-list { display: flex; flex-direction: column; gap: 3px; }
-    .month-item {
-      display: flex; justify-content: space-between; align-items: center;
-      gap: 4px; font-size: 0.7rem; padding: 2px 4px; border-radius: 4px;
-      transition: background 0.1s ease; cursor: default;
-    }
+    .month-item { display: flex; justify-content: space-between; align-items: center; gap: 4px; font-size: 0.7rem; padding: 2px 4px; border-radius: 4px; transition: background 0.1s ease; cursor: default; }
     .month-item:hover { background: var(--surface); }
     .month-item-info { display: flex; align-items: center; gap: 4px; flex: 1; min-width: 0; }
-    .month-item-name {
-      font-weight: 500; color: var(--text); white-space: nowrap;
-      overflow: hidden; text-overflow: ellipsis;
-    }
-    .month-item-amount {
-      font-variant-numeric: tabular-nums; color: var(--muted);
-      font-weight: 600; white-space: nowrap; font-size: 0.68rem;
-    }
+    .month-item-name { font-weight: 500; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .month-item-amount { font-variant-numeric: tabular-nums; color: var(--muted); font-weight: 600; white-space: nowrap; font-size: 0.68rem; }
     .month-item-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
     .month-item-dot.kenneth { background: var(--kenneth); }
     .month-item-dot.marielle { background: var(--marielle); }
     .month-item-dot.ufordelt { background: var(--ufordelt); }
-    .month-empty {
-      font-size: 0.68rem; color: var(--muted); font-style: italic;
-      text-align: center; padding: 8px 0; opacity: 0.6;
-    }
-
+    .month-empty { font-size: 0.68rem; color: var(--muted); font-style: italic; text-align: center; padding: 8px 0; opacity: 0.6; }
     .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
     .badge-kenneth { background: var(--kenneth-light); color: var(--kenneth); }
     .badge-marielle { background: var(--marielle-light); color: var(--marielle); }
@@ -324,7 +153,6 @@
     .badge-hold { background: var(--warn-bg); color: var(--warn-text); }
     .badge-sell { background: var(--danger-light); color: var(--danger); }
     .badge-none { background: var(--ufordelt-light); color: var(--ufordelt); }
-
     .chart { display: grid; grid-template-columns: repeat(12, 1fr); gap: 8px; align-items: end; height: 240px; padding-top: 24px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
     .bar-col { display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; position: relative; transition: transform 0.2s ease; }
     .bar-col:hover { transform: scale(1.05); }
@@ -336,7 +164,6 @@
     .bar-label { font-size: 0.75rem; color: var(--muted); margin-top: 8px; font-weight: 600; }
     .legend { display: flex; gap: 20px; font-size: 0.85rem; margin-top: 16px; flex-wrap: wrap; justify-content: center; }
     .dot { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: middle; }
-
     .perf-rows { display: flex; flex-direction: column; gap: 16px; margin-bottom: 16px; }
     .perf-row-section { display: flex; flex-direction: column; gap: 10px; }
     .perf-row-label { font-size: 0.8rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
@@ -349,50 +176,26 @@
     .perf-sub { display: block; font-size: 0.75rem; color: var(--muted); font-weight: 400; }
     .pos { color: var(--ok); }
     .neg { color: var(--danger); }
-
     .links-list { display: flex; flex-wrap: wrap; gap: 12px 20px; padding: 0; margin: 12px 0 0; list-style: none; font-size: 0.9rem; }
     .links-list a { color: var(--primary); text-decoration: none; font-weight: 500; transition: color 0.15s ease; }
     .links-list a:hover { color: var(--primary-hover); text-decoration: underline; }
-
     .table-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; padding: 0; background: transparent; border: none; font-size: 0.85rem; }
-
-    .settings-btn {
-      display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
-      border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface);
-      color: var(--text); font-size: 0.82rem; font-weight: 500; cursor: pointer;
-      transition: all 0.15s ease;
-    }
+    .settings-btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 0.82rem; font-weight: 500; cursor: pointer; transition: all 0.15s ease; }
     .settings-btn:hover { background: var(--surface-alt); border-color: var(--primary); }
     .settings-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-
-    .settings-panel {
-      display: none; position: absolute; z-index: 100; background: var(--surface);
-      border: 1px solid var(--border); border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-md); padding: 14px; min-width: 280px; max-width: 420px;
-      animation: panelIn 0.15s ease;
-    }
+    .settings-panel { display: none; position: absolute; z-index: 100; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-md); padding: 14px; min-width: 280px; max-width: 420px; animation: panelIn 0.15s ease; }
     .settings-panel.open { display: block; }
     @keyframes panelIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
-
-    .settings-panel-header {
-      display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border);
-    }
+    .settings-panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
     .settings-panel-header strong { font-size: 0.88rem; font-weight: 700; }
     .settings-panel-close { background: none; border: none; padding: 2px 6px; font-size: 1.1rem; cursor: pointer; color: var(--muted); line-height: 1; }
     .settings-panel-close:hover { color: var(--text); }
-
     .settings-row { margin-bottom: 12px; }
     .settings-row:last-child { margin-bottom: 0; }
     .settings-row-label { font-size: 0.75rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
     .settings-select { width: 100%; padding: 7px 9px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-alt); color: var(--text); font-size: 0.85rem; }
-
     .col-chips { display: flex; flex-wrap: wrap; gap: 4px; }
-    .col-chip {
-      display: inline-flex; align-items: center; gap: 4px; padding: 3px 6px;
-      border-radius: 6px; border: 1px solid var(--border); background: var(--surface-alt);
-      font-size: 0.72rem; cursor: pointer; transition: all 0.1s ease; user-select: none;
-    }
+    .col-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 6px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-alt); font-size: 0.72rem; cursor: pointer; transition: all 0.1s ease; user-select: none; }
     .col-chip:hover { border-color: var(--primary); }
     .col-chip.hidden { opacity: 0.45; background: var(--surface); }
     .col-chip input[type="checkbox"] { width: 12px; height: 12px; margin: 0; cursor: pointer; accent-color: var(--primary); }
@@ -400,22 +203,16 @@
     .col-chip .chip-move { padding: 0 3px; min-height: 16px; font-size: 0.7rem; border: none; background: transparent; color: var(--muted); cursor: pointer; border-radius: 3px; }
     .col-chip .chip-move:hover:not(:disabled) { background: var(--primary-light); color: var(--primary); }
     .col-chip .chip-move:disabled { opacity: 0.3; cursor: not-allowed; }
-
     .settings-reset-btn { width: 100%; margin-top: 10px; padding: 7px; font-size: 0.8rem; }
     .settings-wrapper { position: relative; display: inline-block; }
     .settings-backdrop { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.4); z-index: 999; }
     .settings-backdrop.open { display: block; }
-
     details.section-collapse > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px; user-select: none; padding: 12px 0; }
     details.section-collapse > summary::-webkit-details-marker { display: none; }
     details.section-collapse > summary::after { content: "▼ Skjul / vis"; font-size: 0.8rem; color: var(--muted); font-weight: 500; }
     details.section-collapse[open] > summary::after { content: "▲ Skjul / vis"; }
-
     footer { text-align: center; font-size: 0.85rem; color: var(--muted); margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--border); }
-
-    @media (max-width: 1100px) {
-      .monthly-detail-grid { grid-template-columns: repeat(4, 1fr); }
-    }
+    @media (max-width: 1100px) { .monthly-detail-grid { grid-template-columns: repeat(4, 1fr); } }
     @media (max-width: 768px) {
       .container { padding: 16px 12px 60px; }
       header { gap: 12px; margin-bottom: 24px; }
@@ -454,7 +251,6 @@
       .header-actions #refreshQuotesBtn { grid-column: span 1; }
       .monthly-detail-grid { grid-template-columns: repeat(2, 1fr); }
     }
-
     @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
     .card { animation: fadeIn 0.3s ease; }
     ::-webkit-scrollbar { width: 8px; height: 8px; }
@@ -569,8 +365,8 @@
         </table>
       </div>
       <div class="rec-legend">
-        <span class="rec-legend-item"><span class="asset-icon stock" style="margin:0;">${''}</span>Aksje</span>
-        <span class="rec-legend-item"><span class="asset-icon fund" style="margin:0;">${''}</span>Fond</span>
+        <span class="rec-legend-item"><span class="asset-icon stock" style="margin:0;"></span>Aksje</span>
+        <span class="rec-legend-item"><span class="asset-icon fund" style="margin:0;"></span>Fond</span>
         <span class="rec-legend-item"><span class="rec-legend-dot buy"></span>Kjøp</span>
         <span class="rec-legend-item"><span class="rec-legend-dot hold"></span>Hold</span>
         <span class="rec-legend-item"><span class="rec-legend-dot sell"></span>Selg</span>
@@ -764,6 +560,18 @@
         state.perfOrder = parsed.perfOrder || [];
         state.sortMode = parsed.sortMode || { holdings: "manual", perf: "manual" };
         state.columns = parsed.columns || null;
+
+        // MIGRERING: Konverter gamle lastAppliedDayRef til lastAppliedDate
+        const today = new Date().toISOString().slice(0, 10);
+        state.funds.forEach(f => {
+          if (f.lastAppliedDayRef && !f.lastAppliedDate) {
+            // Fondet har allerede blitt justert en gang (gammel logikk)
+            // Marker det som justert i dag for å unngå dobbelt-telling
+            f.lastAppliedDate = today;
+            delete f.lastAppliedDayRef;
+            console.log(`[Migrering] ${f.name}: lastAppliedDayRef → lastAppliedDate = ${today}`);
+          }
+        });
       } catch (e) { state.holdings = structuredClone(DEFAULT_HOLDINGS); }
     }
 
@@ -860,41 +668,27 @@
       });
     }
 
-    // NYTT: Render månedlig utbytte-detalj grid
     function renderMonthlyDetail() {
       const grid = document.getElementById("monthlyDetailGrid");
       if (!grid) return;
       grid.innerHTML = "";
-
       const monthData = Array.from({ length: 12 }, () => []);
-
       state.holdings.forEach(h => {
         if (h.months.length === 0) return;
         const gross = h.shares * h.dividendPerShare * state.scenario;
         if (gross <= 0) return;
         const perMonth = gross / h.months.length;
         h.months.forEach(m => {
-          monthData[m - 1].push({
-            name: h.name,
-            symbol: h.symbol,
-            amount: perMonth,
-            owner: h.owner,
-            id: h.id
-          });
+          monthData[m - 1].push({ name: h.name, symbol: h.symbol, amount: perMonth, owner: h.owner, id: h.id });
         });
       });
-
       monthData.forEach(list => list.sort((a, b) => b.amount - a.amount));
-
       const ownerColors = { Kenneth: "kenneth", Marielle: "marielle", Ufordelt: "ufordelt" };
-
       MONTHS.forEach((monthName, idx) => {
         const items = monthData[idx];
         const total = items.reduce((s, i) => s + i.amount, 0);
-
         const card = document.createElement("div");
         card.className = "month-card" + (items.length > 0 ? " has-dividend" : "");
-
         let listHtml = "";
         if (items.length === 0) {
           listHtml = `<div class="month-empty">Ingen utbytte</div>`;
@@ -909,7 +703,6 @@
             </div>
           `).join("") + `</div>`;
         }
-
         card.innerHTML = `
           <div class="month-card-header">
             <span class="month-card-name">${monthName}</span>
@@ -973,12 +766,22 @@
       if (symbol) fetchQuotes();
     }
 
+    // OPPDATERT: Nullstiller lastAppliedDate når beløp endres manuelt
     function updateFundField(id, field, value) {
       const f = state.funds.find(x => x.id === id);
       if (!f) return;
-      if (field === "amount" || field === "monthlyDeposit") f[field] = Number(value) || 0;
-      else if (field === "symbol") f[field] = value.trim().toUpperCase();
-      else f[field] = value;
+      if (field === "amount" || field === "monthlyDeposit") {
+        f[field] = Number(value) || 0;
+        if (field === "amount") {
+          f.lastAppliedDate = null;
+          console.log(`[Fond ${f.name}] lastAppliedDate nullstilt etter manuell endring`);
+        }
+      } else if (field === "symbol") {
+        f[field] = value.trim().toUpperCase();
+        f.lastAppliedDate = null;
+      } else {
+        f[field] = value;
+      }
       saveState(); render();
     }
 
@@ -1003,6 +806,7 @@
       if (prev && state.funds.some(f => f.id === prev)) sel.value = prev;
     }
 
+    // OPPDATERT: Innskudd justeres ikke for dagens kurs
     function applyFundDeposit() {
       const sel = document.getElementById("depositFundSelect");
       const input = document.getElementById("depositAmountInput");
@@ -1011,7 +815,9 @@
       const deposit = Number(input.value) || 0;
       if (!fund) { alert("Velg et fond først."); return; }
       if (deposit <= 0) { alert("Skriv inn et innskudd større enn 0 kr."); return; }
-      fund.amount = Math.round(((Number(fund.amount) || 0) + deposit) * 100) / 100;
+      const before = Number(fund.amount) || 0;
+      fund.amount = Math.round((before + deposit) * 100) / 100;
+      console.log(`[Innskudd ${fund.name}] ${before} kr + ${deposit} kr = ${fund.amount} kr (dato-sporing beholdes)`);
       if (!Array.isArray(state.fundDeposits)) state.fundDeposits = [];
       state.fundDeposits.unshift({
         id: `dep-${Date.now()}`, date: new Date().toISOString().slice(0, 10),
@@ -1021,23 +827,32 @@
       saveState(true); render();
     }
 
+    // OPPDATERT: Dato-basert sporing istedenfor pris-basert
     function applyMarketChangeToFunds() {
+      const today = new Date().toISOString().slice(0, 10);
       let changed = false;
+
       state.funds.forEach(f => {
         if (!f.symbol) return;
         const q = state.quotes[f.symbol];
         const price = q && typeof q.price === "number" ? q.price : null;
         const ref = q?.perf?.day?.refPrice ?? q?.previousClose ?? null;
+
         if (price === null || typeof ref !== "number" || ref <= 0) return;
-        const refKey = `${ref}`;
-        if (f.lastAppliedDayRef === refKey) return;
+        if (f.lastAppliedDate === today) return;
+
         const val = Number(f.amount) || 0;
         if (val <= 0) return;
+
         const pct = (price - ref) / ref;
-        f.amount = Math.max(0, Math.round((val * (1 + pct)) * 100) / 100);
-        f.lastAppliedDayRef = refKey;
+        const newVal = Math.max(0, Math.round((val * (1 + pct)) * 100) / 100);
+        console.log(`[Fond ${f.name}] ${val} kr → ${newVal} kr (${(pct * 100).toFixed(2)}%)`);
+
+        f.amount = newVal;
+        f.lastAppliedDate = today;
         changed = true;
       });
+
       if (changed) saveState(false);
     }
 
@@ -1074,12 +889,18 @@
         tbody.innerHTML = `<tr><td colspan="5" style="color:var(--muted);text-align:center;">Ingen fond lagt til enda.</td></tr>`;
         return;
       }
+      const today = new Date().toISOString().slice(0, 10);
       filteredFunds.forEach(f => {
+        const adjustedToday = f.lastAppliedDate === today;
+        const adjustedStatus = adjustedToday
+          ? `<div style="font-size:0.68rem;color:var(--ok);margin-top:3px;">✓ Justert i dag</div>`
+          : `<div style="font-size:0.68rem;color:var(--warn-text);margin-top:3px;">⚠ Ikke justert i dag</div>`;
         const tr = document.createElement("tr");
         tr.innerHTML = `
           <td>
             <input value="${f.name}" style="min-width:150px;margin-bottom:4px;" onchange="updateFundField('${f.id}', 'name', this.value)" />
             <input value="${f.symbol || ''}" placeholder="Symbol (valgfritt)" style="min-width:130px;font-size:0.76rem;padding:3px 6px;" onchange="updateFundField('${f.id}', 'symbol', this.value)" />
+            ${adjustedStatus}
           </td>
           <td>
             <select onchange="updateFundField('${f.id}', 'owner', this.value)" style="min-width:100px;">
@@ -1416,7 +1237,6 @@
     loadFromCloud().then(() => fetchQuotes());
     setInterval(fetchQuotes, 15 * 60 * 1000);
 
-    // ============ TABELL-INNSTILLINGER ============
     const TABLE_COL_DEFS = {
       holdings: [
         { id: "owner", label: "Eier" },

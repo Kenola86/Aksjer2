@@ -128,17 +128,19 @@
     .rec-legend-dot.hold { background: var(--hold); box-shadow: 0 0 0 2px var(--warn-bg); }
     .rec-legend-dot.sell { background: var(--danger); box-shadow: 0 0 0 2px var(--danger-light); }
 
-    /* Kompakt eier-avkastning: +729/+680 kr */
-    .owner-amt { font-weight: 600; font-variant-numeric: tabular-nums; }
-    .owner-amt.k { color: var(--kenneth); }
-    .owner-amt.m { color: var(--marielle); }
-    .owner-amt.u { color: var(--ufordelt); }
-
-    /* Verdi-kolonnen med eier-farger */
-    .owner-val { font-weight: 600; font-variant-numeric: tabular-nums; }
-    .owner-val.k { color: var(--kenneth); }
-    .owner-val.m { color: var(--marielle); }
-    .owner-val.u { color: var(--ufordelt); }
+    /* Liten farget prikk foran eier-beløp */
+    .owner-dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      margin-right: 2px;
+      vertical-align: middle;
+      flex-shrink: 0;
+    }
+    .owner-dot.k { background: var(--kenneth); }
+    .owner-dot.m { background: var(--marielle); }
+    .owner-dot.u { background: var(--ufordelt); }
 
     .monthly-detail-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
     .month-card { background: var(--surface-alt); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px; transition: all 0.15s ease; min-height: 80px; }
@@ -383,7 +385,8 @@
         <span class="rec-legend-item"><span class="rec-legend-dot buy"></span>Kjøp</span>
         <span class="rec-legend-item"><span class="rec-legend-dot hold"></span>Hold</span>
         <span class="rec-legend-item"><span class="rec-legend-dot sell"></span>Selg</span>
-        <span class="rec-legend-item"><span style="color:var(--kenneth);font-weight:700;">K</span>/<span style="color:var(--marielle);font-weight:700;">M</span> = avkastning per eier</span>
+        <span class="rec-legend-item"><span class="owner-dot k"></span>Kenneth</span>
+        <span class="rec-legend-item"><span class="owner-dot m"></span>Marielle</span>
         <span style="margin-left:auto;opacity:0.7;">💡 Hover for detaljer</span>
       </div>
     </div>
@@ -545,6 +548,11 @@
       return `<span class="asset-icon stock" data-tip="Aksje" aria-label="Aksje">${ASSET_ICONS.stock}</span>`;
     }
 
+    function ownerDot(o) {
+      const k = o === "Kenneth" ? "k" : o === "Marielle" ? "m" : "u";
+      return `<span class="owner-dot ${k}"></span>`;
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -575,13 +583,11 @@
         state.sortMode = parsed.sortMode || { holdings: "manual", perf: "manual" };
         state.columns = parsed.columns || null;
 
-        // MIGRERING: Konverter gamle lastAppliedDayRef til lastAppliedDate
         const today = new Date().toISOString().slice(0, 10);
         state.funds.forEach(f => {
           if (f.lastAppliedDayRef && !f.lastAppliedDate) {
             f.lastAppliedDate = today;
             delete f.lastAppliedDayRef;
-            console.log(`[Migrering] ${f.name}: lastAppliedDayRef → lastAppliedDate = ${today}`);
           }
         });
       } catch (e) { state.holdings = structuredClone(DEFAULT_HOLDINGS); }
@@ -783,10 +789,7 @@
       if (!f) return;
       if (field === "amount" || field === "monthlyDeposit") {
         f[field] = Number(value) || 0;
-        if (field === "amount") {
-          f.lastAppliedDate = null;
-          console.log(`[Fond ${f.name}] lastAppliedDate nullstilt etter manuell endring`);
-        }
+        if (field === "amount") f.lastAppliedDate = null;
       } else if (field === "symbol") {
         f[field] = value.trim().toUpperCase();
         f.lastAppliedDate = null;
@@ -827,7 +830,6 @@
       if (deposit <= 0) { alert("Skriv inn et innskudd større enn 0 kr."); return; }
       const before = Number(fund.amount) || 0;
       fund.amount = Math.round((before + deposit) * 100) / 100;
-      console.log(`[Innskudd ${fund.name}] ${before} kr + ${deposit} kr = ${fund.amount} kr`);
       if (!Array.isArray(state.fundDeposits)) state.fundDeposits = [];
       state.fundDeposits.unshift({
         id: `dep-${Date.now()}`, date: new Date().toISOString().slice(0, 10),
@@ -851,7 +853,6 @@
         if (val <= 0) return;
         const pct = (price - ref) / ref;
         const newVal = Math.max(0, Math.round((val * (1 + pct)) * 100) / 100);
-        console.log(`[Fond ${f.name}] ${val} kr → ${newVal} kr (${(pct * 100).toFixed(2)}%)`);
         f.amount = newVal;
         f.lastAppliedDate = today;
         changed = true;
@@ -1044,8 +1045,6 @@
       grid.appendChild(buildRowSection("Fond", fundsAgg, "Totalt fond"));
       grid.appendChild(buildRowSection("Totalt (aksjer + fond)", totalAgg, "Totalt begge"));
 
-      const ownerKey = (o) => o === "Kenneth" ? "k" : o === "Marielle" ? "m" : "u";
-
       const filtered = state.ownerFilter === "Alle" ? state.holdings : state.holdings.filter(h => h.owner === state.ownerFilter);
       tbody.innerHTML = "";
       filtered.forEach(h => {
@@ -1090,12 +1089,12 @@
             `</div>`
           : `<span class="badge badge-${g.entries[0].owner.toLowerCase()}">${g.entries[0].owner}</span>`;
 
-        // Verdi: 20 337/36 603 kr med eier-farger
+        // Verdi: 🔵20 337 / 🩷36 603 kr (normal skriftfarge)
         const valuesHtml = g.entries.length > 1
-          ? g.entries.map(f => `<span class="owner-val ${ownerKey(f.owner)}">${new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(Number(f.amount) || 0)}</span>`).join("/") + " kr"
+          ? g.entries.map(f => `<span>${ownerDot(f.owner)}${new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(Number(f.amount) || 0)}</span>`).join(" / ") + " kr"
           : fmtNOK(totalVal);
 
-        // Avkastning: +729/+680 kr med eier-farger, én felles %
+        // Avkastning: +1,30 % over 🔵+729 / 🩷+680 kr
         const fundCellHtml = (p) => {
           const ref = getRef(q, p);
           if (price === null || ref === null || totalVal <= 0) return `<td class="num perf-cell">–</td>`;
@@ -1111,8 +1110,8 @@
             const diff = val - (val / (1 + pct / 100));
             const sign = diff > 0 ? "+" : "";
             const kr = new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(Math.round(diff));
-            return `<span class="owner-amt ${ownerKey(f.owner)}">${sign}${kr}</span>`;
-          }).join("/");
+            return `<span>${ownerDot(f.owner)}${sign}${kr}</span>`;
+          }).join(" / ");
           return `<td class="num perf-cell"><strong class="${cls}">${fmtChangePct(pct)}</strong><span class="perf-sub">${amounts} kr</span></td>`;
         };
 
@@ -1601,8 +1600,6 @@
           return null;
         };
 
-        const ownerKey = (o) => o === "Kenneth" ? "k" : o === "Marielle" ? "m" : "u";
-
         const perfRows = [];
         const filteredHoldings = state.ownerFilter === "Alle" ? state.holdings : state.holdings.filter(h => h.owner === state.ownerFilter);
         filteredHoldings.forEach(h => {
@@ -1650,10 +1647,12 @@
               `</div>`
             : `<span class="badge badge-${g.entries[0].owner.toLowerCase()}">${g.entries[0].owner}</span>`;
 
+          // Verdi: 🔵20 337 / 🩷36 603 kr
           const valuesHtml = g.entries.length > 1
-            ? g.entries.map(f => `<span class="owner-val ${ownerKey(f.owner)}">${new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(Number(f.amount) || 0)}</span>`).join("/") + " kr"
+            ? g.entries.map(f => `<span>${ownerDot(f.owner)}${new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(Number(f.amount) || 0)}</span>`).join(" / ") + " kr"
             : fmtNOK(totalVal);
 
+          // Avkastning: +1,30 % over 🔵+729 / 🩷+680 kr
           const fundCellHtml = (p) => {
             const ref = getRef(q, p);
             if (price === null || ref === null || totalVal <= 0) return `<td class="num perf-cell">–</td>`;
@@ -1669,8 +1668,8 @@
               const diff = val - (val / (1 + pct / 100));
               const sign = diff > 0 ? "+" : "";
               const kr = new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(Math.round(diff));
-              return `<span class="owner-amt ${ownerKey(f.owner)}">${sign}${kr}</span>`;
-            }).join("/");
+              return `<span>${ownerDot(f.owner)}${sign}${kr}</span>`;
+            }).join(" / ");
             return `<td class="num perf-cell"><strong class="${cls}">${fmtChangePct(pct)}</strong><span class="perf-sub">${amounts} kr</span></td>`;
           };
 

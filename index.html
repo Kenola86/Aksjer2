@@ -800,7 +800,12 @@
 
     function fmtPct(n) {
       if (n === null || n === undefined || Number.isNaN(n)) return "–";
-      return new Intl.NumberFormat("nb-NO", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(n) + " %";
+      return new Intl.NumberFormat("nb-NO", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n) + " %";
+    }
+
+    function fmtPrice(n) {
+      if (n === null || n === undefined || Number.isNaN(n)) return "–";
+      return new Intl.NumberFormat("nb-NO", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n) + " kr";
     }
 
     function loadState() {
@@ -1053,7 +1058,7 @@
     function fmtChangePct(n) {
       if (n === null || n === undefined || Number.isNaN(n)) return "–";
       const sign = n > 0 ? "+" : "";
-      return sign + new Intl.NumberFormat("nb-NO", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(n) + " %";
+      return sign + new Intl.NumberFormat("nb-NO", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n) + " %";
     }
 
 
@@ -1579,7 +1584,7 @@
           </td>
           <td class="num"><input type="number" min="0" step="1" value="${h.shares}" style="width:76px;text-align:right;" onchange="updateField('${h.id}', 'shares', this.value)" /></td>
           <td class="num"><input type="number" min="0" step="0.01" value="${h.dividendPerShare}" style="width:82px;text-align:right;" onchange="updateField('${h.id}', 'dividendPerShare', this.value)" /></td>
-          <td class="num">${price !== null ? fmtNOK(price) : "–"}</td>
+          <td class="num">${price !== null ? fmtPrice(price) : "–"}</td>
           <td>
             <div style="display:flex;flex-direction:column;gap:4px;min-width:108px;">
               <span class="badge ${recClass}" style="text-align:center;">${rec}${q && q.analystCount ? ` (${q.analystCount})` : ""}</span>

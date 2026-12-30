@@ -119,26 +119,23 @@ async function fetchYahooChartRange(symbol, range = "1y") {
     throw new Error("Ugyldig kurs");
   }
 
-  // For 1-dag: prioriter meta.regularMarketPreviousClose / meta.previousClose (offisiell forrige sluttkurs),
-  // deretter forrige sluttkurs i serien som er ulik price (hvis siste close matcher price).
+  // Finn forrige handelsdag:
+  // 1) Hvis vi har minst 2 gyldige sluttkurser:
+  //    - Hvis siste close i serien er lavere/forskjellig fra price (intradag), bruk lastEntry.close
+  //    - Ellers bruk validCloses[validCloses.length - 2].close
+  // 2) Fallback til chartPreviousClose / previousClose
   let prevDay = null;
-  const metaPrev = (typeof meta.regularMarketPreviousClose === "number" && meta.regularMarketPreviousClose > 0)
-    ? meta.regularMarketPreviousClose
-    : ((typeof meta.previousClose === "number" && meta.previousClose > 0)
-      ? meta.previousClose
-      : ((typeof meta.chartPreviousClose === "number" && meta.chartPreviousClose > 0) ? meta.chartPreviousClose : null));
-
-  if (metaPrev !== null && Math.abs(metaPrev - price) > 1e-6) {
-    prevDay = metaPrev;
-  } else if (validCloses.length >= 2) {
+  if (validCloses.length >= 2) {
     const prevEntry = validCloses[validCloses.length - 2];
     if (lastEntry && Math.abs(price - lastEntry.close) > 1e-6) {
       prevDay = lastEntry.close;
     } else {
       prevDay = prevEntry.close;
     }
-  } else if (metaPrev !== null) {
-    prevDay = metaPrev;
+  } else if (typeof meta.chartPreviousClose === "number" && meta.chartPreviousClose > 0) {
+    prevDay = meta.chartPreviousClose;
+  } else if (typeof meta.previousClose === "number" && meta.previousClose > 0) {
+    prevDay = meta.previousClose;
   } else {
     prevDay = price;
   }
@@ -156,7 +153,6 @@ async function fetchYahooChartRange(symbol, range = "1y") {
     symbol,
     price,
     previousClose: prevDay,
-    metaPreviousClose: metaPrev,
     change,
     changePercent,
     currency: meta.currency || "NOK",

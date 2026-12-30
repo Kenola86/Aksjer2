@@ -181,10 +181,59 @@
     tbody tr:hover { background: var(--surface-alt); }
     tbody tr:last-child td { border-bottom: none; }
 
-    .sticky-col { position: sticky !important; left: 0; z-index: 2; background: var(--surface); box-shadow: 2px 0 6px rgba(0, 0, 0, 0.05); }
+    /* Kompakt første kolonne */
+    .sticky-col {
+      position: sticky !important;
+      left: 0;
+      z-index: 2;
+      background: var(--surface);
+      box-shadow: 2px 0 6px rgba(0, 0, 0, 0.05);
+      min-width: 140px;
+      max-width: 180px;
+      padding: 8px 6px !important;
+    }
     thead .sticky-col { z-index: 4; background: var(--surface-alt); }
     [data-theme="dark"] .sticky-col { background: var(--surface); }
     [data-theme="dark"] thead .sticky-col { background: var(--surface-alt); }
+
+    .sticky-col strong {
+      font-size: 0.82rem;
+      display: block;
+      line-height: 1.2;
+    }
+    .sticky-col .ticker-text {
+      font-size: 0.68rem;
+      color: var(--muted);
+      opacity: 0.8;
+    }
+
+    .drag-handle {
+      cursor: grab;
+      user-select: none;
+      color: var(--muted);
+      margin-right: 4px;
+      font-size: 0.8rem;
+      opacity: 0.4;
+      transition: opacity 0.15s ease;
+    }
+    .drag-handle:hover { opacity: 1; }
+    .drag-handle:active { cursor: grabbing; }
+    tr.drag-over { outline: 2px solid var(--primary); outline-offset: -2px; }
+
+    .row-move-btns {
+      display: inline-flex;
+      flex-direction: column;
+      gap: 1px;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+    .row-move-btns button {
+      padding: 0 2px;
+      min-height: 16px;
+      line-height: 1;
+      font-size: 0.65rem;
+      border-radius: 3px;
+    }
 
     .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
     .badge-kenneth { background: var(--kenneth-light); color: var(--kenneth); }
@@ -224,14 +273,12 @@
     .links-list a { color: var(--primary); text-decoration: none; font-weight: 500; transition: color 0.15s ease; }
     .links-list a:hover { color: var(--primary-hover); text-decoration: underline; }
 
-    /* Kompakt table toolbar */
     .table-toolbar {
       display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
       margin-bottom: 10px; padding: 0; background: transparent; border: none;
       font-size: 0.85rem;
     }
 
-    /* Settings-knapp og panel */
     .settings-btn {
       display: inline-flex; align-items: center; gap: 6px;
       padding: 6px 12px; border-radius: var(--radius);
@@ -295,21 +342,9 @@
     .col-chip .chip-move:disabled { opacity: 0.3; cursor: not-allowed; }
 
     .settings-reset-btn { width: 100%; margin-top: 10px; padding: 7px; font-size: 0.8rem; }
-
     .settings-wrapper { position: relative; display: inline-block; }
-
-    .settings-backdrop {
-      display: none; position: fixed; inset: 0;
-      background: rgba(0, 0, 0, 0.4); z-index: 999;
-    }
+    .settings-backdrop { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.4); z-index: 999; }
     .settings-backdrop.open { display: block; }
-
-    .drag-handle { cursor: grab; user-select: none; color: var(--muted); margin-right: 8px; font-size: 1rem; opacity: 0.6; transition: opacity 0.15s ease; }
-    .drag-handle:hover { opacity: 1; }
-    .drag-handle:active { cursor: grabbing; }
-    tr.drag-over { outline: 2px solid var(--primary); outline-offset: -2px; }
-    .row-move-btns { display: inline-flex; flex-direction: column; gap: 2px; margin-right: 8px; vertical-align: middle; }
-    .row-move-btns button { padding: 2px 6px; min-height: 20px; line-height: 1; font-size: 0.75rem; border-radius: 4px; }
 
     details.section-collapse > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px; user-select: none; padding: 12px 0; }
     details.section-collapse > summary::-webkit-details-marker { display: none; }
@@ -339,6 +374,17 @@
       .filter-pills { width: 100%; }
       .filter-pills .pill { flex: 1; }
       .settings-panel { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); min-width: 300px; max-width: 90vw; z-index: 1000; }
+
+      /* Kompakt første kolonne på mobil */
+      .sticky-col {
+        min-width: 110px !important;
+        max-width: 140px !important;
+        padding: 6px 4px !important;
+      }
+      .drag-handle { font-size: 0.75rem !important; }
+      .sticky-col strong { font-size: 0.78rem !important; }
+      .sticky-col .ticker-text { font-size: 0.65rem !important; }
+      .row-move-btns { display: none !important; }
     }
     @media (max-width: 480px) {
       .grid-kpi { grid-template-columns: 1fr; }
@@ -580,41 +626,17 @@
     };
 
     let state = {
-      schemaVersion: SCHEMA_VERSION,
-      scenario: 1,
-      ownerFilter: "Alle",
-      holdings: [],
-      funds: [],
-      fundDeposits: [],
-      quotes: {},
-      quotesUpdatedAt: null,
-      cloudUpdatedAt: null
+      schemaVersion: SCHEMA_VERSION, scenario: 1, ownerFilter: "Alle",
+      holdings: [], funds: [], fundDeposits: [], quotes: {},
+      quotesUpdatedAt: null, cloudUpdatedAt: null
     };
-
     let newSelectedMonths = [4];
 
-    function fmtNOK(n) {
-      if (n === null || n === undefined || Number.isNaN(n)) return "–";
-      return new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(n) + " kr";
-    }
-    function fmtPct(n) {
-      if (n === null || n === undefined || Number.isNaN(n)) return "–";
-      return new Intl.NumberFormat("nb-NO", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n) + " %";
-    }
-    function fmtPrice(n) {
-      if (n === null || n === undefined || Number.isNaN(n)) return "–";
-      return new Intl.NumberFormat("nb-NO", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n) + " kr";
-    }
-    function fmtChangeNOK(n) {
-      if (n === null || n === undefined || Number.isNaN(n)) return "–";
-      const sign = n > 0 ? "+" : "";
-      return sign + new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(n) + " kr";
-    }
-    function fmtChangePct(n) {
-      if (n === null || n === undefined || Number.isNaN(n)) return "–";
-      const sign = n > 0 ? "+" : "";
-      return sign + new Intl.NumberFormat("nb-NO", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n) + " %";
-    }
+    function fmtNOK(n) { if (n === null || n === undefined || Number.isNaN(n)) return "–"; return new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(n) + " kr"; }
+    function fmtPct(n) { if (n === null || n === undefined || Number.isNaN(n)) return "–"; return new Intl.NumberFormat("nb-NO", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n) + " %"; }
+    function fmtPrice(n) { if (n === null || n === undefined || Number.isNaN(n)) return "–"; return new Intl.NumberFormat("nb-NO", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n) + " kr"; }
+    function fmtChangeNOK(n) { if (n === null || n === undefined || Number.isNaN(n)) return "–"; const sign = n > 0 ? "+" : ""; return sign + new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(n) + " kr"; }
+    function fmtChangePct(n) { if (n === null || n === undefined || Number.isNaN(n)) return "–"; const sign = n > 0 ? "+" : ""; return sign + new Intl.NumberFormat("nb-NO", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n) + " %"; }
 
     function loadState() {
       try {
@@ -641,6 +663,10 @@
         state.quotes = (parsed.quotes && Object.keys(parsed.quotes).length) ? parsed.quotes : structuredClone(INITIAL_QUOTES);
         state.quotesUpdatedAt = parsed.quotesUpdatedAt || null;
         state.cloudUpdatedAt = parsed.cloudUpdatedAt || null;
+        state.holdingsOrder = parsed.holdingsOrder || [];
+        state.perfOrder = parsed.perfOrder || [];
+        state.sortMode = parsed.sortMode || { holdings: "manual", perf: "manual" };
+        state.columns = parsed.columns || null;
       } catch (e) { state.holdings = structuredClone(DEFAULT_HOLDINGS); }
     }
 
@@ -656,8 +682,7 @@
           if (Array.isArray(data.state.fundDeposits) && (data.state.fundDeposits.length > 0 || state.fundDeposits.length === 0)) state.fundDeposits = data.state.fundDeposits;
           state.scenario = Number(data.state.scenario) || state.scenario || 1;
           state.cloudUpdatedAt = data.state.updatedAt || null;
-          saveState(false, true);
-          render();
+          saveState(false, true); render();
           statusEl.textContent = "Synkronisert fra skyen (" + new Date(data.state.updatedAt).toLocaleTimeString("nb-NO") + ").";
           return true;
         }
@@ -679,8 +704,7 @@
             state.holdings = conflictData.state.holdings;
             state.scenario = Number(conflictData.state.scenario) || 1;
             state.cloudUpdatedAt = conflictData.state.updatedAt || null;
-            saveState(false, true);
-            render();
+            saveState(false, true); render();
           }
           statusEl.textContent = "Skyen hadde nyere endringer – hentet nyeste versjon.";
           return false;
@@ -756,11 +780,7 @@
         name, owner, account, taxType, shares, dividendPerShare,
         months: [...newSelectedMonths], recommendation, targetPrice
       });
-      document.getElementById("newSymbol").value = "";
-      document.getElementById("newName").value = "";
-      document.getElementById("newShares").value = "";
-      document.getElementById("newDiv").value = "";
-      document.getElementById("newTarget").value = "";
+      ["newSymbol", "newName", "newShares", "newDiv", "newTarget"].forEach(id => document.getElementById(id).value = "");
       document.getElementById("newRec").value = "Ingen";
       saveState(); render();
     }
@@ -790,10 +810,7 @@
       const monthlyDeposit = Number(document.getElementById("newFundMonthly").value) || 0;
       if (!name) { alert("Skriv inn et fondsnavn"); return; }
       state.funds.push({ id: `fund-${Date.now()}`, name, symbol, owner, amount, monthlyDeposit });
-      document.getElementById("newFundName").value = "";
-      document.getElementById("newFundSymbol").value = "";
-      document.getElementById("newFundAmount").value = "";
-      document.getElementById("newFundMonthly").value = "";
+      ["newFundName", "newFundSymbol", "newFundAmount", "newFundMonthly"].forEach(id => document.getElementById(id).value = "");
       saveState(); render();
       if (symbol) fetchQuotes();
     }
@@ -1165,7 +1182,7 @@
           return `<span class="${cls}" onclick="toggleMonth('${h.id}', ${m})">${label}</span>`;
         }).join("");
         tr.innerHTML = `
-          <td><strong>${h.name}</strong><div style="font-size:0.75rem;color:var(--muted);">${h.symbol}</div></td>
+          <td><strong>${h.name}</strong><div class="ticker-text">${h.symbol}</div></td>
           <td><select onchange="updateField('${h.id}', 'owner', this.value)" style="min-width:100px;"><option value="Kenneth" ${h.owner === "Kenneth" ? "selected" : ""}>Kenneth</option><option value="Marielle" ${h.owner === "Marielle" ? "selected" : ""}>Marielle</option><option value="Ufordelt" ${h.owner === "Ufordelt" ? "selected" : ""}>Ufordelt</option></select></td>
           <td class="num"><input type="number" min="0" step="1" value="${h.shares}" style="width:76px;text-align:right;" onchange="updateField('${h.id}', 'shares', this.value)" /></td>
           <td class="num"><input type="number" min="0" step="0.01" value="${h.dividendPerShare}" style="width:82px;text-align:right;" onchange="updateField('${h.id}', 'dividendPerShare', this.value)" /></td>
@@ -1336,7 +1353,7 @@
     loadFromCloud().then(() => fetchQuotes());
     setInterval(fetchQuotes, 15 * 60 * 1000);
 
-    // ============ TABELL-INNSTILLINGER (kompakt) ============
+    // ============ TABELL-INNSTILLINGER ============
     const TABLE_COL_DEFS = {
       holdings: [
         { id: "owner", label: "Eier" },
@@ -1595,7 +1612,7 @@
           const tr = document.createElement("tr");
           tr.dataset.rowIdx = String(idx);
           const moveBtns = `<span class="row-move-btns"><button type="button" ${idx === 0 ? "disabled" : ""} onclick="moveTableRow('holdings', state.holdingsOrder.indexOf('${h.id}'), state.holdingsOrder.indexOf('${h.id}')-1)">↑</button><button type="button" ${idx === list.length - 1 ? "disabled" : ""} onclick="moveTableRow('holdings', state.holdingsOrder.indexOf('${h.id}'), state.holdingsOrder.indexOf('${h.id}')+1)">↓</button></span>`;
-          tr.innerHTML = `<td class="sticky-col"><span class="drag-handle" title="Dra for å flytte">⋮⋮</span>${moveBtns}<strong>${h.name}</strong><div style="font-size:0.75rem;color:var(--muted);">${h.symbol}</div></td>` + hCols.map(c => cells[c] || "").join("");
+          tr.innerHTML = `<td class="sticky-col"><span class="drag-handle" title="Dra for å flytte">⋮⋮</span>${moveBtns}<strong>${h.name}</strong><div class="ticker-text">${h.symbol}</div></td>` + hCols.map(c => cells[c] || "").join("");
           hBody.appendChild(tr);
         });
         attachDragHandlers(hBody, "holdings", rowKeys);
@@ -1692,7 +1709,7 @@
           const tr = document.createElement("tr");
           tr.dataset.rowIdx = String(idx);
           const moveBtns = `<span class="row-move-btns"><button type="button" ${idx === 0 ? "disabled" : ""} onclick="moveTableRow('perf', ${idx}, ${idx}-1)">↑</button><button type="button" ${idx === perfRows.length - 1 ? "disabled" : ""} onclick="moveTableRow('perf', ${idx}, ${idx}+1)">↓</button></span>`;
-          tr.innerHTML = `<td class="sticky-col"><span class="drag-handle" title="Dra for å flytte">⋮⋮</span>${moveBtns}<div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;"><strong>${r.name}</strong><span style="font-size:0.8rem;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;">${r.price !== null ? fmtPrice(r.price) : "–"}</span></div><div style="font-size:0.75rem;color:var(--muted);">${r.sub}</div></td>` + pCols.map(c => r.cells[c] || "").join("");
+          tr.innerHTML = `<td class="sticky-col"><span class="drag-handle" title="Dra for å flytte">⋮⋮</span>${moveBtns}<div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;"><strong>${r.name}</strong><span style="font-size:0.8rem;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;">${r.price !== null ? fmtPrice(r.price) : "–"}</span></div><div class="ticker-text">${r.sub}</div></td>` + pCols.map(c => r.cells[c] || "").join("");
           pBody.appendChild(tr);
         });
         attachDragHandlers(pBody, "perf", pKeys);

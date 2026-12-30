@@ -85,7 +85,8 @@
     .status-dot.sync { background: #ca8a04; animation: pulse 1.5s infinite; }
     @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.4; } 100% { opacity: 1; } }
 
-    .perf-overview-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    /* NYTT: Avkastningsoversikt Grid */
+    .perf-overview-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
     .perf-person-card { background: var(--surface-alt); border-radius: 8px; padding: 16px; border: 1px solid var(--border); }
     .perf-person-card h3 { margin: 0 0 12px 0; font-size: 1rem; color: var(--text); }
     .perf-stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
@@ -93,27 +94,6 @@
     .perf-stat-label { font-size: 0.7rem; color: var(--muted); margin-bottom: 4px; }
     .perf-stat-value { font-size: 0.9rem; font-weight: 700; }
     .perf-stat-sub { font-size: 0.7rem; font-weight: 500; }
-
-    /* Mobilvennlig fond-kort layout */
-    .fund-cards { display: none; }
-    .fund-card { background: var(--surface-alt); border-radius: 8px; padding: 12px; margin-bottom: 12px; border: 1px solid var(--border); }
-    .fund-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .fund-card-name { font-weight: 600; font-size: 0.95rem; }
-    .fund-card-symbol { font-size: 0.75rem; color: var(--muted); }
-    .fund-card-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 12px; }
-    .fund-card-stat { text-align: center; padding: 8px; background: var(--surface); border-radius: 6px; }
-    .fund-card-stat-label { font-size: 0.7rem; color: var(--muted); margin-bottom: 4px; }
-    .fund-card-stat-value { font-size: 0.85rem; font-weight: 600; }
-    .fund-card-stat-sub { font-size: 0.7rem; font-weight: 500; }
-    .fund-card-actions { display: flex; gap: 8px; margin-top: 12px; }
-    .fund-card-actions button { flex: 1; font-size: 0.75rem; padding: 6px; }
-
-    @media (max-width: 768px) {
-      .table-wrap.desktop-only { display: none; }
-      .fund-cards { display: block; }
-      .perf-stats-grid { grid-template-columns: repeat(2, 1fr); }
-      .grid-kpi { grid-template-columns: 1fr; }
-    }
 
     footer { text-align: center; font-size: 0.75rem; color: var(--muted); margin-top: 32px; }
   </style>
@@ -132,6 +112,7 @@
       </div>
     </header>
 
+    <!-- KPI CARDS -->
     <div class="grid-kpi">
       <div class="card">
         <div class="kpi-label">Porteføljeverdi (Aksjer)</div>
@@ -150,13 +131,17 @@
       </div>
     </div>
 
+    <!-- NYTT: AVKASTNINGSOVERSIKT PER PERSON -->
     <div class="card">
       <div class="controls-row">
         <h2 style="margin:0;font-size:1.1rem;">Avkastning (Dag / Uke / Måned / År)</h2>
       </div>
-      <div id="perfOverviewContainer" class="perf-overview-grid"></div>
+      <div id="perfOverviewContainer" class="perf-overview-grid">
+        <!-- Fylles av JavaScript -->
+      </div>
     </div>
 
+    <!-- CONTROLS & CHART -->
     <div class="card">
       <div class="controls-row">
         <div class="slider-box">
@@ -185,6 +170,7 @@
       </div>
     </div>
 
+    <!-- STOCKS SECTION -->
     <div class="card">
       <div class="controls-row">
         <h2 style="margin:0;font-size:1.1rem;">Legg til aksje</h2>
@@ -238,6 +224,7 @@
       </div>
     </div>
 
+    <!-- FUNDS SECTION -->
     <div class="card">
       <div class="controls-row">
         <h2 style="margin:0;font-size:1.1rem;">Fondsoversikt</h2>
@@ -248,33 +235,28 @@
         <div class="form-grid">
           <div><label>Fondnavn</label><input id="newFundName" placeholder="f.eks. KLP Indeks Global" /></div>
           <div><label>Symbol (Yahoo)</label><input id="newFundSymbol" placeholder="f.eks. KLPINDEKS.NO" /></div>
-          <div><label>Totalt innskudd (kr)</label><input id="newFundSum" type="number" inputmode="decimal" placeholder="50000" /></div>
+          <div><label>Nåværende sum (kr)</label><input id="newFundSum" type="number" inputmode="decimal" placeholder="50000" /></div>
         </div>
         <button class="primary" onclick="addFund()" style="margin-top:8px;">Legg til fond</button>
       </div>
 
-      <!-- Desktop tabell -->
-      <div class="table-wrap desktop-only" style="margin-top: 16px;">
+      <div class="table-wrap" style="margin-top: 16px;">
         <table>
           <thead>
             <tr>
               <th>Fond</th>
-              <th class="num">Innskudd</th>
-              <th class="num">Nåv. verdi</th>
-              <th class="num">Avkastning</th>
+              <th class="num">Sum investert</th>
               <th class="num">I dag</th>
               <th class="num">Uke</th>
               <th class="num">Måned</th>
               <th class="num">År</th>
+              <th>Trend</th>
               <th></th>
             </tr>
           </thead>
           <tbody id="fundsBody"></tbody>
         </table>
       </div>
-
-      <!-- Mobil kort layout -->
-      <div class="fund-cards" id="fundCards"></div>
     </div>
 
     <footer>
@@ -285,24 +267,23 @@
   <div id="toast" class="toast">✅ Endringer lagret</div>
 
   <script>
-    // Endret til v5 for å tvinge frem ny cache og nye defaults
-    const STORAGE_KEY = "aksjer_oversikt_v5"; 
+    const STORAGE_KEY = "aksjer_oversikt_v4";
     const MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Des"];
     const TAX_RATE = 0.3784;
 
     const DEFAULT_HOLDINGS = [
-      { id: "dnb", symbol: "DNB.OL", name: "DNB Bank", owner: "Marielle", account: "ASK", taxType: "utbytte", shares: 156, avgPrice: 0, dividendPerShare: 16.75, months: [4] },
-      { id: "bnor", symbol: "BNOR.OL", name: "BlueNord", owner: "Marielle", account: "ASK", taxType: "utbytte", shares: 36, avgPrice: 0, dividendPerShare: 145.83, months: [2, 5, 8, 11] },
-      { id: "pen", symbol: "PEN.OL", name: "Panoro Energy", owner: "Kenneth", account: "ASK", taxType: "innbetalt", shares: 814, avgPrice: 0, dividendPerShare: 2.5, months: [3, 6, 9, 12] },
-      { id: "enh", symbol: "ENH.OL", name: "Sed Energy", owner: "Kenneth", account: "ASK", taxType: "utbytte", shares: 4067, avgPrice: 0, dividendPerShare: 1.2, months: [2, 5, 8, 12] },
-      { id: "prot", symbol: "PROT.OL", name: "Protector Forsikring ASA", owner: "Kenneth", account: "ASK", taxType: "utbytte", shares: 21, avgPrice: 0, dividendPerShare: 22, months: [2, 4, 7, 10] },
-      { id: "tel", symbol: "TEL.OL", name: "Telenor", owner: "Marielle", account: "ASK", taxType: "utbytte", shares: 67, avgPrice: 0, dividendPerShare: 4.7, months: [4] },
-      { id: "epr", symbol: "EPR.OL", name: "Europris ASA", owner: "Kenneth", account: "ASK", taxType: "utbytte", shares: 124, avgPrice: 0, dividendPerShare: 3.75, months: [4] }
+      { id: "dnb-u", symbol: "DNB.OL", name: "DNB Bank", owner: "Marielle", account: "ASK", taxType: "utbytte", shares: 156, avgPrice: 0, dividendPerShare: 16.75, months: [4] },
+      { id: "bnor-u", symbol: "BNOR.OL", name: "BlueNord", owner: "Marielle", account: "ASK", taxType: "utbytte", shares: 36, avgPrice: 0, dividendPerShare: 145.83, months: [2, 5, 8, 11] },
+      { id: "pen-u", symbol: "PEN.OL", name: "Panoro Energy", owner: "Kenneth", account: "ASK", taxType: "innbetalt", shares: 814, avgPrice: 0, dividendPerShare: 2.5, months: [3, 6, 9, 12] },
+      { id: "enh-u", symbol: "ENH.OL", name: "Sed Energy", owner: "Kenneth", account: "ASK", taxType: "utbytte", shares: 4067, avgPrice: 0, dividendPerShare: 1.2, months: [2, 5, 8, 12] },
+      { id: "prot-u", symbol: "PROT.OL", name: "Protector Forsikring ASA", owner: "Kenneth", account: "ASK", taxType: "utbytte", shares: 21, avgPrice: 0, dividendPerShare: 22, months: [2, 4, 7, 10] },
+      { id: "tel-u", symbol: "TEL.OL", name: "Telenor", owner: "Marielle", account: "ASK", taxType: "utbytte", shares: 67, avgPrice: 0, dividendPerShare: 4.7, months: [4] },
+      { id: "epr-u", symbol: "EPR.OL", name: "Europris ASA", owner: "Kenneth", account: "ASK", taxType: "utbytte", shares: 124, avgPrice: 0, dividendPerShare: 3.75, months: [4] }
     ];
 
     const DEFAULT_FUNDS = [
-      { id: "klp", name: "KLP Indeks Global", symbol: "KLPINDEKS.NO", invested: 50000 },
-      { id: "dnb", name: "DNB Global Indeks", symbol: "DNBGLOBAL.NO", invested: 30000 }
+      { id: "klp", name: "KLP Indeks Global", symbol: "KLPINDEKS.NO", sum: 50000 },
+      { id: "dnb", name: "DNB Global Indeks", symbol: "DNBGLOBAL.NO", sum: 30000 }
     ];
 
     let state = { scenario: 1, ownerFilter: "Alle", holdings: [], funds: [], quotes: {}, cloudUpdatedAt: null };
@@ -353,7 +334,7 @@
           id: f.id || `fund-${i}`,
           name: f.name || f.symbol || "Ukjent fond",
           symbol: (f.symbol || "").toUpperCase().trim(),
-          invested: Number(f.invested || f.sum) || 0
+          sum: Number(f.sum) || 0
         }));
         if (state.funds.length === 0) state.funds = JSON.parse(JSON.stringify(DEFAULT_FUNDS));
 
@@ -422,6 +403,7 @@
       });
     }
 
+    // OPPDATERT: Blå for Kenneth, Rosa for Marielle
     function updateChart(monthlyData) {
       const ctx = document.getElementById("dividendChart").getContext("2d");
       if (chartInstance) chartInstance.destroy();
@@ -445,17 +427,20 @@
       });
     }
 
+    // NYTT: Beregn og render avkastningsoversikt per person
     function renderPerformanceOverview() {
       const periods = ['day', 'week', 'month', 'year'];
       const periodLabels = { day: 'I dag', week: 'Uke', month: 'Måned', year: 'År' };
-      const categories = ['Total', 'Kenneth', 'Marielle', 'Fond'];
+      const owners = ['Total', 'Kenneth', 'Marielle'];
       const data = {};
 
-      categories.forEach(c => {
-        data[c] = {};
-        periods.forEach(p => data[c][p] = { start: 0, end: 0 });
+      // Init data structure
+      owners.forEach(o => {
+        data[o] = {};
+        periods.forEach(p => data[o][p] = { start: 0, end: 0 });
       });
 
+      // Calculate Stocks
       state.holdings.forEach(h => {
         const q = state.quotes[h.symbol];
         if (!q || typeof q.price !== 'number') return;
@@ -475,41 +460,38 @@
         });
       });
 
+      // Calculate Funds (Legges til Total)
       state.funds.forEach(f => {
         const q = state.quotes[f.symbol];
         if (!q) return;
-        
-        const yearPerf = q.perf?.year?.changePct || 0;
-        const currentValue = f.invested * (1 + yearPerf / 100);
-
+        const currentVal = f.sum;
         periods.forEach(p => {
           const pct = q.perf?.[p]?.changePct;
           if (pct !== null && pct !== undefined) {
-            const changeKr = currentValue * (pct / 100);
-            const startVal = currentValue - changeKr;
+            const changeKr = currentVal * (pct / 100);
+            const startVal = currentVal - changeKr;
             data['Total'][p].start += startVal;
-            data['Total'][p].end += currentValue;
-            data['Fond'][p].start += startVal;
-            data['Fond'][p].end += currentValue;
+            data['Total'][p].end += currentVal;
           }
         });
       });
 
+      // Render HTML
       const container = document.getElementById('perfOverviewContainer');
       container.innerHTML = '';
 
-      categories.forEach(cat => {
+      owners.forEach(owner => {
         const card = document.createElement('div');
         card.className = 'perf-person-card';
-        if (cat === 'Kenneth') card.style.borderLeft = '4px solid #0284c7';
-        else if (cat === 'Marielle') card.style.borderLeft = '4px solid #db2777';
-        else if (cat === 'Fond') card.style.borderLeft = '4px solid #8b5cf6';
+        // Fargekode kantlinje basert på eier
+        if (owner === 'Kenneth') card.style.borderLeft = '4px solid #0284c7';
+        else if (owner === 'Marielle') card.style.borderLeft = '4px solid #db2777';
         else card.style.borderLeft = '4px solid var(--primary)';
 
-        let html = `<h3 style="margin-top:0;">${cat}</h3><div class="perf-stats-grid">`;
+        let html = `<h3 style="margin-top:0;">${owner}</h3><div class="perf-stats-grid">`;
 
         periods.forEach(p => {
-          const d = data[cat][p];
+          const d = data[owner][p];
           const diffKr = d.end - d.start;
           const diffPct = d.start > 0 ? (diffKr / d.start) * 100 : 0;
           const colorClass = diffKr >= 0 ? 'pos' : 'neg';
@@ -585,7 +567,7 @@
       document.getElementById("scenarioSlider").value = state.scenario;
 
       updateChart(monthly);
-      renderPerformanceOverview();
+      renderPerformanceOverview(); // NYTT: Kall på ny funksjon
 
       const body = document.getElementById("holdingsBody"); body.innerHTML = "";
       filtered.forEach(h => {
@@ -682,11 +664,11 @@
     function addFund() {
       const name = document.getElementById("newFundName").value.trim();
       const symbol = document.getElementById("newFundSymbol").value.trim().toUpperCase();
-      const invested = Number(document.getElementById("newFundSum").value) || 0;
+      const sum = Number(document.getElementById("newFundSum").value) || 0;
       
       if (!name || !symbol) return alert("Fyll inn navn og symbol");
       
-      state.funds.push({ id: `fund-${Date.now()}`, name, symbol, invested });
+      state.funds.push({ id: `fund-${Date.now()}`, name, symbol, sum });
       
       document.getElementById("newFundName").value = "";
       document.getElementById("newFundSymbol").value = "";
@@ -704,39 +686,24 @@
       saveLocal(); scheduleCloudSave(); render();
     }
 
-    function updateFundInvested(id) {
-      const f = state.funds.find(x => x.id === id);
-      if (!f) return;
-      const newAmount = prompt(`Nytt innskudd i ${f.name} (nåværende: ${fmtNOK(f.invested)}):`, f.invested);
-      if (newAmount !== null && !isNaN(newAmount)) {
-        f.invested = Number(newAmount) || 0;
-        saveLocal();
-        scheduleCloudSave();
-        render();
-        showToast("✅ Fond innskudd oppdatert");
-      }
-    }
-
-    function fmtFundPerfCell(perf, periodKey) {
+    function fmtFundPerfCell(perf, sum, periodKey) {
       const p = perf?.[periodKey];
       if (!p || p.changePct === null || p.changePct === undefined) {
         return `<td class="num muted">–</td>`;
       }
       const cls = p.changePct >= 0 ? "pos" : "neg";
       const sign = p.changePct > 0 ? "+" : "";
-      return `<td class="num ${cls}"><strong>${sign}${fmtPct(p.changePct)}</strong></td>`;
+      const krChange = sum * (p.changePct / 100);
+      return `<td class="num ${cls}"><strong>${sign}${fmtPct(p.changePct)}</strong><span class="perf-sub">${fmtNOK(krChange)}</span></td>`;
     }
 
     function renderFunds() {
       const body = document.getElementById("fundsBody"); 
-      const cardsContainer = document.getElementById("fundCards");
-      
-      if (body) body.innerHTML = "";
-      if (cardsContainer) cardsContainer.innerHTML = "";
+      if (!body) return;
+      body.innerHTML = "";
 
       if (state.funds.length === 0) {
-        if (body) body.innerHTML = `<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:20px;">Ingen fond lagt til ennå. Klikk "+ Nytt fond" for å starte.</td></tr>`;
-        if (cardsContainer) cardsContainer.innerHTML = `<div style="text-align:center;color:var(--muted);padding:20px;">Ingen fond lagt til ennå. Klikk "+ Nytt fond" for å starte.</div>`;
+        body.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:20px;">Ingen fond lagt til ennå. Klikk "+ Nytt fond" for å starte.</td></tr>`;
         return;
       }
 
@@ -744,65 +711,26 @@
         const q = state.quotes[f.symbol];
         const perf = q?.perf || {};
         
-        const yearPerf = perf.year?.changePct || 0;
-        const currentValue = f.invested * (1 + yearPerf / 100);
-        const totalReturn = currentValue - f.invested;
-        const totalReturnPct = f.invested > 0 ? (totalReturn / f.invested) * 100 : 0;
-        const returnClass = totalReturn >= 0 ? 'pos' : 'neg';
-        const returnSign = totalReturn > 0 ? '+' : '';
-
-        if (body) {
-          const tr = document.createElement("tr");
-          tr.innerHTML = `
-            <td><strong>${f.name}</strong><div style="font-size:0.7rem;color:var(--muted);">${f.symbol}</div></td>
-            <td class="num" style="cursor:pointer;text-decoration:underline;" onclick="updateFundInvested('${f.id}')" title="Klikk for å oppdatere innskudd">${fmtNOK(f.invested)}</td>
-            <td class="num">${fmtNOK(currentValue)}</td>
-            <td class="num ${returnClass}"><strong>${returnSign}${fmtPct(totalReturnPct)}</strong><span class="perf-sub">${returnSign}${fmtNOK(totalReturn)}</span></td>
-            ${fmtFundPerfCell(perf, 'day')}
-            ${fmtFundPerfCell(perf, 'week')}
-            ${fmtFundPerfCell(perf, 'month')}
-            ${fmtFundPerfCell(perf, 'year')}
-            <td><button class="sm danger" onclick="deleteFund('${f.id}')">✕</button></td>
-          `;
-          body.appendChild(tr);
+        let trendIcon = `<span class="muted" style="font-size:0.8rem;">–</span>`;
+        const yearPerf = perf.year?.changePct;
+        if (yearPerf !== null && yearPerf !== undefined) {
+          trendIcon = yearPerf > 0 ? `<span class="pos" title="Positiv avkastning i år">↗</span>` : 
+                      yearPerf < 0 ? `<span class="neg" title="Negativ avkastning i år">↘</span>` : 
+                      `<span class="muted">→</span>`;
         }
 
-        if (cardsContainer) {
-          const card = document.createElement("div");
-          card.className = "fund-card";
-          card.innerHTML = `
-            <div class="fund-card-header">
-              <div>
-                <div class="fund-card-name">${f.name}</div>
-                <div class="fund-card-symbol">${f.symbol}</div>
-              </div>
-              <button class="sm danger" onclick="deleteFund('${f.id}')">✕</button>
-            </div>
-            <div class="fund-card-stats">
-              <div class="fund-card-stat">
-                <div class="fund-card-stat-label">Innskudd</div>
-                <div class="fund-card-stat-value" style="cursor:pointer;text-decoration:underline;" onclick="updateFundInvested('${f.id}')">${fmtNOK(f.invested)}</div>
-              </div>
-              <div class="fund-card-stat">
-                <div class="fund-card-stat-label">Nåv. verdi</div>
-                <div class="fund-card-stat-value">${fmtNOK(currentValue)}</div>
-              </div>
-              <div class="fund-card-stat">
-                <div class="fund-card-stat-label">Total avk.</div>
-                <div class="fund-card-stat-value ${returnClass}">${returnSign}${fmtPct(totalReturnPct)}</div>
-                <div class="fund-card-stat-sub ${returnClass}">${returnSign}${fmtNOK(totalReturn)}</div>
-              </div>
-              <div class="fund-card-stat">
-                <div class="fund-card-stat-label">I år</div>
-                <div class="fund-card-stat-value ${perf.year?.changePct >= 0 ? 'pos' : 'neg'}">${perf.year?.changePct !== undefined ? (perf.year.changePct > 0 ? '+' : '') + fmtPct(perf.year.changePct) : '–'}</div>
-              </div>
-            </div>
-            <div class="fund-card-actions">
-              <button class="sm primary" onclick="updateFundInvested('${f.id}')">Oppdater innskudd</button>
-            </div>
-          `;
-          cardsContainer.appendChild(card);
-        }
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${f.name}</strong><div style="font-size:0.7rem;color:var(--muted);">${f.symbol}</div></td>
+          <td class="num">${fmtNOK(f.sum)}</td>
+          ${fmtFundPerfCell(perf, f.sum, 'day')}
+          ${fmtFundPerfCell(perf, f.sum, 'week')}
+          ${fmtFundPerfCell(perf, f.sum, 'month')}
+          ${fmtFundPerfCell(perf, f.sum, 'year')}
+          <td style="text-align:center;font-size:1.1rem;">${trendIcon}</td>
+          <td><button class="sm danger" onclick="deleteFund('${f.id}')">✕</button></td>
+        `;
+        body.appendChild(tr);
       });
     }
 

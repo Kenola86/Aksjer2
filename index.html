@@ -1424,27 +1424,56 @@
         ? state.funds
         : state.funds.filter(f => f.owner === state.ownerFilter);
 
+      const fundGroups = [];
+      const fundGroupMap = {};
       filteredFunds.forEach(f => {
-        const q = f.symbol ? state.quotes[f.symbol] : null;
-        const val = Number(f.amount) || 0;
+        const key = (f.symbol ? f.symbol.trim().toUpperCase() : f.name.trim().toLowerCase());
+        if (!fundGroupMap[key]) {
+          fundGroupMap[key] = {
+            name: f.name,
+            symbol: f.symbol || "",
+            entries: []
+          };
+          fundGroups.push(fundGroupMap[key]);
+        }
+        fundGroupMap[key].entries.push(f);
+      });
+
+      fundGroups.forEach(g => {
+        const ownerOrder = { "Kenneth": 0, "Marielle": 1, "Ufordelt": 2 };
+        g.entries.sort((a, b) => (ownerOrder[a.owner] ?? 9) - (ownerOrder[b.owner] ?? 9));
+        const q = g.symbol ? state.quotes[g.symbol] : null;
+        const totalVal = g.entries.reduce((s, f) => s + (Number(f.amount) || 0), 0);
         const price = q && typeof q.price === "number" ? q.price : null;
+
+        const ownersHtml = g.entries.length > 1
+          ? `<div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start;">` +
+            g.entries.map(f => `<span class="badge badge-${f.owner.toLowerCase()}">${f.owner}</span>`).join("") +
+            `</div>`
+          : `<span class="badge badge-${g.entries[0].owner.toLowerCase()}">${g.entries[0].owner}</span>`;
+
+        const valuesHtml = g.entries.length > 1
+          ? `<div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end;">` +
+            g.entries.map(f => `<span style="font-variant-numeric:tabular-nums;">${fmtNOK(Number(f.amount) || 0)}</span>`).join("") +
+            `</div>`
+          : fmtNOK(totalVal);
 
         const fundCellHtml = (p) => {
           const ref = getRef(q, p);
-          if (price === null || ref === null || val <= 0) {
+          if (price === null || ref === null || totalVal <= 0) {
             return `<td class="num perf-cell">–</td>`;
           }
           const pct = ((price - ref) / ref) * 100;
-          const diff = val - (val / (1 + pct / 100));
+          const diff = totalVal - (totalVal / (1 + pct / 100));
           const cls = diff >= 0 ? "pos" : "neg";
           return `<td class="num perf-cell ${cls}"><strong>${fmtChangePct(pct)}</strong><span class="perf-sub">${fmtChangeNOK(diff)}</span></td>`;
         };
 
         const tr = document.createElement("tr");
         tr.innerHTML = `
-          <td><strong>${f.name}</strong><div style="font-size:0.75rem;color:var(--muted);">Fond${f.symbol ? " · " + f.symbol : ""}</div></td>
-          <td><span class="badge badge-${f.owner.toLowerCase()}">${f.owner}</span></td>
-          <td class="num">${fmtNOK(val)}</td>
+          <td><strong>${g.name}</strong><div style="font-size:0.75rem;color:var(--muted);">Fond${g.symbol ? " · " + g.symbol : ""}</div></td>
+          <td>${ownersHtml}</td>
+          <td class="num">${valuesHtml}</td>
           ${fundCellHtml("day")}
           ${fundCellHtml("week")}
           ${fundCellHtml("month")}

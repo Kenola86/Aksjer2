@@ -2,309 +2,1373 @@
 <html lang="no">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Aksje- og Fondsoversikt 2027</title>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kenneth og Marielles aksjeoversikt 2027</title>
   <style>
-    :root { --bg: #f8fafc; --surface: #ffffff; --surface-alt: #f1f5f9; --text: #0f172a; --muted: #64748b; --border: #e2e8f0; --primary: #0d9488; --kenneth: #0284c7; --marielle: #db2777; --ufordelt: #94a3b8; --danger: #dc2626; --ok: #16a34a; --radius: 12px; --shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
-    [data-theme="dark"] { --bg: #0f172a; --surface: #1e293b; --surface-alt: #334155; --text: #f8fafc; --muted: #94a3b8; --border: #334155; --primary: #14b8a6; --kenneth: #38bdf8; --marielle: #f472b6; --ufordelt: #64748b; --shadow: 0 4px 6px -1px rgba(0,0,0,0.3); }
-    * { box-sizing: border-box; } body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; padding-bottom: 40px; }
-    .container { max-width: 1280px; margin: 0 auto; padding: 20px 16px; }
-    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 24px; }
-    h1 { margin: 0; font-size: 1.5rem; font-weight: 700; } .subtitle { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
-    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-    button { border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 8px 14px; border-radius: 8px; font-size: 0.85rem; font-weight: 500; cursor: pointer; }
-    button:hover { background: var(--surface-alt); } button.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
-    button.danger { color: var(--danger); border-color: rgba(220,38,38,0.3); } button.sm { padding: 4px 10px; font-size: 0.75rem; }
-    .grid-kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 20px; }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); margin-bottom: 20px; }
-    .kpi-label { font-size: 0.8rem; color: var(--muted); font-weight: 500; text-transform: uppercase; } .kpi-value { font-size: 1.6rem; font-weight: 700; margin-top: 6px; } .kpi-sub { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
-    .controls-row { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-    .filter-pills { display: flex; gap: 6px; background: var(--surface-alt); padding: 4px; border-radius: 99px; }
-    .pill { padding: 6px 14px; border-radius: 99px; font-size: 0.8rem; border: none; background: transparent; color: var(--muted); cursor: pointer; }
-    .pill.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,0.1); font-weight: 600; }
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin-bottom: 16px; }
-    label { display: block; font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
-    input, select { width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); font-size: 0.9rem; }
-    .table-wrap { overflow-x: auto; border-radius: 8px; border: 1px solid var(--border); }
-    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; min-width: 1100px; background: var(--surface); }
-    th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; }
-    th { font-size: 0.75rem; color: var(--muted); font-weight: 600; background: var(--surface-alt); position: sticky; top: 0; }
-    td.num, th.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
-    th:first-child, td:first-child { position: sticky; left: 0; background: var(--surface); z-index: 11; border-right: 1px solid var(--border); }
-    .badge { display: inline-block; padding: 3px 8px; border-radius: 99px; font-size: 0.7rem; font-weight: 600; }
-    .badge-kenneth { background: rgba(2,132,199,0.1); color: var(--kenneth); } .badge-marielle { background: rgba(219,39,119,0.1); color: var(--marielle); }
-    .pos { color: var(--ok); font-weight: 600; } .neg { color: var(--danger); font-weight: 600; } .muted { color: var(--muted); }
-    .perf-sub { display: block; font-size: 0.68rem; color: var(--muted); font-weight: 400; margin-top: 2px; }
-    .month-chips { display: flex; flex-wrap: wrap; gap: 4px; }
-    .chip { padding: 4px 7px; font-size: 0.7rem; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: var(--muted); cursor: pointer; }
-    .chip.selected { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .toast { position: fixed; bottom: 20px; right: 20px; background: var(--ok); color: white; padding: 10px 16px; border-radius: 8px; font-size: 0.85rem; font-weight: 500; box-shadow: 0 4px 12px rgba(0,0,0,0.15); opacity: 0; transform: translateY(20px); transition: all 0.3s ease; pointer-events: none; z-index: 100; }
-    .toast.show { opacity: 1; transform: translateY(0); } .hidden { display: none !important; }
-    .perf-overview-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
-    .perf-person-card { background: var(--surface-alt); border-radius: 8px; padding: 16px; border: 1px solid var(--border); }
-    .perf-person-card h3 { margin: 0 0 12px 0; font-size: 1rem; }
-    .perf-stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-    .perf-stat-item { text-align: center; } .perf-stat-label { font-size: 0.7rem; color: var(--muted); margin-bottom: 4px; }
-    .perf-stat-value { font-size: 0.9rem; font-weight: 700; } .perf-stat-sub { font-size: 0.7rem; font-weight: 500; }
-    .fund-cards { display: none; } .fund-card { background: var(--surface-alt); border-radius: 8px; padding: 12px; margin-bottom: 12px; border: 1px solid var(--border); }
-    .fund-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .fund-card-name { font-weight: 600; font-size: 0.95rem; } .fund-card-symbol { font-size: 0.75rem; color: var(--muted); }
-    .fund-card-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 12px; }
-    .fund-card-stat { text-align: center; padding: 8px; background: var(--surface); border-radius: 6px; }
-    .fund-card-stat-label { font-size: 0.7rem; color: var(--muted); margin-bottom: 4px; } .fund-card-stat-value { font-size: 0.85rem; font-weight: 600; }
-    .fund-card-stat-sub { font-size: 0.7rem; font-weight: 500; } .fund-card-actions { display: flex; gap: 8px; margin-top: 12px; } .fund-card-actions button { flex: 1; font-size: 0.75rem; padding: 6px; }
-    @media (max-width: 768px) { .table-wrap.desktop-only { display: none; } .fund-cards { display: block; } .perf-stats-grid { grid-template-columns: repeat(2, 1fr); } .grid-kpi { grid-template-columns: 1fr; } }
-    footer { text-align: center; font-size: 0.75rem; color: var(--muted); margin-top: 32px; }
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --primary: #0f766e;
+      --primary-hover: #0d9488;
+      --kenneth: #0284c7;
+      --marielle: #db2777;
+      --ufordelt: #94a3b8;
+      --danger: #dc2626;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --warn-border: #fde68a;
+      --ok: #15803d;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+      --radius: 12px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --primary: #14b8a6;
+      --primary-hover: #2dd4bf;
+      --kenneth: #38bdf8;
+      --marielle: #f472b6;
+      --ufordelt: #64748b;
+      --warn-bg: #451a03;
+      --warn-text: #fde68a;
+      --warn-border: #78350f;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    h1 { margin: 0; font-size: 1.55rem; }
+    .subtitle { margin: 2px 0 0; color: var(--muted); font-size: 0.92rem; }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button, .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    button:hover { background: var(--surface-alt); }
+    button.primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    button.primary:hover { background: var(--primary-hover); }
+    button.danger { color: var(--danger); border-color: rgba(220, 38, 38, 0.35); }
+    button.sm { padding: 4px 8px; font-size: 0.78rem; }
+
+    .banner {
+      display: none;
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .banner.visible { display: flex; }
+
+    .grid-kpi {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .kpi-label { font-size: 0.82rem; color: var(--muted); }
+    .kpi-value { font-size: 1.45rem; font-weight: 700; margin-top: 4px; }
+    .kpi-sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .slider-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+    }
+    .pill.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .status-line {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .error-list {
+      color: var(--danger);
+      font-size: 0.82rem;
+      margin-top: 6px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 500;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 7px 9px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 0.88rem;
+    }
+
+    .month-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .chip {
+      padding: 4px 8px;
+      font-size: 0.76rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+    }
+    .chip.selected {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      min-width: 920px;
+    }
+    th, td {
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+    }
+    th {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+      background: var(--surface-alt);
+    }
+    td.num, th.num { text-align: right; white-space: nowrap; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+    .badge-kenneth { background: rgba(2, 132, 199, 0.15); color: var(--kenneth); }
+    .badge-marielle { background: rgba(219, 39, 119, 0.15); color: var(--marielle); }
+    .badge-ufordelt { background: rgba(148, 163, 184, 0.22); color: var(--muted); }
+    .badge-buy { background: rgba(21, 128, 61, 0.15); color: var(--ok); }
+    .badge-hold { background: rgba(202, 138, 4, 0.18); color: #a16207; }
+    .badge-sell { background: rgba(220, 38, 38, 0.15); color: var(--danger); }
+    .badge-none { background: rgba(148, 163, 184, 0.22); color: var(--muted); }
+
+    .chart {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 6px;
+      align-items: end;
+      height: 220px;
+      padding-top: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .bar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+      position: relative;
+    }
+    .bar-stack {
+      width: 100%;
+      max-width: 44px;
+      display: flex;
+      flex-direction: column-reverse;
+      border-radius: 6px 6px 0 0;
+      overflow: hidden;
+      min-height: 2px;
+    }
+    .seg-k { background: var(--kenneth); }
+    .seg-m { background: var(--marielle); }
+    .seg-u { background: var(--ufordelt); }
+    .bar-total {
+      font-size: 0.68rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      white-space: nowrap;
+    }
+    .bar-label {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 6px;
+      font-weight: 600;
+    }
+    .legend {
+      display: flex;
+      gap: 14px;
+      font-size: 0.8rem;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      margin-right: 5px;
+    }
+    .perf-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .perf-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .perf-title {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .perf-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      padding: 2px 0;
+    }
+    .perf-cell {
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .perf-sub {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--muted);
+      font-weight: 400;
+    }
+    .pos { color: var(--ok); }
+    .neg { color: var(--danger); }
+    .links-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      padding: 0;
+      margin: 8px 0 0;
+      list-style: none;
+      font-size: 0.88rem;
+    }
+    .links-list a { color: var(--primary); text-decoration: none; font-weight: 500; }
+    .links-list a:hover { text-decoration: underline; }
+    footer {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 24px;
+    }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
-      <div><h1>Aksje- og Fondsoversikt 2027</h1><p class="subtitle">Personlig portefølje, utbytteprognose og fondsavkastning</p></div>
+      <div>
+        <h1>Kenneth og Marielles aksjeoversikt 2027</h1>
+        <p class="subtitle">Utbytte, beholdning, skattetype og scenario-stresstest · Alle beløp i NOK</p>
+      </div>
       <div class="header-actions">
-        <button id="themeBtn">🌓</button>
-        <button id="syncCloudBtn">Synkroniser</button>
+        <button id="syncExdayBtn">Hent betalingsmåneder (exday)</button>
+        <button id="syncCloudBtn">Synk nå</button>
         <button id="refreshQuotesBtn" class="primary">Oppdater kurser</button>
+        <button id="themeBtn">Mørk / lys</button>
       </div>
     </header>
 
-    <div class="grid-kpi">
-      <div class="card"><div class="kpi-label">Porteføljeverdi (Aksjer)</div><div class="kpi-value" id="kpiValue">–</div><div class="kpi-sub" id="kpiYield">Direkteavkastning: –</div></div>
-      <div class="card"><div class="kpi-label">Est. utbytte 2027 (etter skatt)</div><div class="kpi-value" id="kpiNet">–</div><div class="kpi-sub" id="kpiGrossSub">Scenario 1,0×</div></div>
-      <div class="card"><div class="kpi-label">Total urealisert avkastning</div><div class="kpi-value" id="kpiTotalReturn">–</div><div class="kpi-sub" id="kpiSplit">K: 0 kr · M: 0 kr</div></div>
+    <div id="unassignedBanner" class="banner">
+      <span id="unassignedText"></span>
+      <button class="sm" onclick="setOwnerFilter('Ufordelt')">Vis ufordelte</button>
     </div>
 
-    <div class="card">
-      <div class="controls-row"><h2 style="margin:0;font-size:1.1rem;">Avkastning (Dag / Uke / Måned / År)</h2></div>
-      <div id="perfOverviewContainer" class="perf-overview-grid"></div>
+    <div class="grid-kpi">
+      <div class="card">
+        <div class="kpi-label">Estimert utbytte 2027 (før skatt)</div>
+        <div class="kpi-value" id="kpiGross">–</div>
+        <div class="kpi-sub" id="kpiGrossSub">Scenario 1,0× (basert på 2026)</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Estimert etter skatt (ASK/AF/IKZ)</div>
+        <div class="kpi-value" id="kpiNet">–</div>
+        <div class="kpi-sub">Tar hensyn til innbetalt kapital</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Porteføljeverdi (siste kurs)</div>
+        <div class="kpi-value" id="kpiValue">–</div>
+        <div class="kpi-sub" id="kpiYield">Direkteavkastning: –</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Antall aksjer / poster</div>
+        <div class="kpi-value" id="kpiShares">–</div>
+        <div class="kpi-sub" id="kpiSplit">Kenneth / Marielle</div>
+      </div>
     </div>
 
     <div class="card">
       <div class="controls-row">
-        <div style="display:flex;align-items:center;gap:12px;"><label for="scenarioSlider" style="margin:0;">Scenario:</label><input id="scenarioSlider" type="range" min="0.5" max="1.5" step="0.05" value="1" style="width:140px;" /><strong id="scenarioLabel">1,00×</strong></div>
+        <div class="slider-box">
+          <label for="scenarioSlider" style="margin:0;">Utbytte-scenario:</label>
+          <input id="scenarioSlider" type="range" min="0.5" max="1.5" step="0.05" value="1" style="width:160px;" />
+          <strong id="scenarioLabel">1,00×</strong>
+        </div>
         <div class="filter-pills">
           <button class="pill active" data-owner="Alle" onclick="setOwnerFilter('Alle')">Alle</button>
           <button class="pill" data-owner="Kenneth" onclick="setOwnerFilter('Kenneth')">Kenneth</button>
           <button class="pill" data-owner="Marielle" onclick="setOwnerFilter('Marielle')">Marielle</button>
+          <button class="pill" data-owner="Ufordelt" onclick="setOwnerFilter('Ufordelt')">Ufordelt</button>
         </div>
       </div>
+      <div class="status-line" id="quoteStatus">Venter på kursoppdatering… (krever Vercel-funksjon i drift)</div>
+      <div class="error-list" id="quoteErrors"></div>
     </div>
 
     <div class="card">
-      <div class="controls-row"><h2 style="margin:0;font-size:1.1rem;">Forventet utbytte per måned</h2></div>
-      <div style="position: relative; height: 250px; width: 100%;"><canvas id="dividendChart"></canvas></div>
-    </div>
-
-    <div class="card">
-      <div class="controls-row"><h2 style="margin:0;font-size:1.1rem;">Legg til aksje</h2></div>
-      <div class="form-grid">
-        <div><label>Symbol</label><input id="newSymbol" placeholder="f.eks. DNB.OL" /></div>
-        <div><label>Navn</label><input id="newName" placeholder="f.eks. DNB" /></div>
-        <div><label>Eier</label><select id="newOwner"><option value="Kenneth">Kenneth</option><option value="Marielle">Marielle</option><option value="Ufordelt">Ufordelt</option></select></div>
-        <div><label>Konto</label><select id="newAccount"><option value="ASK">ASK</option><option value="AF">AF</option><option value="IKZ">IKZ</option></select></div>
-        <div><label>Antall</label><input id="newShares" type="number" inputmode="decimal" min="0" step="1" /></div>
-        <div><label>Gj.snittskurs</label><input id="newAvgPrice" type="number" inputmode="decimal" min="0" step="0.01" /></div>
-        <div><label>Utbytte/aksje</label><input id="newDiv" type="number" inputmode="decimal" min="0" step="0.01" /></div>
-        <div><label>Skattetype</label><select id="newTaxType"><option value="utbytte">Utbytte</option><option value="innbetalt">Innbetalt kap.</option></select></div>
+      <h2 style="margin:0 0 12px;font-size:1.1rem;">Forventet samlet utbytte per måned i 2027</h2>
+      <div id="monthlyChart" class="chart"></div>
+      <div class="legend">
+        <span><span class="dot seg-k"></span>Kenneth</span>
+        <span><span class="dot seg-m"></span>Marielle</span>
+        <span><span class="dot seg-u"></span>Ufordelt</span>
       </div>
-      <label style="margin-bottom:8px;">Utbyttemåneder</label>
-      <div id="newMonthChips" class="month-chips" style="margin-bottom:16px;"></div>
-      <button class="primary" onclick="addHolding()" style="width:100%; padding: 12px;">Legg til i porteføljen</button>
     </div>
 
     <div class="card">
-      <div class="controls-row">
-        <h2 style="margin:0;font-size:1.1rem;">Aksjebeholdning</h2>
-        <div style="display:flex;gap:8px;">
-          <input type="file" id="importFile" style="display:none" accept=".json" onchange="importJSON(event)">
-          <button class="sm" onclick="document.getElementById('importFile').click()">Importer JSON</button>
-          <button class="sm" onclick="exportJSON()">Eksporter</button>
-          <button class="sm danger" onclick="resetDefaults()">Nullstill</button>
+      <div class="controls-row" style="margin-bottom:10px;">
+        <h2 style="margin:0;font-size:1.1rem;">Porteføljeutvikling (dag, uke, måned og år)</h2>
+        <span style="font-size:0.78rem;color:var(--muted);">Beregnet fra siste kurs vs. historisk sluttkurs (Yahoo Finance 1Y)</span>
+      </div>
+      <div id="perfSummaryGrid" class="perf-grid"></div>
+      <div class="table-wrap">
+        <table style="min-width:760px;">
+          <thead>
+            <tr>
+              <th>Aksje</th>
+              <th>Eier</th>
+              <th class="num">Verdi nå</th>
+              <th class="num">1 dag</th>
+              <th class="num">1 uke (7 d)</th>
+              <th class="num">1 måned (30 d)</th>
+              <th class="num">1 år (365 d)</th>
+            </tr>
+          </thead>
+          <tbody id="perfTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="controls-row" style="margin-bottom:10px;">
+        <h2 style="margin:0;font-size:1.1rem;">Legg til aksje</h2>
+      </div>
+      <div class="form-grid">
+        <div>
+          <label for="newSymbol">Symbol (Oslo Børs)</label>
+          <input id="newSymbol" placeholder="f.eks. DNB.OL" />
+        </div>
+        <div>
+          <label for="newName">Selskapsnavn</label>
+          <input id="newName" placeholder="f.eks. DNB Bank" />
+        </div>
+        <div>
+          <label for="newOwner">Eier</label>
+          <select id="newOwner">
+            <option value="Kenneth">Kenneth</option>
+            <option value="Marielle">Marielle</option>
+            <option value="Ufordelt">Ufordelt</option>
+          </select>
+        </div>
+        <div>
+          <label for="newAccount">Konto</label>
+          <select id="newAccount">
+            <option value="ASK">ASK</option>
+            <option value="AF">AF</option>
+            <option value="IKZ">IKZ</option>
+          </select>
+        </div>
+        <div>
+          <label for="newShares">Antall aksjer</label>
+          <input id="newShares" type="number" min="0" step="1" placeholder="100" />
+        </div>
+        <div>
+          <label for="newDiv">Utbytte/aksje (kr/år)</label>
+          <input id="newDiv" type="number" min="0" step="0.01" placeholder="16.00" />
+        </div>
+        <div>
+          <label for="newTaxType">Type utdeling</label>
+          <select id="newTaxType">
+            <option value="utbytte">Utbytte</option>
+            <option value="innbetalt">Tilbakebetaling innbetalt kapital</option>
+          </select>
+        </div>
+        <div>
+          <label for="newRec">Anbefaling</label>
+          <select id="newRec">
+            <option value="Ingen">Ingen</option>
+            <option value="Sterk kjøp">Sterk kjøp</option>
+            <option value="Kjøp">Kjøp</option>
+            <option value="Hold">Hold</option>
+            <option value="Selg">Selg</option>
+          </select>
+        </div>
+        <div>
+          <label for="newTarget">Kursmål (kr)</label>
+          <input id="newTarget" type="number" min="0" step="0.01" placeholder="f.eks. 45.00" />
+        </div>
+      </div>
+      <label>Forventede utbyttemåneder</label>
+      <div id="newMonthChips" class="month-chips" style="margin-bottom:12px;"></div>
+      <button class="primary" onclick="addHolding()">Legg til selskap</button>
+    </div>
+
+    <div class="card">
+      <div class="controls-row" style="margin-bottom:12px;">
+        <h2 style="margin:0;font-size:1.1rem;">Mine aksjer</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="primary" onclick="saveState(true)">Lagre endringer</button>
+          <button onclick="exportCSV()">Last ned CSV</button>
+          <button onclick="exportJSON()">Eksport JSON</button>
+          <button onclick="document.getElementById('importJsonInput').click()">Import JSON</button>
+          <input id="importJsonInput" type="file" accept=".json" style="display:none;" onchange="importJSON(event)" />
+          <button class="danger" onclick="resetDefaults()">Tilbakestill tall</button>
         </div>
       </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Aksje</th><th>Eier</th><th class="num">Antall</th><th class="num">Gj.snitt</th><th class="num">Siste kurs</th><th class="num">Verdi</th><th class="num">Total avk.</th><th class="num">I dag</th><th class="num">Uke</th><th class="num">Måned</th><th class="num">År</th><th class="num">Utbytte/aksje</th><th>Utbyttemåneder</th><th></th></tr></thead>
+          <thead>
+            <tr>
+              <th>Aksje</th>
+              <th>Eier</th>
+              <th>Konto</th>
+              <th>Type</th>
+              <th class="num">Antall</th>
+              <th class="num">Kr/aksje</th>
+              <th class="num">Siste kurs</th>
+              <th>Anbefaling</th>
+              <th class="num">Kursmål</th>
+              <th class="num">Oppside</th>
+              <th class="num">Yield</th>
+              <th class="num">Estimert (brutto)</th>
+              <th>Utbyttemåneder</th>
+              <th></th>
+            </tr>
+          </thead>
           <tbody id="holdingsBody"></tbody>
         </table>
       </div>
     </div>
 
     <div class="card">
-      <div class="controls-row"><h2 style="margin:0;font-size:1.1rem;">Fondsoversikt</h2><button class="sm primary" onclick="document.getElementById('fundForm').classList.toggle('hidden')">+ Nytt fond</button></div>
-      <div id="fundForm" class="hidden" style="margin: 16px 0; padding: 16px; background: var(--surface-alt); border-radius: 8px;">
-        <div class="form-grid">
-          <div><label>Fondnavn</label><input id="newFundName" placeholder="f.eks. KLP Indeks Global" /></div>
-          <div><label>Symbol (Yahoo)</label><input id="newFundSymbol" placeholder="f.eks. KLPINDEKS.NO" /></div>
-          <div><label>Totalt innskudd (kr)</label><input id="newFundSum" type="number" inputmode="decimal" placeholder="50000" /></div>
-        </div>
-        <button class="primary" onclick="addFund()" style="margin-top:8px;">Legg til fond</button>
-      </div>
-      <div class="table-wrap desktop-only" style="margin-top: 16px;">
-        <table>
-          <thead><tr><th>Fond</th><th class="num">Innskudd</th><th class="num">Nåv. verdi</th><th class="num">Avkastning</th><th class="num">I dag</th><th class="num">Uke</th><th class="num">Måned</th><th class="num">År</th><th></th></tr></thead>
-          <tbody id="fundsBody"></tbody>
-        </table>
-      </div>
-      <div class="fund-cards" id="fundCards"></div>
+      <h2 style="margin:0 0 6px;font-size:1.05rem;">Følg oppdateringer</h2>
+      <ul class="links-list">
+        <li><a href="https://newsweb.oslobors.no/" target="_blank" rel="noopener">Euronext NewsWeb – børsmeldinger</a></li>
+        <li><a href="https://www.dnb.no/en/about-us/investor-relations/shares-and-shareholders/dividend" target="_blank" rel="noopener">DNB – utbyttehistorikk</a></li>
+        <li><a href="https://www.bluenord.com/investors/share-information" target="_blank" rel="noopener">BlueNord – kapitalutdelinger</a></li>
+        <li><a href="https://www.panoroenergy.com/investors/" target="_blank" rel="noopener">Panoro Energy – investorinformasjon</a></li>
+      </ul>
     </div>
-    <footer>Data lagres lokalt og synkroniseres sikkert via Netlify Blobs.</footer>
+
+    <footer>
+      Personlig oversikt · Schema v2 · Synkroniseres automatisk mellom PC og mobil via Vercel Blob.
+    </footer>
   </div>
-  <div id="toast" class="toast">✅ Endringer lagret</div>
 
   <script>
-    const STORAGE_KEY = "aksjer_oversikt_v6";
+    const STORAGE_KEY = "aksjer_oversikt_2027_v2";
+    const SCHEMA_VERSION = 2;
     const MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Des"];
-    const TAX_RATE = 0.3784;
+    const TAX_RATE_DIVIDEND = 0.3784; // Veiledende norsk utbytteskatt utenfor ASK
 
     const DEFAULT_HOLDINGS = [
-      { id: "dnb", symbol: "DNB.OL", name: "DNB Bank", owner: "Marielle", account: "ASK", taxType: "utbytte", shares: 156, avgPrice: 0, dividendPerShare: 16.75, months: [4] },
-      { id: "bnor", symbol: "BNOR.OL", name: "BlueNord", owner: "Marielle", account: "ASK", taxType: "utbytte", shares: 36, avgPrice: 0, dividendPerShare: 145.83, months: [2, 5, 8, 11] },
-      { id: "pen", symbol: "PEN.OL", name: "Panoro Energy", owner: "Kenneth", account: "ASK", taxType: "innbetalt", shares: 814, avgPrice: 0, dividendPerShare: 2.5, months: [3, 6, 9, 12] },
-      { id: "enh", symbol: "ENH.OL", name: "Sed Energy", owner: "Kenneth", account: "ASK", taxType: "utbytte", shares: 4067, avgPrice: 0, dividendPerShare: 1.2, months: [2, 5, 8, 12] },
-      { id: "prot", symbol: "PROT.OL", name: "Protector Forsikring ASA", owner: "Kenneth", account: "ASK", taxType: "utbytte", shares: 21, avgPrice: 0, dividendPerShare: 22, months: [2, 4, 7, 10] },
-      { id: "tel", symbol: "TEL.OL", name: "Telenor", owner: "Marielle", account: "ASK", taxType: "utbytte", shares: 67, avgPrice: 0, dividendPerShare: 4.7, months: [4] },
-      { id: "epr", symbol: "EPR.OL", name: "Europris ASA", owner: "Kenneth", account: "ASK", taxType: "utbytte", shares: 124, avgPrice: 0, dividendPerShare: 3.75, months: [4] }
-    ];
-    const DEFAULT_FUNDS = [
-      { id: "klp", name: "KLP Indeks Global", symbol: "KLPINDEKS.NO", invested: 50000 },
-      { id: "dnb", name: "DNB Global Indeks", symbol: "DNBGLOBAL.NO", invested: 30000 }
-    ];
-
-    let state = { scenario: 1, ownerFilter: "Alle", holdings: [], funds: [], quotes: {}, cloudUpdatedAt: null };
-    let newSelectedMonths = [];
-    let cloudSaveTimeout;
-    let chartInstance = null;
-
-    const fmtNOK = (n) => (n === null || n === undefined || isNaN(n)) ? "–" : new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(n) + " kr";
-    const fmtPct = (n) => (n === null || n === undefined || isNaN(n)) ? "–" : new Intl.NumberFormat("nb-NO", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(n) + " %";
-    
-    function showToast(msg) { const t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 2500); }
-
-    function cleanJSON(obj) {
-      if (typeof obj !== 'object' || obj === null) return obj;
-      const newObj = {};
-      for (let key in obj) {
-        const cleanKey = key.trim();
-        let val = obj[key];
-        if (typeof val === 'string') val = val.trim();
-        else if (Array.isArray(val)) val = val.map(v => typeof v === 'string' ? v.trim() : v);
-        newObj[cleanKey] = val;
+      {
+            "id": "enh-u",
+            "symbol": "ENH.OL",
+            "name": "SED Energy Holdings",
+            "owner": "Ufordelt",
+            "account": "ASK",
+            "taxType": "utbytte",
+            "shares": 4067,
+            "dividendPerShare": 0,
+            "months": [],
+            "recommendation": "Sterk kjøp",
+            "targetPrice": 8.50
+      },
+      {
+            "id": "epr-u",
+            "symbol": "EPR.OL",
+            "name": "EPR",
+            "owner": "Ufordelt",
+            "account": "ASK",
+            "taxType": "utbytte",
+            "shares": 124,
+            "dividendPerShare": 0,
+            "months": [],
+            "recommendation": "Ingen",
+            "targetPrice": null
+      },
+      {
+            "id": "idex-u",
+            "symbol": "IDEX.OL",
+            "name": "IDEX",
+            "owner": "Ufordelt",
+            "account": "ASK",
+            "taxType": "utbytte",
+            "shares": 1,
+            "dividendPerShare": 0,
+            "months": [],
+            "recommendation": "Ingen",
+            "targetPrice": null
+      },
+      {
+            "id": "pen-u",
+            "symbol": "PEN.OL",
+            "name": "Panoro Energy",
+            "owner": "Ufordelt",
+            "account": "AF",
+            "taxType": "innbetalt",
+            "shares": 814,
+            "dividendPerShare": 0,
+            "months": [],
+            "recommendation": "Sterk kjøp",
+            "targetPrice": 45.60
+      },
+      {
+            "id": "prot-u",
+            "symbol": "PROT.OL",
+            "name": "Protector Forsikring",
+            "owner": "Ufordelt",
+            "account": "ASK",
+            "taxType": "utbytte",
+            "shares": 21,
+            "dividendPerShare": 0,
+            "months": [],
+            "recommendation": "Hold",
+            "targetPrice": 557.50
       }
-      return newObj;
+];
+
+    const INITIAL_QUOTES = {
+      "ENH.OL": {
+            "symbol": "ENH.OL",
+            "price": 6.91,
+            "currency": "NOK"
+      },
+      "EPR.OL": {
+            "symbol": "EPR.OL",
+            "price": 84.9,
+            "currency": "NOK"
+      },
+      "IDEX.OL": {
+            "symbol": "IDEX.OL",
+            "price": 11.95,
+            "currency": "NOK"
+      },
+      "PEN.OL": {
+            "symbol": "PEN.OL",
+            "price": 30.35,
+            "currency": "NOK"
+      },
+      "PROT.OL": {
+            "symbol": "PROT.OL",
+            "price": 524.5,
+            "currency": "NOK"
+      }
+};
+
+    let state = {
+      schemaVersion: SCHEMA_VERSION,
+      scenario: 1,
+      ownerFilter: "Alle",
+      holdings: [],
+      quotes: {},
+      quotesUpdatedAt: null,
+      cloudUpdatedAt: null
+    };
+
+    let newSelectedMonths = [4];
+
+    function fmtNOK(n) {
+      if (n === null || n === undefined || Number.isNaN(n)) return "–";
+      return new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(n) + " kr";
     }
 
-    function importJSON(event) {
-      const file = event.target.files[0]; if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          let data = JSON.parse(e.target.result);
-          data = cleanJSON(data);
-          if (data.holdings) data.holdings = data.holdings.map(cleanJSON);
-          if (data.holdings && Array.isArray(data.holdings)) {
-            state.holdings = data.holdings.map(h => ({ ...h, avgPrice: h.avgPrice || 0, id: h.id || `imp-${Date.now()}` }));
-            if (data.scenario) state.scenario = Number(data.scenario);
-            saveLocal(); render(); showToast("✅ JSON importert og ryddet");
-          }
-        } catch (err) { alert("Feil ved import: " + err.message); }
-      };
-      reader.readAsText(file);
+    function fmtPct(n) {
+      if (n === null || n === undefined || Number.isNaN(n)) return "–";
+      return new Intl.NumberFormat("nb-NO", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(n) + " %";
     }
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) { state.holdings = JSON.parse(JSON.stringify(DEFAULT_HOLDINGS)); state.funds = JSON.parse(JSON.stringify(DEFAULT_FUNDS)); return; }
+        if (!raw) {
+          state.holdings = structuredClone(DEFAULT_HOLDINGS);
+          state.quotes = structuredClone(INITIAL_QUOTES);
+          return;
+        }
         const parsed = JSON.parse(raw);
-        state.holdings = (parsed.holdings || []).map((h, i) => ({ id: h.id || `item-${i}`, symbol: (h.symbol || "").toUpperCase().trim(), name: h.name || h.symbol || "Ukjent", owner: ["Kenneth", "Marielle", "Ufordelt"].includes(h.owner) ? h.owner : "Ufordelt", account: ["ASK", "AF", "IKZ"].includes(h.account) ? h.account : "ASK", taxType: h.taxType === "innbetalt" ? "innbetalt" : "utbytte", shares: Number(h.shares) || 0, avgPrice: Number(h.avgPrice) || 0, dividendPerShare: Number(h.dividendPerShare) || 0, months: Array.isArray(h.months) ? h.months.filter(m => m >= 1 && m <= 12) : [] }));
-        state.funds = (parsed.funds || []).map((f, i) => ({ id: f.id || `fund-${i}`, name: f.name || f.symbol || "Ukjent fond", symbol: (f.symbol || "").toUpperCase().trim(), invested: Number(f.invested || f.sum) || 0 }));
-        if (state.funds.length === 0) state.funds = JSON.parse(JSON.stringify(DEFAULT_FUNDS));
-        state.scenario = Number(parsed.scenario) || 1; state.quotes = parsed.quotes || {}; state.cloudUpdatedAt = parsed.cloudUpdatedAt || null;
-      } catch (e) { state.holdings = JSON.parse(JSON.stringify(DEFAULT_HOLDINGS)); state.funds = JSON.parse(JSON.stringify(DEFAULT_FUNDS)); }
+        const migrated = (parsed.holdings || []).map((h, i) => ({
+          id: h.id || `item-${i}-${Date.now()}`,
+          symbol: (h.symbol || "").toUpperCase().trim(),
+          name: h.name || h.symbol || "Ukjent",
+          owner: ["Kenneth", "Marielle", "Ufordelt"].includes(h.owner) ? h.owner : "Ufordelt",
+          account: ["ASK", "AF", "IKZ"].includes(h.account) ? h.account : "ASK",
+          taxType: h.taxType === "innbetalt" ? "innbetalt" : "utbytte",
+          shares: Number(h.shares) || 0,
+          dividendPerShare: Number(h.dividendPerShare) || 0,
+          months: Array.isArray(h.months) ? h.months.filter(m => m >= 1 && m <= 12) : [],
+          recommendation: ["Sterk kjøp", "Kjøp", "Hold", "Selg", "Ingen"].includes(h.recommendation) ? h.recommendation : "Ingen",
+          targetPrice: (h.targetPrice !== null && h.targetPrice !== undefined && h.targetPrice !== "") ? Number(h.targetPrice) : null
+        }));
+        state.holdings = migrated.length ? migrated : structuredClone(DEFAULT_HOLDINGS);
+        state.scenario = Number(parsed.scenario) || 1;
+        state.quotes = (parsed.quotes && Object.keys(parsed.quotes).length) ? parsed.quotes : structuredClone(INITIAL_QUOTES);
+        state.quotesUpdatedAt = parsed.quotesUpdatedAt || null;
+        state.cloudUpdatedAt = parsed.cloudUpdatedAt || null;
+      } catch (e) {
+        state.holdings = structuredClone(DEFAULT_HOLDINGS);
+      }
     }
 
-    function saveLocal() { localStorage.setItem(STORAGE_KEY, JSON.stringify({ scenario: state.scenario, holdings: state.holdings, funds: state.funds, quotes: state.quotes, cloudUpdatedAt: state.cloudUpdatedAt })); }
-    function scheduleCloudSave() {
-      clearTimeout(cloudSaveTimeout);
-      cloudSaveTimeout = setTimeout(async () => {
-        try {
-          const res = await fetch("/.netlify/functions/state", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ holdings: state.holdings, funds: state.funds, scenario: state.scenario, baseUpdatedAt: state.cloudUpdatedAt }) });
-          if (res.status === 409) { const data = await res.json(); if(data.state) { state.holdings = data.state.holdings; state.funds = data.state.funds || state.funds; state.scenario = data.state.scenario; state.cloudUpdatedAt = data.state.updatedAt; saveLocal(); render(); } }
-          else if (res.ok) { const data = await res.json(); state.cloudUpdatedAt = data.updatedAt; saveLocal(); showToast("✅ Lagret i skyen"); }
-        } catch (err) { }
-      }, 1500);
+
+    async function loadFromCloud() {
+      const statusEl = document.getElementById("quoteStatus");
+      try {
+        const res = await fetch("/api/state?_=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) {
+          statusEl.textContent = "Kunne ikke synkronisere fra skyen (HTTP " + res.status + ").";
+          return false;
+        }
+        const data = await res.json();
+        if (data.exists && data.state && Array.isArray(data.state.holdings)) {
+          state.holdings = data.state.holdings;
+          state.scenario = Number(data.state.scenario) || 1;
+          state.cloudUpdatedAt = data.state.updatedAt || null;
+          saveState(false, true);
+          render();
+          statusEl.textContent = "Synkronisert fra skyen (" + new Date(data.state.updatedAt).toLocaleTimeString("nb-NO") + ").";
+          return true;
+        }
+        return false;
+      } catch (e) {
+        statusEl.textContent = "Nettverksfeil ved synkronisering fra skyen.";
+        return false;
+      }
+    }
+
+    async function saveToCloud(showMessage = false) {
+      const statusEl = document.getElementById("quoteStatus");
+      try {
+        const res = await fetch("/api/state", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            schemaVersion: SCHEMA_VERSION,
+            scenario: state.scenario,
+            holdings: state.holdings,
+            baseUpdatedAt: state.cloudUpdatedAt
+          })
+        });
+        if (res.status === 409) {
+          const conflictData = await res.json();
+          if (conflictData.state && Array.isArray(conflictData.state.holdings)) {
+            state.holdings = conflictData.state.holdings;
+            state.scenario = Number(conflictData.state.scenario) || 1;
+            state.cloudUpdatedAt = conflictData.state.updatedAt || null;
+            saveState(false, true);
+            render();
+          }
+          statusEl.textContent = "Skyen hadde nyere endringer – hentet nyeste versjon i stedet for å overskrive.";
+          return false;
+        }
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        state.cloudUpdatedAt = data.updatedAt || state.cloudUpdatedAt;
+        saveState(false, true);
+        if (showMessage) {
+          statusEl.textContent = "Lagret og synkronisert til skyen (" + new Date(data.updatedAt).toLocaleTimeString("nb-NO") + ").";
+        }
+        return true;
+      } catch (err) {
+        if (showMessage) {
+          statusEl.textContent = "Lagret lokalt (sky-synk feilet: " + err.message + ").";
+        }
+        return false;
+      }
+    }
+
+    function saveState(showAlert = false, skipCloud = false) {
+      state.schemaVersion = SCHEMA_VERSION;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        schemaVersion: state.schemaVersion,
+        scenario: state.scenario,
+        holdings: state.holdings,
+        quotes: state.quotes,
+        quotesUpdatedAt: state.quotesUpdatedAt,
+        cloudUpdatedAt: state.cloudUpdatedAt
+      }));
+      if (showAlert) {
+        document.getElementById("quoteStatus").textContent = "Endringer lagret lokalt – synkroniserer…";
+      }
+      if (!skipCloud) {
+        saveToCloud(showAlert);
+      }
+    }
+
+    function setOwnerFilter(owner) {
+      state.ownerFilter = owner;
+      document.querySelectorAll(".pill").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.owner === owner);
+      });
+      render();
+    }
+
+    function calcNetDividend(h, gross) {
+      if (h.taxType === "innbetalt") return gross;
+      if (h.account === "ASK") return gross;
+      return gross * (1 - TAX_RATE_DIVIDEND);
     }
 
     function renderNewMonthChips() {
-      const wrap = document.getElementById("newMonthChips"); wrap.innerHTML = "";
-      MONTHS.forEach((label, idx) => { const m = idx + 1; const el = document.createElement("span"); el.className = "chip" + (newSelectedMonths.includes(m) ? " selected" : ""); el.textContent = label; el.onclick = () => { newSelectedMonths = newSelectedMonths.includes(m) ? newSelectedMonths.filter(x => x !== m) : [...newSelectedMonths, m].sort((a,b)=>a-b); renderNewMonthChips(); }; wrap.appendChild(el); });
-    }
-
-    function updateChart(monthlyData) {
-      const ctx = document.getElementById("dividendChart").getContext("2d"); if (chartInstance) chartInstance.destroy();
-      chartInstance = new Chart(ctx, { type: 'bar', data: { labels: MONTHS, datasets: [{ label: 'Kenneth', data: monthlyData.map(m => m.Kenneth), backgroundColor: '#0284c7', borderRadius: 4 }, { label: 'Marielle', data: monthlyData.map(m => m.Marielle), backgroundColor: '#db2777', borderRadius: 4 }, { label: 'Ufordelt', data: monthlyData.map(m => m.Ufordelt), backgroundColor: 'var(--ufordelt)', borderRadius: 4 }] }, options: { responsive: true, maintainAspectRatio: false, scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, beginAtZero: true, ticks: { callback: v => v + ' kr' } } }, plugins: { legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8 } }, tooltip: { callbacks: { label: c => c.dataset.label + ': ' + fmtNOK(c.raw) } } } });
-    }
-
-    function renderPerformanceOverview() {
-      const periods = ['day', 'week', 'month', 'year']; const periodLabels = { day: 'I dag', week: 'Uke', month: 'Måned', year: 'År' };
-      const categories = ['Total', 'Kenneth', 'Marielle', 'Fond']; const data = {};
-      categories.forEach(c => { data[c] = {}; periods.forEach(p => data[c][p] = { start: 0, end: 0 }); });
-      state.holdings.forEach(h => { const q = state.quotes[h.symbol]; if (!q || typeof q.price !== 'number') return; const currentVal = h.shares * q.price; periods.forEach(p => { const ref = q.perf?.[p]?.refPrice; if (ref && ref > 0) { const startVal = h.shares * ref; if (data[h.owner]) { data[h.owner][p].start += startVal; data[h.owner][p].end += currentVal; } data['Total'][p].start += startVal; data['Total'][p].end += currentVal; } }); });
-      state.funds.forEach(f => { const q = state.quotes[f.symbol]; if (!q) return; const yearPerf = q.perf?.year?.changePct || 0; const currentValue = f.invested * (1 + yearPerf / 100); periods.forEach(p => { const pct = q.perf?.[p]?.changePct; if (pct !== null && pct !== undefined) { const changeKr = currentValue * (pct / 100); const startVal = currentValue - changeKr; data['Total'][p].start += startVal; data['Total'][p].end += currentValue; data['Fond'][p].start += startVal; data['Fond'][p].end += currentValue; } }); });
-      const container = document.getElementById('perfOverviewContainer'); container.innerHTML = '';
-      categories.forEach(cat => {
-        const card = document.createElement('div'); card.className = 'perf-person-card';
-        if (cat === 'Kenneth') card.style.borderLeft = '4px solid #0284c7'; else if (cat === 'Marielle') card.style.borderLeft = '4px solid #db2777'; else if (cat === 'Fond') card.style.borderLeft = '4px solid #8b5cf6'; else card.style.borderLeft = '4px solid var(--primary)';
-        let html = `<h3 style="margin-top:0;">${cat}</h3><div class="perf-stats-grid">`;
-        periods.forEach(p => { const d = data[cat][p]; const diffKr = d.end - d.start; const diffPct = d.start > 0 ? (diffKr / d.start) * 100 : 0; const colorClass = diffKr >= 0 ? 'pos' : 'neg'; const sign = diffKr > 0 ? '+' : ''; html += `<div class="perf-stat-item"><div class="perf-stat-label">${periodLabels[p]}</div><div class="perf-stat-value ${colorClass}">${sign}${fmtPct(diffPct)}</div><div class="perf-stat-sub ${colorClass}">${sign}${fmtNOK(diffKr)}</div></div>`; });
-        html += `</div>`; card.innerHTML = html; container.appendChild(card);
+      const wrap = document.getElementById("newMonthChips");
+      wrap.innerHTML = "";
+      MONTHS.forEach((label, idx) => {
+        const m = idx + 1;
+        const el = document.createElement("span");
+        el.className = "chip" + (newSelectedMonths.includes(m) ? " selected" : "");
+        el.textContent = label;
+        el.onclick = () => {
+          if (newSelectedMonths.includes(m)) {
+            newSelectedMonths = newSelectedMonths.filter(x => x !== m);
+          } else {
+            newSelectedMonths.push(m);
+            newSelectedMonths.sort((a, b) => a - b);
+          }
+          renderNewMonthChips();
+        };
+        wrap.appendChild(el);
       });
     }
 
-    function fmtPeriodPerfCell(q, shares, periodKey) { const p = q?.perf?.[periodKey]; if (!p || p.changePct === null || p.changePct === undefined) return `<td class="num muted">–</td>`; const cls = p.changePct >= 0 ? "pos" : "neg"; const sign = p.changePct > 0 ? "+" : ""; const krChange = shares * (p.changeKr || 0); const krText = krChange !== 0 ? `<span class="perf-sub">${fmtNOK(krChange)}</span>` : ""; return `<td class="num ${cls}"><strong>${sign}${fmtPct(p.changePct)}</strong>${krText}</td>`; }
+    function addHolding() {
+      const symbol = document.getElementById("newSymbol").value.trim().toUpperCase();
+      const name = document.getElementById("newName").value.trim() || symbol;
+      const owner = document.getElementById("newOwner").value;
+      const account = document.getElementById("newAccount").value;
+      const taxType = document.getElementById("newTaxType").value;
+      const shares = Number(document.getElementById("newShares").value) || 0;
+      const dividendPerShare = Number(document.getElementById("newDiv").value) || 0;
+      const recommendation = document.getElementById("newRec").value || "Ingen";
+      const targetRaw = document.getElementById("newTarget").value;
+      const targetPrice = targetRaw !== "" ? Number(targetRaw) : null;
+
+      if (!symbol) {
+        alert("Skriv inn et symbol, f.eks. DNB.OL");
+        return;
+      }
+
+      state.holdings.push({
+        id: `${symbol}-${Date.now()}`,
+        symbol: symbol.includes(".") ? symbol : `${symbol}.OL`,
+        name,
+        owner,
+        account,
+        taxType,
+        shares,
+        dividendPerShare,
+        months: [...newSelectedMonths],
+        recommendation,
+        targetPrice
+      });
+
+      document.getElementById("newSymbol").value = "";
+      document.getElementById("newName").value = "";
+      document.getElementById("newShares").value = "";
+      document.getElementById("newDiv").value = "";
+      document.getElementById("newTarget").value = "";
+      document.getElementById("newRec").value = "Ingen";
+      saveState();
+      render();
+    }
+
+    function deleteHolding(id) {
+      state.holdings = state.holdings.filter(h => h.id !== id);
+      saveState();
+      render();
+    }
+
+    function toggleMonth(id, m) {
+      const h = state.holdings.find(x => x.id === id);
+      if (!h) return;
+      if (h.months.includes(m)) {
+        h.months = h.months.filter(x => x !== m);
+      } else {
+        h.months.push(m);
+        h.months.sort((a, b) => a - b);
+      }
+      saveState();
+      render();
+    }
+
+    function updateField(id, field, value) {
+      const h = state.holdings.find(x => x.id === id);
+      if (!h) return;
+      if (field === "shares" || field === "dividendPerShare") {
+        h[field] = Number(value) || 0;
+      } else if (field === "targetPrice") {
+        h[field] = value === "" ? null : Number(value);
+      } else {
+        h[field] = value;
+      }
+      saveState();
+      render();
+    }
+
+
+    function fmtChangeNOK(n) {
+      if (n === null || n === undefined || Number.isNaN(n)) return "–";
+      const sign = n > 0 ? "+" : "";
+      return sign + new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(n) + " kr";
+    }
+
+    function fmtChangePct(n) {
+      if (n === null || n === undefined || Number.isNaN(n)) return "–";
+      const sign = n > 0 ? "+" : "";
+      return sign + new Intl.NumberFormat("nb-NO", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(n) + " %";
+    }
+
+    function renderPerformance() {
+      const grid = document.getElementById("perfSummaryGrid");
+      const tbody = document.getElementById("perfTableBody");
+      if (!grid || !tbody) return;
+
+      const buckets = ["Totalt", "Kenneth", "Marielle", "Ufordelt"];
+      const periods = ["day", "week", "month", "year"];
+      const periodLabels = { day: "1 dag", week: "1 uke", month: "1 måned", year: "1 år" };
+
+      const agg = {};
+      buckets.forEach(b => {
+        agg[b] = { value: 0, day: { ref: 0, diff: 0 }, week: { ref: 0, diff: 0 }, month: { ref: 0, diff: 0 }, year: { ref: 0, diff: 0 } };
+      });
+
+      const filtered = state.ownerFilter === "Alle"
+        ? state.holdings
+        : state.holdings.filter(h => h.owner === state.ownerFilter);
+
+      state.holdings.forEach(h => {
+        const q = state.quotes[h.symbol];
+        if (!q || typeof q.price !== "number") return;
+        const val = h.shares * q.price;
+        const owners = ["Totalt", h.owner];
+        owners.forEach(o => {
+          if (!agg[o]) return;
+          agg[o].value += val;
+          periods.forEach(p => {
+            const ref = q.perf?.[p]?.refPrice;
+            if (typeof ref === "number" && ref > 0) {
+              const refVal = h.shares * ref;
+              agg[o][p].ref += refVal;
+              agg[o][p].diff += (val - refVal);
+            }
+          });
+        });
+      });
+
+      grid.innerHTML = "";
+      buckets.forEach(b => {
+        if (b === "Ufordelt" && agg[b].value === 0) return;
+        const box = document.createElement("div");
+        box.className = "perf-box";
+        const rowsHtml = periods.map(p => {
+          const ref = agg[b][p].ref;
+          const diff = agg[b][p].diff;
+          const pct = ref > 0 ? (diff / ref) * 100 : null;
+          const cls = pct === null ? "" : (diff >= 0 ? "pos" : "neg");
+          return `<div class="perf-row">
+            <span>${periodLabels[p]}</span>
+            <span class="${cls}"><strong>${pct !== null ? fmtChangePct(pct) : "–"}</strong> (${ref > 0 ? fmtChangeNOK(diff) : "–"})</span>
+          </div>`;
+        }).join("");
+        box.innerHTML = `<div class="perf-title">${b} · ${fmtNOK(agg[b].value)}</div>${rowsHtml}`;
+        grid.appendChild(box);
+      });
+
+      tbody.innerHTML = "";
+      filtered.forEach(h => {
+        const q = state.quotes[h.symbol];
+        const price = q && typeof q.price === "number" ? q.price : null;
+        const val = price !== null ? h.shares * price : null;
+
+        const cellHtml = (p) => {
+          const ref = (typeof q?.perf?.[p]?.refPrice === 'number' && q.perf[p].refPrice > 0) ? q.perf[p].refPrice : ((p === 'day' && typeof q?.previousClose === 'number' && q.previousClose > 0) ? q.previousClose : null);
+          if (price === null || typeof ref !== "number" || ref <= 0) {
+            return `<td class="num perf-cell">–</td>`;
+          }
+          const diff = h.shares * (price - ref);
+          const pct = ((price - ref) / ref) * 100;
+          const cls = diff >= 0 ? "pos" : "neg";
+          return `<td class="num perf-cell ${cls}"><strong>${fmtChangePct(pct)}</strong><span class="perf-sub">${fmtChangeNOK(diff)}</span></td>`;
+        };
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${h.name}</strong><div style="font-size:0.75rem;color:var(--muted);">${h.symbol}</div></td>
+          <td><span class="badge badge-${h.owner.toLowerCase()}">${h.owner}</span></td>
+          <td class="num">${val !== null ? fmtNOK(val) : "–"}</td>
+          ${cellHtml("day")}
+          ${cellHtml("week")}
+          ${cellHtml("month")}
+          ${cellHtml("year")}
+        `;
+        tbody.appendChild(tr);
+      });
+    }
 
     function render() {
-      const filtered = state.ownerFilter === "Alle" ? state.holdings : state.holdings.filter(h => h.owner === state.ownerFilter);
-      let totalValue = 0, totalNetDiv = 0, totalUnrealized = 0, kGross = 0, mGross = 0;
+      const filtered = state.ownerFilter === "Alle"
+        ? state.holdings
+        : state.holdings.filter(h => h.owner === state.ownerFilter);
+
+      let totalGross = 0;
+      let totalNet = 0;
+      let totalValue = 0;
+      let totalShares = 0;
+      let hasQuotes = false;
+      let unassignedGross = 0;
+      let kGross = 0;
+      let mGross = 0;
+
       const monthly = Array.from({ length: 12 }, () => ({ Kenneth: 0, Marielle: 0, Ufordelt: 0 }));
-      state.holdings.forEach(h => { const q = state.quotes[h.symbol]; const price = q && typeof q.price === "number" ? q.price : (h.avgPrice || 0); const val = h.shares * price; totalValue += val; const unrealized = h.shares * (price - h.avgPrice); totalUnrealized += unrealized; if (h.owner === "Kenneth") kGross += val; if (h.owner === "Marielle") mGross += val; const grossDiv = h.shares * h.dividendPerShare * state.scenario; const netDiv = (h.taxType === "innbetalt" || h.account === "ASK") ? grossDiv : grossDiv * (1 - TAX_RATE); totalNetDiv += netDiv; if (h.months.length > 0) { const perMonth = grossDiv / h.months.length; h.months.forEach(m => { monthly[m - 1][h.owner] += perMonth; }); } });
-      document.getElementById("kpiValue").textContent = fmtNOK(totalValue); document.getElementById("kpiNet").textContent = fmtNOK(totalNetDiv); document.getElementById("kpiGrossSub").textContent = `Scenario ${state.scenario.toFixed(2).replace(".", ",")}×`;
-      const retEl = document.getElementById("kpiTotalReturn"); retEl.textContent = fmtNOK(totalUnrealized); retEl.className = "kpi-value " + (totalUnrealized >= 0 ? "pos" : "neg");
-      document.getElementById("kpiSplit").textContent = `K: ${fmtNOK(kGross)} · M: ${fmtNOK(mGross)}`; document.getElementById("scenarioLabel").textContent = `${state.scenario.toFixed(2).replace(".", ",")}×`; document.getElementById("scenarioSlider").value = state.scenario;
-      updateChart(monthly); renderPerformanceOverview();
-      const body = document.getElementById("holdingsBody"); body.innerHTML = "";
-      filtered.forEach(h => { const q = state.quotes[h.symbol]; const price = q && typeof q.price === "number" ? q.price : null; const val = price !== null ? h.shares * price : null; const ret = price !== null && h.avgPrice > 0 ? ((price - h.avgPrice) / h.avgPrice) * 100 : null; const tr = document.createElement("tr"); const chipsHtml = MONTHS.map((label, idx) => `<span class="chip ${h.months.includes(idx + 1) ? 'selected' : ''}" onclick="toggleMonth('${h.id}', ${idx + 1})">${label}</span>`).join(""); tr.innerHTML = `<td><strong>${h.name}</strong><div style="font-size:0.7rem;color:var(--muted);">${h.symbol}</div></td><td><span class="badge badge-${h.owner.toLowerCase()}">${h.owner}</span></td><td class="num"><input type="number" inputmode="decimal" value="${h.shares}" style="width:60px;text-align:right;" onchange="updateField('${h.id}', 'shares', this.value)" /></td><td class="num"><input type="number" inputmode="decimal" value="${h.avgPrice || ''}" placeholder="–" style="width:70px;text-align:right;" onchange="updateField('${h.id}', 'avgPrice', this.value)" /></td><td class="num">${price !== null ? fmtNOK(price) : "–"}</td><td class="num">${val !== null ? fmtNOK(val) : "–"}</td><td class="num ${ret !== null ? (ret >= 0 ? 'pos' : 'neg') : ''}">${ret !== null ? fmtPct(ret) : "–"}</td>${fmtPeriodPerfCell(q, h.shares, 'day')}${fmtPeriodPerfCell(q, h.shares, 'week')}${fmtPeriodPerfCell(q, h.shares, 'month')}${fmtPeriodPerfCell(q, h.shares, 'year')}<td class="num"><input type="number" inputmode="decimal" value="${h.dividendPerShare}" style="width:70px;text-align:right;" onchange="updateField('${h.id}', 'dividendPerShare', this.value)" /></td><td><div class="month-chips">${chipsHtml}</div></td><td><button class="sm danger" onclick="deleteHolding('${h.id}')">✕</button></td>`; body.appendChild(tr); });
-      renderFunds();
+
+      state.holdings.forEach(h => {
+        const gross = h.shares * h.dividendPerShare * state.scenario;
+        if (h.owner === "Ufordelt") unassignedGross += gross;
+        if (h.owner === "Kenneth") kGross += gross;
+        if (h.owner === "Marielle") mGross += gross;
+
+        if (h.months.length > 0) {
+          const perMonth = gross / h.months.length;
+          h.months.forEach(m => {
+            monthly[m - 1][h.owner] += perMonth;
+          });
+        }
+      });
+
+      filtered.forEach(h => {
+        const gross = h.shares * h.dividendPerShare * state.scenario;
+        const net = calcNetDividend(h, gross);
+        totalGross += gross;
+        totalNet += net;
+        totalShares += h.shares;
+        const q = state.quotes[h.symbol];
+        if (q && typeof q.price === "number") {
+          totalValue += h.shares * q.price;
+          hasQuotes = true;
+        }
+      });
+
+      document.getElementById("kpiGross").textContent = fmtNOK(totalGross);
+      document.getElementById("kpiGrossSub").textContent = `Scenario ${state.scenario.toFixed(2).replace(".", ",")}× (basert på 2026)`;
+      document.getElementById("kpiNet").textContent = fmtNOK(totalNet);
+      document.getElementById("kpiValue").textContent = hasQuotes ? fmtNOK(totalValue) : "Ikke hentet";
+      document.getElementById("kpiYield").textContent = hasQuotes && totalValue > 0
+        ? `Direkteavkastning: ${fmtPct((totalGross / totalValue) * 100)}`
+        : "Direkteavkastning: –";
+      document.getElementById("kpiShares").textContent = new Intl.NumberFormat("nb-NO").format(totalShares);
+      document.getElementById("kpiSplit").textContent = `K: ${fmtNOK(kGross)} · M: ${fmtNOK(mGross)}`;
+      document.getElementById("scenarioLabel").textContent = `${state.scenario.toFixed(2).replace(".", ",")}×`;
+      document.getElementById("scenarioSlider").value = state.scenario;
+
+      const banner = document.getElementById("unassignedBanner");
+      if (unassignedGross > 0) {
+        banner.classList.add("visible");
+        document.getElementById("unassignedText").textContent =
+          `Du har ${fmtNOK(unassignedGross)} i estimert utbytte som er satt til «Ufordelt».`;
+      } else {
+        banner.classList.remove("visible");
+      }
+
+      const body = document.getElementById("holdingsBody");
+      body.innerHTML = "";
+      filtered.forEach(h => {
+        const q = state.quotes[h.symbol];
+        const price = q && typeof q.price === "number" ? q.price : null;
+        const gross = h.shares * h.dividendPerShare * state.scenario;
+        const yieldPct = price && price > 0 ? ((h.dividendPerShare * state.scenario) / price) * 100 : null;
+        const target = (h.targetPrice !== null && h.targetPrice !== undefined && !Number.isNaN(h.targetPrice)) ? Number(h.targetPrice) : null;
+        const upsidePct = (price && price > 0 && target && target > 0) ? ((target - price) / price) * 100 : null;
+        const rec = h.recommendation || "Ingen";
+        const recClass = (rec === "Sterk kjøp" || rec === "Kjøp") ? "badge-buy" : (rec === "Hold" ? "badge-hold" : (rec === "Selg" ? "badge-sell" : "badge-none"));
+
+        const tr = document.createElement("tr");
+        const chipsHtml = MONTHS.map((label, idx) => {
+          const m = idx + 1;
+          const cls = h.months.includes(m) ? "chip selected" : "chip";
+          return `<span class="${cls}" onclick="toggleMonth('${h.id}', ${m})">${label}</span>`;
+        }).join("");
+
+        tr.innerHTML = `
+          <td><strong>${h.name}</strong><div style="font-size:0.75rem;color:var(--muted);">${h.symbol}</div></td>
+          <td>
+            <select onchange="updateField('${h.id}', 'owner', this.value)" style="min-width:100px;">
+              <option value="Kenneth" ${h.owner === "Kenneth" ? "selected" : ""}>Kenneth</option>
+              <option value="Marielle" ${h.owner === "Marielle" ? "selected" : ""}>Marielle</option>
+              <option value="Ufordelt" ${h.owner === "Ufordelt" ? "selected" : ""}>Ufordelt</option>
+            </select>
+          </td>
+          <td>
+            <select onchange="updateField('${h.id}', 'account', this.value)" style="min-width:74px;">
+              <option value="ASK" ${h.account === "ASK" ? "selected" : ""}>ASK</option>
+              <option value="AF" ${h.account === "AF" ? "selected" : ""}>AF</option>
+              <option value="IKZ" ${h.account === "IKZ" ? "selected" : ""}>IKZ</option>
+            </select>
+          </td>
+          <td>
+            <select onchange="updateField('${h.id}', 'taxType', this.value)" style="min-width:104px;">
+              <option value="utbytte" ${h.taxType === "utbytte" ? "selected" : ""}>Utbytte</option>
+              <option value="innbetalt" ${h.taxType === "innbetalt" ? "selected" : ""}>Innb. kap.</option>
+            </select>
+          </td>
+          <td class="num"><input type="number" min="0" step="1" value="${h.shares}" style="width:76px;text-align:right;" onchange="updateField('${h.id}', 'shares', this.value)" /></td>
+          <td class="num"><input type="number" min="0" step="0.01" value="${h.dividendPerShare}" style="width:82px;text-align:right;" onchange="updateField('${h.id}', 'dividendPerShare', this.value)" /></td>
+          <td class="num">${price !== null ? fmtNOK(price) : "–"}</td>
+          <td>
+            <div style="display:flex;flex-direction:column;gap:4px;min-width:108px;">
+              <span class="badge ${recClass}" style="text-align:center;">${rec}${q && q.analystCount ? ` (${q.analystCount})` : ""}</span>
+              <select onchange="updateField('${h.id}', 'recommendation', this.value)" style="padding:3px 6px;font-size:0.76rem;">
+                <option value="Sterk kjøp" ${rec === "Sterk kjøp" ? "selected" : ""}>Sterk kjøp</option>
+                <option value="Kjøp" ${rec === "Kjøp" ? "selected" : ""}>Kjøp</option>
+                <option value="Hold" ${rec === "Hold" ? "selected" : ""}>Hold</option>
+                <option value="Selg" ${rec === "Selg" ? "selected" : ""}>Selg</option>
+                <option value="Ingen" ${rec === "Ingen" ? "selected" : ""}>Ingen</option>
+              </select>
+            </div>
+          </td>
+          <td class="num"><input type="number" min="0" step="0.01" value="${target !== null ? target : ""}" placeholder="–" style="width:78px;text-align:right;" onchange="updateField('${h.id}', 'targetPrice', this.value)" /></td>
+          <td class="num ${upsidePct !== null ? (upsidePct >= 0 ? "pos" : "neg") : ""}"><strong>${upsidePct !== null ? ((upsidePct > 0 ? "+" : "") + fmtPct(upsidePct)) : "–"}</strong></td>
+          <td class="num">${yieldPct !== null ? fmtPct(yieldPct) : "–"}</td>
+          <td class="num"><strong>${fmtNOK(gross)}</strong></td>
+          <td><div class="month-chips" style="min-width:220px;">${chipsHtml}</div></td>
+          <td><button class="sm danger" onclick="deleteHolding('${h.id}')">Slett</button></td>
+        `;
+        body.appendChild(tr);
+      });
+
+      const maxMonth = Math.max(1, ...monthly.map(m => m.Kenneth + m.Marielle + m.Ufordelt));
+      const chart = document.getElementById("monthlyChart");
+      chart.innerHTML = "";
+      monthly.forEach((m, idx) => {
+        const total = m.Kenneth + m.Marielle + m.Ufordelt;
+        const pct = (total / maxMonth) * 145;
+        const kH = total > 0 ? (m.Kenneth / total) * pct : 0;
+        const mH = total > 0 ? (m.Marielle / total) * pct : 0;
+        const uH = total > 0 ? (m.Ufordelt / total) * pct : 0;
+
+        const col = document.createElement("div");
+        col.className = "bar-col";
+        col.title = `${MONTHS[idx]}: ${fmtNOK(total)} (K: ${fmtNOK(m.Kenneth)}, M: ${fmtNOK(m.Marielle)}, U: ${fmtNOK(m.Ufordelt)})`;
+        col.innerHTML = `
+          <div class="bar-total">${total > 0 ? Math.round(total).toLocaleString("nb-NO") : ""}</div>
+          <div class="bar-stack">
+            <div class="seg-k" style="height:${kH}px;"></div>
+            <div class="seg-m" style="height:${mH}px;"></div>
+            <div class="seg-u" style="height:${uH}px;"></div>
+          </div>
+          <div class="bar-label">${MONTHS[idx]}</div>
+        `;
+        chart.appendChild(col);
+      });
+
+      renderPerformance();
+      if (state.quotesUpdatedAt) {
+        const mins = Math.max(0, Math.round((Date.now() - state.quotesUpdatedAt) / 60000));
+        document.getElementById("quoteStatus").textContent = `Siste kursoppdatering: for ${mins} min siden.`;
+      }
     }
 
-    function updateField(id, field, value) { const h = state.holdings.find(x => x.id === id); if (!h) return; h[field] = ["shares", "avgPrice", "dividendPerShare"].includes(field) ? (Number(value) || 0) : value; saveLocal(); scheduleCloudSave(); render(); }
-    function toggleMonth(id, m) { const h = state.holdings.find(x => x.id === id); if (!h) return; h.months = h.months.includes(m) ? h.months.filter(x => x !== m) : [...h.months, m].sort((a,b)=>a-b); saveLocal(); scheduleCloudSave(); render(); }
-    function addHolding() { const symbol = document.getElementById("newSymbol").value.trim().toUpperCase(); if (!symbol) return alert("Skriv inn et symbol"); state.holdings.push({ id: `${symbol}-${Date.now()}`, symbol: symbol.includes(".") ? symbol : `${symbol}.OL`, name: document.getElementById("newName").value.trim() || symbol, owner: document.getElementById("newOwner").value, account: document.getElementById("newAccount").value, taxType: document.getElementById("newTaxType").value, shares: Number(document.getElementById("newShares").value) || 0, avgPrice: Number(document.getElementById("newAvgPrice").value) || 0, dividendPerShare: Number(document.getElementById("newDiv").value) || 0, months: [...newSelectedMonths] }); ["newSymbol","newName","newShares","newAvgPrice","newDiv"].forEach(id => document.getElementById(id).value = ""); newSelectedMonths = []; renderNewMonthChips(); saveLocal(); scheduleCloudSave(); render(); showToast("✅ Aksje lagt til"); }
-    function deleteHolding(id) { if(!confirm("Slette denne aksjen?")) return; state.holdings = state.holdings.filter(h => h.id !== id); saveLocal(); scheduleCloudSave(); render(); }
-    function setOwnerFilter(owner) { state.ownerFilter = owner; document.querySelectorAll(".pill").forEach(btn => btn.classList.toggle("active", btn.dataset.owner === owner)); render(); }
-    function resetDefaults() { if (!confirm("Nullstille alt?")) return; state.holdings = JSON.parse(JSON.stringify(DEFAULT_HOLDINGS)); state.funds = JSON.parse(JSON.stringify(DEFAULT_FUNDS)); state.scenario = 1; state.quotes = {}; saveLocal(); scheduleCloudSave(); render(); }
-    function exportJSON() { const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "aksjer-backup.json"; a.click(); }
-    function addFund() { const name = document.getElementById("newFundName").value.trim(); const symbol = document.getElementById("newFundSymbol").value.trim().toUpperCase(); const invested = Number(document.getElementById("newFundSum").value) || 0; if (!name || !symbol) return alert("Fyll inn navn og symbol"); state.funds.push({ id: `fund-${Date.now()}`, name, symbol, invested }); document.getElementById("newFundName").value = ""; document.getElementById("newFundSymbol").value = ""; document.getElementById("newFundSum").value = ""; document.getElementById("fundForm").classList.add("hidden"); saveLocal(); scheduleCloudSave(); render(); fetchQuotes(); showToast("✅ Fond lagt til"); }
-    function deleteFund(id) { if(!confirm("Slette dette fondet?")) return; state.funds = state.funds.filter(f => f.id !== id); saveLocal(); scheduleCloudSave(); render(); }
-    function updateFundInvested(id) { const f = state.funds.find(x => x.id === id); if (!f) return; const newAmount = prompt(`Nytt innskudd i ${f.name} (nåværende: ${fmtNOK(f.invested)}):`, f.invested); if (newAmount !== null && !isNaN(newAmount)) { f.invested = Number(newAmount) || 0; saveLocal(); scheduleCloudSave(); render(); showToast("✅ Fond innskudd oppdatert"); } }
-    function fmtFundPerfCell(perf, periodKey) { const p = perf?.[periodKey]; if (!p || p.changePct === null || p.changePct === undefined) return `<td class="num muted">–</td>`; const cls = p.changePct >= 0 ? "pos" : "neg"; const sign = p.changePct > 0 ? "+" : ""; return `<td class="num ${cls}"><strong>${sign}${fmtPct(p.changePct)}</strong></td>`; }
-    function renderFunds() {
-      const body = document.getElementById("fundsBody"); const cardsContainer = document.getElementById("fundCards"); if (body) body.innerHTML = ""; if (cardsContainer) cardsContainer.innerHTML = "";
-      if (state.funds.length === 0) { if (body) body.innerHTML = `<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:20px;">Ingen fond lagt til ennå. Klikk "+ Nytt fond" for å starte.</td></tr>`; if (cardsContainer) cardsContainer.innerHTML = `<div style="text-align:center;color:var(--muted);padding:20px;">Ingen fond lagt til ennå. Klikk "+ Nytt fond" for å starte.</div>`; return; }
-      state.funds.forEach(f => { const q = state.quotes[f.symbol]; const perf = q?.perf || {}; const yearPerf = perf.year?.changePct || 0; const currentValue = f.invested * (1 + yearPerf / 100); const totalReturn = currentValue - f.invested; const totalReturnPct = f.invested > 0 ? (totalReturn / f.invested) * 100 : 0; const returnClass = totalReturn >= 0 ? 'pos' : 'neg'; const returnSign = totalReturn > 0 ? '+' : '';
-        if (body) { const tr = document.createElement("tr"); tr.innerHTML = `<td><strong>${f.name}</strong><div style="font-size:0.7rem;color:var(--muted);">${f.symbol}</div></td><td class="num" style="cursor:pointer;text-decoration:underline;" onclick="updateFundInvested('${f.id}')" title="Klikk for å oppdatere innskudd">${fmtNOK(f.invested)}</td><td class="num">${fmtNOK(currentValue)}</td><td class="num ${returnClass}"><strong>${returnSign}${fmtPct(totalReturnPct)}</strong><span class="perf-sub">${returnSign}${fmtNOK(totalReturn)}</span></td>${fmtFundPerfCell(perf, 'day')}${fmtFundPerfCell(perf, 'week')}${fmtFundPerfCell(perf, 'month')}${fmtFundPerfCell(perf, 'year')}<td><button class="sm danger" onclick="deleteFund('${f.id}')">✕</button></td>`; body.appendChild(tr); }
-        if (cardsContainer) { const card = document.createElement("div"); card.className = "fund-card"; card.innerHTML = `<div class="fund-card-header"><div><div class="fund-card-name">${f.name}</div><div class="fund-card-symbol">${f.symbol}</div></div><button class="sm danger" onclick="deleteFund('${f.id}')">✕</button></div><div class="fund-card-stats"><div class="fund-card-stat"><div class="fund-card-stat-label">Innskudd</div><div class="fund-card-stat-value" style="cursor:pointer;text-decoration:underline;" onclick="updateFundInvested('${f.id}')">${fmtNOK(f.invested)}</div></div><div class="fund-card-stat"><div class="fund-card-stat-label">Nåv. verdi</div><div class="fund-card-stat-value">${fmtNOK(currentValue)}</div></div><div class="fund-card-stat"><div class="fund-card-stat-label">Total avk.</div><div class="fund-card-stat-value ${returnClass}">${returnSign}${fmtPct(totalReturnPct)}</div><div class="fund-card-stat-sub ${returnClass}">${returnSign}${fmtNOK(totalReturn)}</div></div><div class="fund-card-stat"><div class="fund-card-stat-label">I år</div><div class="fund-card-stat-value ${perf.year?.changePct >= 0 ? 'pos' : 'neg'}">${perf.year?.changePct !== undefined ? (perf.year.changePct > 0 ? '+' : '') + fmtPct(perf.year.changePct) : '–'}</div></div></div><div class="fund-card-actions"><button class="sm primary" onclick="updateFundInvested('${f.id}')">Oppdater innskudd</button></div>`; cardsContainer.appendChild(card); }
-      });
+
+    async function syncExdayMonths() {
+      const statusEl = document.getElementById("quoteStatus");
+      const errEl = document.getElementById("quoteErrors");
+      statusEl.textContent = "Henter betalingsmåneder fra exday.no…";
+      errEl.textContent = "";
+
+      const symbols = [...new Set(state.holdings.map(h => h.symbol.replace(/\.OL$/i, "")).filter(Boolean))];
+      if (!symbols.length) return;
+
+      try {
+        const res = await fetch(`/api/exday?symbols=${encodeURIComponent(symbols.join(","))}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        const data = json.data || {};
+
+        let updatedCount = 0;
+        const missing = [];
+        const fallbacks = [];
+
+        state.holdings.forEach(h => {
+          const ticker = h.symbol.toUpperCase().replace(/\.OL$/i, "");
+          const info = data[ticker];
+          if (info && Array.isArray(info.months) && info.months.length > 0) {
+            h.months = info.months;
+            updatedCount++;
+            if (info.source !== "betalingsdato") {
+              fallbacks.push(ticker);
+            }
+          } else {
+            missing.push(ticker);
+          }
+        });
+
+        saveState(false);
+        render();
+
+        let msg = `Oppdaterte ${updatedCount} selskap(er) med betalingsmåned fra exday.no.`;
+        if (fallbacks.length) {
+          msg += ` (Brukte ex-måned som fallback for: ${[...new Set(fallbacks)].join(", ")})`;
+        }
+        statusEl.textContent = msg;
+
+        if (missing.length) {
+          errEl.textContent = "Fant ikke betalingsdatoer for: " + [...new Set(missing)].join(", ");
+        }
+      } catch (err) {
+        statusEl.textContent = "Kunne ikke hente betalingsmåneder fra /api/exday.";
+        errEl.textContent = err.message;
+      }
     }
-    async function fetchQuotes() { const stockSymbols = state.holdings.map(h => h.symbol); const fundSymbols = state.funds.map(f => f.symbol); const symbols = [...new Set([...stockSymbols, ...fundSymbols].filter(Boolean))]; if (!symbols.length) return; try { const res = await fetch(`/.netlify/functions/quotes?symbols=${encodeURIComponent(symbols.join(","))}`); if (!res.ok) throw new Error(`HTTP ${res.status}`); const data = await res.json(); if (data.quotes) { state.quotes = { ...state.quotes, ...data.quotes }; saveLocal(); render(); } } catch (err) { } }
-    document.getElementById("scenarioSlider").addEventListener("input", e => { state.scenario = Number(e.target.value); saveLocal(); scheduleCloudSave(); render(); });
+
+    async function fetchQuotes() {
+      const symbols = [...new Set(state.holdings.map(h => h.symbol).filter(Boolean))];
+      if (!symbols.length) return;
+      const statusEl = document.getElementById("quoteStatus");
+      const errEl = document.getElementById("quoteErrors");
+      statusEl.textContent = "Henter kurser…";
+      errEl.textContent = "";
+
+      try {
+        const res = await fetch(`/api/quotes?force=1&symbols=${encodeURIComponent(symbols.join(","))}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (data.quotes) {
+          state.quotes = { ...state.quotes, ...data.quotes };
+          state.holdings.forEach(h => {
+            const q = data.quotes[h.symbol];
+            if (!q) return;
+            if (q.recommendation) h.recommendation = q.recommendation;
+            if (typeof q.targetPrice === "number") h.targetPrice = q.targetPrice;
+          });
+          state.quotesUpdatedAt = Date.now();
+          saveState(false, true);
+        }
+        if (Array.isArray(data.errors) && data.errors.length) {
+          errEl.textContent = "Kunne ikke hente: " + data.errors.map(e => `${e.symbol} (${e.error})`).join(", ");
+        }
+        render();
+      } catch (err) {
+        statusEl.textContent = "Klarte ikke å kontakte Vercel-funksjonen (/api/quotes).";
+        errEl.textContent = err.message;
+      }
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify({
+        schemaVersion: SCHEMA_VERSION,
+        exportedAt: new Date().toISOString(),
+        scenario: state.scenario,
+        holdings: state.holdings
+      }, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "aksjeoversikt-2027-backup.json";
+      a.click();
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (Array.isArray(data.holdings)) {
+            state.holdings = data.holdings;
+            state.scenario = Number(data.scenario) || 1;
+            saveState(true);
+            render();
+          } else {
+            alert("Ugyldig JSON-fil.");
+          }
+        } catch (e) {
+          alert("Kunne ikke lese JSON-filen.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function exportCSV() {
+      const header = ["Symbol", "Navn", "Eier", "Konto", "Skattetype", "Antall", "UtbyttePerAksje", "Anbefaling", "Kursmal", "Maneder"];
+      const rows = state.holdings.map(h => [
+        h.symbol,
+        `"${(h.name || "").replace(/"/g, '""')}"`,
+        h.owner,
+        h.account,
+        h.taxType,
+        h.shares,
+        h.dividendPerShare,
+        h.recommendation || "Ingen",
+        h.targetPrice !== null && h.targetPrice !== undefined ? h.targetPrice : "",
+        `"${h.months.join(",")}"`
+      ]);
+      const csv = [header.join(";"), ...rows.map(r => r.join(";"))].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "aksjeoversikt-2027.csv";
+      a.click();
+    }
+
+    function resetDefaults() {
+      if (!confirm("Vil du tilbakestille alle tall til standard?")) return;
+      state.holdings = structuredClone(DEFAULT_HOLDINGS);
+      state.scenario = 1;
+      saveState(true);
+      render();
+    }
+
+    document.getElementById("scenarioSlider").addEventListener("input", e => {
+      state.scenario = Number(e.target.value);
+      saveState();
+      render();
+    });
+
     document.getElementById("refreshQuotesBtn").addEventListener("click", fetchQuotes);
-    document.getElementById("syncCloudBtn").addEventListener("click", async () => { await scheduleCloudSave(); });
-    document.getElementById("themeBtn").addEventListener("click", () => { const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"; document.documentElement.setAttribute("data-theme", next); localStorage.setItem("aksjer_theme", next); });
-    const savedTheme = localStorage.getItem("aksjer_theme") || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); document.documentElement.setAttribute("data-theme", savedTheme);
-    loadState(); renderNewMonthChips(); render(); fetchQuotes(); setInterval(fetchQuotes, 15 * 60 * 1000);
+    document.getElementById("syncCloudBtn").addEventListener("click", async () => { await loadFromCloud(); });
+    document.getElementById("syncExdayBtn").addEventListener("click", syncExdayMonths);
+
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-theme");
+      const next = current === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("aksjer_theme", next);
+    });
+
+    const savedTheme = localStorage.getItem("aksjer_theme");
+    if (savedTheme) document.documentElement.setAttribute("data-theme", savedTheme);
+
+    loadState();
+    renderNewMonthChips();
+    render();
+    loadFromCloud().then(() => fetchQuotes());
+    setInterval(fetchQuotes, 15 * 60 * 1000);
   </script>
 </body>
 </html>

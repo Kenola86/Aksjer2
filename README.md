@@ -1,10 +1,7 @@
-# Kenneth og Marielles aksjeoversikt 2027 (v6)
+# Kenneth og Marielles aksjeoversikt 2027 (Vercel)
 
-## Nytt i v6
-- **Rettet synk-logikk (PC ↔ mobil):**
-  - `netlify/functions/state.js` bruker nå `baseUpdatedAt` / `updatedAt` konfliktvern (`HTTP 409`). En mobil eller PC med eldre data kan ikke lenger overskrive nyere endringer i Netlify Blobs.
-  - `fetchQuotes()` lagrer kun kurser lokalt (`saveState(false, true)`) og skriver ikke gammel beholdning tilbake til skyen.
-  - Tydelige feilmeldinger i statuslinjen hvis sky-synk feiler.
-- **Porteføljeutvikling (dag, uke, måned og år):**
-  - `netlify/functions/quotes.js` henter 1 års daglig historikk (`range=1y&interval=1d`) fra Yahoo Finance.
-  - Nytt kort i `index.html` viser økning i **% og kroner** per **1 dag, 1 uke, 1 måned og 1 år** for **Totalt**, **Kenneth**, **Marielle** og hvert enkelt selskap.
+## Oppsett på Vercel
+1. Pakk ut filene i et nytt eller eksisterende GitHub-repo (`index.html`, `package.json`, `vercel.json`, `api/`).
+2. Gå til [vercel.com](https://vercel.com) → **Add New…** → **Project** → velg GitHub-repoet og klikk **Deploy**.
+3. For sky-synkronisering mellom PC og mobil: gå til prosjektet ditt i Vercel → **Storage** → **Create Database / Store** → velg **Blob** → koble den til prosjektet.
+4. Klikk **Redeploy** én gang under **Deployments**, slik at miljøvariabelen `BLOB_READ_WRITE_TOKEN` blir aktivert.

@@ -127,39 +127,49 @@
     .rec-legend-dot.buy { background: var(--ok); box-shadow: 0 0 0 2px var(--ok-light); }
     .rec-legend-dot.hold { background: var(--hold); box-shadow: 0 0 0 2px var(--warn-bg); }
     .rec-legend-dot.sell { background: var(--danger); box-shadow: 0 0 0 2px var(--danger-light); }
-
-    /* Liten farget prikk foran eier-beløp */
-    .owner-dot {
-      display: inline-block;
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      margin-right: 2px;
-      vertical-align: middle;
-      flex-shrink: 0;
-    }
+    .owner-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 2px; vertical-align: middle; flex-shrink: 0; }
     .owner-dot.k { background: var(--kenneth); }
     .owner-dot.m { background: var(--marielle); }
     .owner-dot.u { background: var(--ufordelt); }
 
-    .monthly-detail-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
-    .month-card { background: var(--surface-alt); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px; transition: all 0.15s ease; min-height: 80px; }
-    .month-card:hover { border-color: var(--primary); box-shadow: var(--shadow-sm); }
-    .month-card.has-dividend { border-left: 3px solid var(--primary); }
-    .month-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
-    .month-card-name { font-size: 0.78rem; font-weight: 700; color: var(--text); text-transform: uppercase; letter-spacing: 0.05em; }
-    .month-card-total { font-size: 0.72rem; font-weight: 600; color: var(--primary); font-variant-numeric: tabular-nums; }
-    .month-card-list { display: flex; flex-direction: column; gap: 3px; }
-    .month-item { display: flex; justify-content: space-between; align-items: center; gap: 4px; font-size: 0.7rem; padding: 2px 4px; border-radius: 4px; transition: background 0.1s ease; cursor: default; }
-    .month-item:hover { background: var(--surface); }
-    .month-item-info { display: flex; align-items: center; gap: 4px; flex: 1; min-width: 0; }
-    .month-item-name { font-weight: 500; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .month-item-amount { font-variant-numeric: tabular-nums; color: var(--muted); font-weight: 600; white-space: nowrap; font-size: 0.68rem; }
-    .month-item-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
-    .month-item-dot.kenneth { background: var(--kenneth); }
-    .month-item-dot.marielle { background: var(--marielle); }
-    .month-item-dot.ufordelt { background: var(--ufordelt); }
-    .month-empty { font-size: 0.68rem; color: var(--muted); font-style: italic; text-align: center; padding: 8px 0; opacity: 0.6; }
+    /* Måned-detalj panel */
+    .monthly-detail-panel {
+      display: none; margin-top: 16px; padding: 16px;
+      background: var(--surface-alt); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); animation: panelIn 0.2s ease;
+    }
+    .monthly-detail-panel.visible { display: block; }
+    .monthly-detail-panel-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
+      flex-wrap: wrap; gap: 8px;
+    }
+    .monthly-detail-panel-title { font-size: 1.1rem; font-weight: 700; color: var(--text); }
+    .monthly-detail-panel-total { font-size: 1.1rem; font-weight: 700; color: var(--primary); font-variant-numeric: tabular-nums; }
+    .monthly-detail-panel-close {
+      background: none; border: 1px solid var(--border); padding: 4px 10px;
+      border-radius: var(--radius); font-size: 0.8rem; color: var(--muted);
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .monthly-detail-panel-close:hover { background: var(--surface); color: var(--text); border-color: var(--primary); }
+    .monthly-detail-list { display: flex; flex-direction: column; gap: 6px; }
+    .monthly-detail-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 8px 10px; background: var(--surface); border-radius: var(--radius);
+      border: 1px solid var(--border); transition: all 0.1s ease;
+    }
+    .monthly-detail-item:hover { border-color: var(--primary); box-shadow: var(--shadow-sm); }
+    .monthly-detail-item-info { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
+    .monthly-detail-item-name { font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .monthly-detail-item-symbol { font-size: 0.75rem; color: var(--muted); white-space: nowrap; }
+    .monthly-detail-item-amount { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text); white-space: nowrap; }
+    .monthly-detail-empty { text-align: center; padding: 20px; color: var(--muted); font-style: italic; }
+
+    /* Søyle-klikk */
+    .bar-col { cursor: pointer; }
+    .bar-col.selected .bar-stack { outline: 2px solid var(--primary); outline-offset: 2px; }
+    .bar-col:hover .bar-total { color: var(--primary); font-weight: 700; }
+
     .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
     .badge-kenneth { background: var(--kenneth-light); color: var(--kenneth); }
     .badge-marielle { background: var(--marielle-light); color: var(--marielle); }
@@ -227,7 +237,6 @@
     details.section-collapse > summary::after { content: "▼ Skjul / vis"; font-size: 0.8rem; color: var(--muted); font-weight: 500; }
     details.section-collapse[open] > summary::after { content: "▲ Skjul / vis"; }
     footer { text-align: center; font-size: 0.85rem; color: var(--muted); margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--border); }
-    @media (max-width: 1100px) { .monthly-detail-grid { grid-template-columns: repeat(4, 1fr); } }
     @media (max-width: 768px) {
       .container { padding: 16px 12px 60px; }
       header { gap: 12px; margin-bottom: 24px; }
@@ -255,16 +264,11 @@
       .sticky-col .ticker-text { font-size: 0.65rem !important; }
       .row-move-btns { display: none !important; }
       .rec-legend { gap: 10px; font-size: 0.7rem; padding: 8px 10px; }
-      .monthly-detail-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
-      .month-card { padding: 8px; min-height: 70px; }
-      .month-card-name { font-size: 0.72rem; }
-      .month-item { font-size: 0.65rem; }
     }
     @media (max-width: 480px) {
       .grid-kpi { grid-template-columns: 1fr; }
       .header-actions { grid-template-columns: 1fr; }
       .header-actions #refreshQuotesBtn { grid-column: span 1; }
-      .monthly-detail-grid { grid-template-columns: repeat(2, 1fr); }
     }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
     .card { animation: fadeIn 0.3s ease; }
@@ -342,6 +346,7 @@
     <div class="card">
       <div class="section-header">
         <h2>📅 Forventet samlet utbytte per måned i 2027</h2>
+        <span class="subtitle">Klikk på en søyle for detaljer</span>
       </div>
       <div id="monthlyChart" class="chart"></div>
       <div class="legend">
@@ -349,7 +354,14 @@
         <span><span class="dot seg-m"></span>Marielle</span>
         <span><span class="dot seg-u"></span>Ufordelt</span>
       </div>
-      <div id="monthlyDetailGrid" class="monthly-detail-grid"></div>
+      <div id="monthlyDetailPanel" class="monthly-detail-panel">
+        <div class="monthly-detail-panel-header">
+          <span class="monthly-detail-panel-title" id="monthlyDetailTitle">–</span>
+          <span class="monthly-detail-panel-total" id="monthlyDetailTotal">–</span>
+          <button class="monthly-detail-panel-close" onclick="closeMonthlyDetail()">✕ Lukk</button>
+        </div>
+        <div class="monthly-detail-list" id="monthlyDetailList"></div>
+      </div>
     </div>
 
     <div class="card">
@@ -521,6 +533,7 @@
       quotesUpdatedAt: null, cloudUpdatedAt: null
     };
     let newSelectedMonths = [4];
+    let selectedMonth = null; // Valgt måned (1-12) eller null
 
     function fmtNOK(n) { if (n === null || n === undefined || Number.isNaN(n)) return "–"; return new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(n) + " kr"; }
     function fmtPct(n) { if (n === null || n === undefined || Number.isNaN(n)) return "–"; return new Intl.NumberFormat("nb-NO", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n) + " %"; }
@@ -659,6 +672,7 @@
 
     function setOwnerFilter(owner) {
       state.ownerFilter = owner;
+      selectedMonth = null; // Nullstill valgt måned ved filter-endring
       document.querySelectorAll(".pill").forEach(btn => btn.classList.toggle("active", btn.dataset.owner === owner));
       render();
     }
@@ -686,50 +700,65 @@
       });
     }
 
+    // NYTT: Interaktiv måned-detalj
     function renderMonthlyDetail() {
-      const grid = document.getElementById("monthlyDetailGrid");
-      if (!grid) return;
-      grid.innerHTML = "";
-      const monthData = Array.from({ length: 12 }, () => []);
+      const panel = document.getElementById("monthlyDetailPanel");
+      const titleEl = document.getElementById("monthlyDetailTitle");
+      const totalEl = document.getElementById("monthlyDetailTotal");
+      const listEl = document.getElementById("monthlyDetailList");
+      if (!panel) return;
+
+      if (!selectedMonth) {
+        panel.classList.remove("visible");
+        document.querySelectorAll(".bar-col.selected").forEach(el => el.classList.remove("selected"));
+        return;
+      }
+
+      const items = [];
       state.holdings.forEach(h => {
-        if (h.months.length === 0) return;
+        if (!h.months.includes(selectedMonth)) return;
         const gross = h.shares * h.dividendPerShare * state.scenario;
         if (gross <= 0) return;
+        if (state.ownerFilter !== "Alle" && h.owner !== state.ownerFilter) return;
         const perMonth = gross / h.months.length;
-        h.months.forEach(m => {
-          monthData[m - 1].push({ name: h.name, symbol: h.symbol, amount: perMonth, owner: h.owner, id: h.id });
-        });
+        items.push({ name: h.name, symbol: h.symbol, amount: perMonth, owner: h.owner });
       });
-      monthData.forEach(list => list.sort((a, b) => b.amount - a.amount));
-      const ownerColors = { Kenneth: "kenneth", Marielle: "marielle", Ufordelt: "ufordelt" };
-      MONTHS.forEach((monthName, idx) => {
-        const items = monthData[idx];
-        const total = items.reduce((s, i) => s + i.amount, 0);
-        const card = document.createElement("div");
-        card.className = "month-card" + (items.length > 0 ? " has-dividend" : "");
-        let listHtml = "";
-        if (items.length === 0) {
-          listHtml = `<div class="month-empty">Ingen utbytte</div>`;
-        } else {
-          listHtml = `<div class="month-card-list">` + items.map(item => `
-            <div class="month-item" title="${item.name} (${item.symbol}) – ${item.owner}">
-              <div class="month-item-info">
-                <span class="month-item-dot ${ownerColors[item.owner] || 'ufordelt'}"></span>
-                <span class="month-item-name">${item.name}</span>
-              </div>
-              <span class="month-item-amount">${fmtNOK(item.amount)}</span>
+
+      items.sort((a, b) => b.amount - a.amount);
+      const total = items.reduce((s, i) => s + i.amount, 0);
+
+      titleEl.textContent = MONTHS[selectedMonth - 1];
+      totalEl.textContent = total > 0 ? fmtNOK(total) : "–";
+
+      if (items.length === 0) {
+        listEl.innerHTML = `<div class="monthly-detail-empty">Ingen utbytte denne måneden${state.ownerFilter !== "Alle" ? " for " + state.ownerFilter : ""}.</div>`;
+      } else {
+        listEl.innerHTML = items.map(item => `
+          <div class="monthly-detail-item">
+            <div class="monthly-detail-item-info">
+              ${ownerDot(item.owner)}
+              <span class="monthly-detail-item-name">${item.name}</span>
+              <span class="monthly-detail-item-symbol">${item.symbol}</span>
             </div>
-          `).join("") + `</div>`;
-        }
-        card.innerHTML = `
-          <div class="month-card-header">
-            <span class="month-card-name">${monthName}</span>
-            <span class="month-card-total">${total > 0 ? fmtNOK(total) : "–"}</span>
+            <span class="monthly-detail-item-amount">${fmtNOK(item.amount)}</span>
           </div>
-          ${listHtml}
-        `;
-        grid.appendChild(card);
+        `).join("");
+      }
+
+      panel.classList.add("visible");
+      document.querySelectorAll(".bar-col").forEach((el, idx) => {
+        el.classList.toggle("selected", idx + 1 === selectedMonth);
       });
+    }
+
+    function closeMonthlyDetail() {
+      selectedMonth = null;
+      renderMonthlyDetail();
+    }
+
+    function toggleMonthSelection(month) {
+      selectedMonth = selectedMonth === month ? null : month;
+      renderMonthlyDetail();
     }
 
     function addHolding() {
@@ -1089,12 +1118,10 @@
             `</div>`
           : `<span class="badge badge-${g.entries[0].owner.toLowerCase()}">${g.entries[0].owner}</span>`;
 
-        // Verdi: 🔵20 337 / 🩷36 603 kr (normal skriftfarge)
         const valuesHtml = g.entries.length > 1
           ? g.entries.map(f => `<span>${ownerDot(f.owner)}${new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(Number(f.amount) || 0)}</span>`).join(" / ") + " kr"
           : fmtNOK(totalVal);
 
-        // Avkastning: +1,30 % over 🔵+729 / 🩷+680 kr
         const fundCellHtml = (p) => {
           const ref = getRef(q, p);
           if (price === null || ref === null || totalVal <= 0) return `<td class="num perf-cell">–</td>`;
@@ -1137,7 +1164,9 @@
         if (h.owner === "Ufordelt") unassignedGross += gross;
         if (h.owner === "Kenneth") kGross += gross;
         if (h.owner === "Marielle") mGross += gross;
-        if (h.months.length > 0) {
+        // Filter: tell kun med i grafen hvis eier matcher filteret
+        const includeInChart = state.ownerFilter === "Alle" || h.owner === state.ownerFilter;
+        if (h.months.length > 0 && includeInChart) {
           const perMonth = gross / h.months.length;
           h.months.forEach(m => { monthly[m - 1][h.owner] += perMonth; });
         }
@@ -1175,8 +1204,9 @@
         const mH = total > 0 ? (m.Marielle / total) * pct : 0;
         const uH = total > 0 ? (m.Ufordelt / total) * pct : 0;
         const col = document.createElement("div");
-        col.className = "bar-col";
+        col.className = "bar-col" + (selectedMonth === idx + 1 ? " selected" : "");
         col.title = `${MONTHS[idx]}: ${fmtNOK(total)} (K: ${fmtNOK(m.Kenneth)}, M: ${fmtNOK(m.Marielle)}, U: ${fmtNOK(m.Ufordelt)})`;
+        col.onclick = () => toggleMonthSelection(idx + 1);
         col.innerHTML = `
           <div class="bar-total">${total > 0 ? Math.round(total).toLocaleString("nb-NO") : ""}</div>
           <div class="bar-stack"><div class="seg-k" style="height:${kH}px;"></div><div class="seg-m" style="height:${mH}px;"></div><div class="seg-u" style="height:${uH}px;"></div></div>
@@ -1320,6 +1350,14 @@
     render();
     loadFromCloud().then(() => fetchQuotes());
     setInterval(fetchQuotes, 15 * 60 * 1000);
+
+    // Lukk måned-panelet ved klikk utenfor
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".bar-col") && !e.target.closest(".monthly-detail-panel") && selectedMonth !== null) {
+        selectedMonth = null;
+        renderMonthlyDetail();
+      }
+    });
 
     const TABLE_COL_DEFS = {
       holdings: [
@@ -1647,12 +1685,10 @@
               `</div>`
             : `<span class="badge badge-${g.entries[0].owner.toLowerCase()}">${g.entries[0].owner}</span>`;
 
-          // Verdi: 🔵20 337 / 🩷36 603 kr
           const valuesHtml = g.entries.length > 1
             ? g.entries.map(f => `<span>${ownerDot(f.owner)}${new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(Number(f.amount) || 0)}</span>`).join(" / ") + " kr"
             : fmtNOK(totalVal);
 
-          // Avkastning: +1,30 % over 🔵+729 / 🩷+680 kr
           const fundCellHtml = (p) => {
             const ref = getRef(q, p);
             if (price === null || ref === null || totalVal <= 0) return `<td class="num perf-cell">–</td>`;

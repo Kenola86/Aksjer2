@@ -6,42 +6,61 @@
   <title>Kenneth og Marielles aksjeoversikt 2027</title>
   <style>
     :root {
-      --bg: #f4f6f9;
+      --bg: #f8fafc;
       --surface: #ffffff;
-      --surface-alt: #f8fafc;
+      --surface-alt: #f1f5f9;
       --text: #0f172a;
-      --muted: #475569;
+      --muted: #64748b;
       --border: #e2e8f0;
-      --primary: #0f766e;
-      --primary-hover: #0d9488;
-      --kenneth: #0284c7;
-      --marielle: #db2777;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --primary-light: #dbeafe;
+      --kenneth: #0ea5e9;
+      --kenneth-light: #e0f2fe;
+      --marielle: #ec4899;
+      --marielle-light: #fce7f3;
       --ufordelt: #94a3b8;
-      --danger: #dc2626;
+      --ufordelt-light: #f1f5f9;
+      --danger: #ef4444;
+      --danger-light: #fee2e2;
       --warn-bg: #fef3c7;
       --warn-text: #92400e;
       --warn-border: #fde68a;
-      --ok: #15803d;
-      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
-      --radius: 12px;
+      --ok: #10b981;
+      --ok-light: #d1fae5;
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+      --radius: 8px;
+      --radius-lg: 12px;
     }
 
     [data-theme="dark"] {
-      --bg: #0b1120;
-      --surface: #111827;
-      --surface-alt: #1e293b;
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #334155;
       --text: #f8fafc;
       --muted: #94a3b8;
       --border: #334155;
-      --primary: #14b8a6;
-      --primary-hover: #2dd4bf;
+      --primary: #60a5fa;
+      --primary-hover: #3b82f6;
+      --primary-light: #1e3a8a;
       --kenneth: #38bdf8;
+      --kenneth-light: #0c4a6e;
       --marielle: #f472b6;
+      --marielle-light: #831843;
       --ufordelt: #64748b;
+      --ufordelt-light: #1e293b;
+      --danger: #f87171;
+      --danger-light: #7f1d1d;
       --warn-bg: #451a03;
       --warn-text: #fde68a;
       --warn-border: #78350f;
-      --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+      --ok: #34d399;
+      --ok-light: #064e3b;
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+      --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.4);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
     }
 
     * { box-sizing: border-box; }
@@ -50,13 +69,14 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.5;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
     }
 
     .container {
-      max-width: 1240px;
+      max-width: 1400px;
       margin: 0 auto;
-      padding: 20px 16px 48px;
+      padding: 24px 20px 60px;
     }
 
     header {
@@ -64,17 +84,24 @@
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      margin-bottom: 18px;
+      gap: 16px;
+      margin-bottom: 32px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
     }
 
-    h1 { margin: 0; font-size: 1.55rem; }
-    .subtitle { margin: 2px 0 0; color: var(--muted); font-size: 0.92rem; }
+    h1 {
+      margin: 0;
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+    .subtitle { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
 
     .header-actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 10px;
       align-items: center;
     }
 
@@ -82,193 +109,248 @@
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
-      padding: 8px 12px;
-      border-radius: 8px;
-      font-size: 0.88rem;
+      padding: 10px 16px;
+      border-radius: var(--radius);
+      font-size: 0.875rem;
       font-weight: 500;
       cursor: pointer;
-      transition: background 0.15s, border-color 0.15s;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: var(--shadow-sm);
     }
-    button:hover { background: var(--surface-alt); }
-    button.primary {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-    button.primary:hover { background: var(--primary-hover); }
-    button.danger { color: var(--danger); border-color: rgba(220, 38, 38, 0.35); }
-    button.sm { padding: 4px 8px; font-size: 0.78rem; }
+    button:hover { background: var(--surface-alt); border-color: var(--primary); transform: translateY(-1px); box-shadow: var(--shadow); }
+    button:active { transform: translateY(0); }
+    button.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    button.primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+    button.danger { color: var(--danger); border-color: var(--danger-light); }
+    button.danger:hover { background: var(--danger-light); border-color: var(--danger); }
+    button.sm { padding: 6px 10px; font-size: 0.8rem; }
 
     .banner {
       display: none;
       background: var(--warn-bg);
       color: var(--warn-text);
       border: 1px solid var(--warn-border);
-      border-radius: var(--radius);
-      padding: 12px 16px;
-      margin-bottom: 16px;
+      border-radius: var(--radius-lg);
+      padding: 14px 18px;
+      margin-bottom: 20px;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
       flex-wrap: wrap;
+      box-shadow: var(--shadow-sm);
     }
-    .banner.visible { display: flex; }
+    .banner.visible { display: flex; animation: slideDown 0.3s ease; }
+    @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
 
     .grid-kpi {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 12px;
-      margin-bottom: 18px;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
     }
 
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
+      border-radius: var(--radius-lg);
+      padding: 20px;
       box-shadow: var(--shadow);
       margin-bottom: 16px;
+      transition: box-shadow 0.2s ease;
+    }
+    .card:hover { box-shadow: var(--shadow-md); }
+
+    .kpi-card { position: relative; overflow: hidden; }
+    .kpi-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--primary), var(--kenneth));
     }
 
-    .kpi-label { font-size: 0.82rem; color: var(--muted); }
-    .kpi-value { font-size: 1.45rem; font-weight: 700; margin-top: 4px; }
-    .kpi-sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .kpi-icon { font-size: 1.5rem; margin-bottom: 8px; display: block; }
+    .kpi-label { font-size: 0.8rem; color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
+    .kpi-value { font-size: 1.75rem; font-weight: 700; margin-top: 4px; letter-spacing: -0.025em; font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 0.85rem; color: var(--muted); margin-top: 6px; font-weight: 500; }
+    .kpi-sub.positive { color: var(--ok); }
+    .kpi-sub.negative { color: var(--danger); }
 
     .controls-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 16px;
+      gap: 20px;
       align-items: center;
       justify-content: space-between;
+      margin-bottom: 16px;
     }
 
     .slider-box {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       flex-wrap: wrap;
+      background: var(--surface-alt);
+      padding: 12px 16px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
     }
+    .slider-box label { margin: 0; font-weight: 600; color: var(--text); }
+    .slider-box input[type="range"] { width: 160px; accent-color: var(--primary); }
+    .slider-box strong { font-size: 1.1rem; color: var(--primary); min-width: 60px; }
 
-    .filter-pills {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
+    .filter-pills { display: flex; gap: 8px; flex-wrap: wrap; }
     .pill {
-      padding: 6px 12px;
+      padding: 8px 16px;
       border-radius: 999px;
-      font-size: 0.82rem;
+      font-size: 0.85rem;
+      font-weight: 500;
     }
-    .pill.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
+    .pill:hover { border-color: var(--primary); background: var(--primary-light); }
+    .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: var(--shadow-sm); }
 
     .status-line {
-      font-size: 0.82rem;
+      font-size: 0.85rem;
       color: var(--muted);
-      margin-top: 6px;
+      margin-top: 8px;
+      padding: 8px 12px;
+      background: var(--surface-alt);
+      border-radius: var(--radius);
+      border-left: 3px solid var(--primary);
     }
-
     .error-list {
       color: var(--danger);
-      font-size: 0.82rem;
-      margin-top: 6px;
+      font-size: 0.85rem;
+      margin-top: 8px;
+      padding: 8px 12px;
+      background: var(--danger-light);
+      border-radius: var(--radius);
+      border-left: 3px solid var(--danger);
     }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .section-header h2 { margin: 0; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.025em; }
+    .section-header .subtitle { font-size: 0.85rem; color: var(--muted); }
 
     .form-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-      gap: 10px;
-      margin-bottom: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
     }
 
     label {
       display: block;
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       color: var(--muted);
-      margin-bottom: 4px;
-      font-weight: 500;
+      margin-bottom: 6px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
     }
 
     input, select {
       width: 100%;
-      padding: 7px 9px;
+      padding: 10px 12px;
       border: 1px solid var(--border);
-      border-radius: 8px;
-      background: var(--surface-alt);
+      border-radius: var(--radius);
+      background: var(--surface);
       color: var(--text);
-      font-size: 0.88rem;
+      font-size: 0.9rem;
+      transition: all 0.15s ease;
     }
+    input:focus, select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
 
-    .month-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-    }
+    .month-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .chip {
-      padding: 4px 8px;
-      font-size: 0.76rem;
-      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      border-radius: var(--radius);
       border: 1px solid var(--border);
-      background: var(--surface-alt);
+      background: var(--surface);
       color: var(--muted);
       cursor: pointer;
       user-select: none;
+      transition: all 0.15s ease;
+      font-weight: 500;
     }
-    .chip.selected {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
+    .chip:hover { border-color: var(--primary); color: var(--primary); }
+    .chip.selected { background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: var(--shadow-sm); }
 
     .table-wrap {
       overflow-x: auto;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      -webkit-overflow-scrolling: touch;
     }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.86rem;
-      min-width: 920px;
-    }
-    th, td {
-      padding: 10px 8px;
-      border-bottom: 1px solid var(--border);
-      text-align: left;
-      vertical-align: middle;
-    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.875rem; min-width: 920px; }
+    th, td { padding: 12px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
     th {
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       color: var(--muted);
       font-weight: 600;
       background: var(--surface-alt);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      position: sticky;
+      top: 0;
+      z-index: 2;
     }
-    td.num, th.num { text-align: right; white-space: nowrap; }
+    td.num, th.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    tbody tr { transition: background 0.1s ease; }
+    tbody tr:hover { background: var(--surface-alt); }
+    tbody tr:last-child td { border-bottom: none; }
+
+    .sticky-col {
+      position: sticky !important;
+      left: 0;
+      z-index: 2;
+      background: var(--surface);
+      box-shadow: 2px 0 6px rgba(0, 0, 0, 0.05);
+    }
+    thead .sticky-col { z-index: 4; background: var(--surface-alt); }
+    [data-theme="dark"] .sticky-col { background: var(--surface); }
+    [data-theme="dark"] thead .sticky-col { background: var(--surface-alt); }
 
     .badge {
       display: inline-block;
-      padding: 2px 7px;
+      padding: 4px 10px;
       border-radius: 999px;
-      font-size: 0.72rem;
+      font-size: 0.75rem;
       font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
     }
-    .badge-kenneth { background: rgba(2, 132, 199, 0.15); color: var(--kenneth); }
-    .badge-marielle { background: rgba(219, 39, 119, 0.15); color: var(--marielle); }
-    .badge-ufordelt { background: rgba(148, 163, 184, 0.22); color: var(--muted); }
-    .badge-buy { background: rgba(21, 128, 61, 0.15); color: var(--ok); }
-    .badge-hold { background: rgba(202, 138, 4, 0.18); color: #a16207; }
-    .badge-sell { background: rgba(220, 38, 38, 0.15); color: var(--danger); }
-    .badge-none { background: rgba(148, 163, 184, 0.22); color: var(--muted); }
+    .badge-kenneth { background: var(--kenneth-light); color: var(--kenneth); }
+    .badge-marielle { background: var(--marielle-light); color: var(--marielle); }
+    .badge-ufordelt { background: var(--ufordelt-light); color: var(--ufordelt); }
+    .badge-buy { background: var(--ok-light); color: var(--ok); }
+    .badge-hold { background: var(--warn-bg); color: var(--warn-text); }
+    .badge-sell { background: var(--danger-light); color: var(--danger); }
+    .badge-none { background: var(--ufordelt-light); color: var(--ufordelt); }
 
     .chart {
       display: grid;
       grid-template-columns: repeat(12, 1fr);
-      gap: 6px;
+      gap: 8px;
       align-items: end;
-      height: 220px;
+      height: 240px;
       padding-top: 24px;
       border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
     }
     .bar-col {
       display: flex;
@@ -277,153 +359,95 @@
       height: 100%;
       justify-content: flex-end;
       position: relative;
+      transition: transform 0.2s ease;
     }
+    .bar-col:hover { transform: scale(1.05); }
     .bar-stack {
       width: 100%;
-      max-width: 44px;
+      max-width: 48px;
       display: flex;
       flex-direction: column-reverse;
       border-radius: 6px 6px 0 0;
       overflow: hidden;
       min-height: 2px;
+      box-shadow: var(--shadow-sm);
     }
     .seg-k { background: var(--kenneth); }
     .seg-m { background: var(--marielle); }
     .seg-u { background: var(--ufordelt); }
-    .bar-total {
-      font-size: 0.68rem;
-      color: var(--muted);
-      margin-bottom: 4px;
-      white-space: nowrap;
-    }
-    .bar-label {
-      font-size: 0.74rem;
-      color: var(--muted);
-      margin-top: 6px;
-      font-weight: 600;
-    }
-    .legend {
-      display: flex;
-      gap: 14px;
-      font-size: 0.8rem;
-      margin-top: 10px;
-      flex-wrap: wrap;
-    }
-    .dot {
-      display: inline-block;
-      width: 10px;
-      height: 10px;
-      border-radius: 3px;
-      margin-right: 5px;
-    }
-    .perf-rows {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      margin-bottom: 14px;
-    }
-    .perf-row-section {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .perf-row-label {
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-    .perf-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 10px;
-    }
-    .perf-box {
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-    }
-    .perf-title {
-      font-size: 0.82rem;
-      color: var(--muted);
-      font-weight: 600;
-      margin-bottom: 6px;
-    }
-    .perf-row {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.84rem;
-      padding: 2px 0;
-    }
-    .perf-cell {
-      white-space: nowrap;
-      font-variant-numeric: tabular-nums;
-    }
-    .perf-sub {
-      display: block;
-      font-size: 0.74rem;
-      color: var(--muted);
-      font-weight: 400;
-    }
+    .bar-total { font-size: 0.7rem; color: var(--muted); margin-bottom: 4px; white-space: nowrap; font-weight: 600; }
+    .bar-label { font-size: 0.75rem; color: var(--muted); margin-top: 8px; font-weight: 600; }
+    .legend { display: flex; gap: 20px; font-size: 0.85rem; margin-top: 16px; flex-wrap: wrap; justify-content: center; }
+    .dot { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: middle; }
+
+    .perf-rows { display: flex; flex-direction: column; gap: 16px; margin-bottom: 16px; }
+    .perf-row-section { display: flex; flex-direction: column; gap: 10px; }
+    .perf-row-label { font-size: 0.8rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .perf-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .perf-box { background: var(--surface-alt); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; transition: all 0.15s ease; }
+    .perf-box:hover { border-color: var(--primary); box-shadow: var(--shadow-sm); }
+    .perf-title { font-size: 0.85rem; color: var(--muted); font-weight: 600; margin-bottom: 8px; }
+    .perf-row { display: flex; justify-content: space-between; font-size: 0.875rem; padding: 3px 0; }
+    .perf-cell { white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 500; }
+    .perf-sub { display: block; font-size: 0.75rem; color: var(--muted); font-weight: 400; }
     .pos { color: var(--ok); }
     .neg { color: var(--danger); }
+
     .links-list {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px 18px;
+      gap: 12px 20px;
       padding: 0;
-      margin: 8px 0 0;
+      margin: 12px 0 0;
       list-style: none;
-      font-size: 0.88rem;
+      font-size: 0.9rem;
     }
-    .links-list a { color: var(--primary); text-decoration: none; font-weight: 500; }
-    .links-list a:hover { text-decoration: underline; }
-    /* Moderne UI & mobiloptimalisering */
-    .card {
-      border-radius: 16px;
-      padding: 18px;
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
-      backdrop-filter: blur(8px);
+    .links-list a { color: var(--primary); text-decoration: none; font-weight: 500; transition: color 0.15s ease; }
+    .links-list a:hover { color: var(--primary-hover); text-decoration: underline; }
+
+    .table-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      align-items: center;
+      margin-bottom: 12px;
+      padding: 12px 14px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 0.85rem;
     }
-    [data-theme="dark"] .card {
-      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.28);
-    }
-    .kpi-value {
-      font-size: 1.5rem;
-      letter-spacing: -0.02em;
-      font-variant-numeric: tabular-nums;
-    }
-    .table-wrap {
-      border-radius: 12px;
+    .col-manager { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .col-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: var(--radius);
       border: 1px solid var(--border);
       background: var(--surface);
-      -webkit-overflow-scrolling: touch;
+      font-size: 0.8rem;
+      transition: all 0.15s ease;
     }
-    th {
-      position: sticky;
-      top: 0;
-      z-index: 2;
+    .col-pill:hover { border-color: var(--primary); }
+    .col-pill.is-hidden { opacity: 0.5; }
+    .col-pill button { padding: 2px 6px; min-height: 20px; font-size: 0.75rem; border-radius: 4px; }
+
+    .drag-handle {
+      cursor: grab;
+      user-select: none;
+      color: var(--muted);
+      margin-right: 8px;
+      font-size: 1rem;
+      opacity: 0.6;
+      transition: opacity 0.15s ease;
     }
-    th:first-child, td:first-child {
-      position: sticky;
-      left: 0;
-      z-index: 1;
-      background: var(--surface);
-      box-shadow: 2px 0 6px rgba(15, 23, 42, 0.05);
-    }
-    th:first-child {
-      z-index: 3;
-      background: var(--surface-alt);
-    }
-    [data-theme="dark"] th:first-child, [data-theme="dark"] td:first-child {
-      background: var(--surface);
-      box-shadow: 2px 0 6px rgba(0, 0, 0, 0.35);
-    }
-    [data-theme="dark"] th:first-child {
-      background: var(--surface-alt);
-    }
+    .drag-handle:hover { opacity: 1; }
+    .drag-handle:active { cursor: grabbing; }
+    tr.drag-over { outline: 2px solid var(--primary); outline-offset: -2px; }
+    .row-move-btns { display: inline-flex; flex-direction: column; gap: 2px; margin-right: 8px; vertical-align: middle; }
+    .row-move-btns button { padding: 2px 6px; min-height: 20px; line-height: 1; font-size: 0.75rem; border-radius: 4px; }
+
     details.section-collapse > summary {
       list-style: none;
       cursor: pointer;
@@ -432,144 +456,68 @@
       justify-content: space-between;
       gap: 12px;
       user-select: none;
+      padding: 12px 0;
     }
     details.section-collapse > summary::-webkit-details-marker { display: none; }
-    details.section-collapse > summary::after {
-      content: "Skjul / vis";
-      font-size: 0.78rem;
-      color: var(--muted);
-      font-weight: 500;
-    }
-    @media (max-width: 768px) {
-      .container { padding: 14px 12px 64px; }
-      header { gap: 10px; }
-      h1 { font-size: 1.32rem; }
-      .header-actions {
-        width: 100%;
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 8px;
-      }
-      .header-actions #refreshQuotesBtn {
-        grid-column: span 2;
-        padding: 10px 14px;
-      }
-      button, .btn, select, input {
-        min-height: 40px;
-      }
-      .pill {
-        min-height: 36px;
-        flex: 1 1 auto;
-        text-align: center;
-      }
-      .grid-kpi {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 10px;
-      }
-      .kpi-value { font-size: 1.22rem; }
-      .card { padding: 14px; border-radius: 14px; }
-      .chart { gap: 3px; height: 185px; }
-      .bar-label { font-size: 0.66rem; }
-      .bar-total { font-size: 0.6rem; }
-      .perf-grid { grid-template-columns: 1fr; }
-      th, td { padding: 8px 7px; font-size: 0.82rem; }
-    }
-    @media (max-width: 420px) {
-      .grid-kpi { grid-template-columns: 1fr; }
-    }
+    details.section-collapse > summary::after { content: "▼ Skjul / vis"; font-size: 0.8rem; color: var(--muted); font-weight: 500; }
+    details.section-collapse[open] > summary::after { content: "▲ Skjul / vis"; }
+
     footer {
       text-align: center;
-      font-size: 0.78rem;
+      font-size: 0.85rem;
       color: var(--muted);
-      margin-top: 24px;
-    }
-  
-    .sticky-col {
-      position: sticky !important;
-      left: 0;
-      z-index: 2;
-      background: var(--surface);
-      box-shadow: 2px 0 6px rgba(15, 23, 42, 0.06);
-    }
-    thead .sticky-col {
-      z-index: 4;
-      background: var(--surface-alt);
-    }
-    [data-theme="dark"] .sticky-col { background: var(--surface); }
-    [data-theme="dark"] thead .sticky-col { background: var(--surface-alt); }
-    .drag-handle {
-      cursor: grab;
-      user-select: none;
-      color: var(--muted);
-      margin-right: 6px;
-      font-size: 0.9rem;
-    }
-    .drag-handle:active { cursor: grabbing; }
-    tr.drag-over { outline: 2px solid var(--primary); }
-    .row-move-btns {
-      display: inline-flex;
-      flex-direction: column;
-      gap: 2px;
-      margin-right: 6px;
-      vertical-align: middle;
-    }
-    .row-move-btns button {
-      padding: 0 4px;
-      min-height: 18px;
-      line-height: 1.1;
-      font-size: 0.68rem;
-      border-radius: 4px;
-    }
-    .table-toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px 12px;
-      align-items: center;
-      margin-bottom: 10px;
-      padding: 8px 10px;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      font-size: 0.82rem;
-    }
-    .col-manager {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-    }
-    .col-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 3px 7px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      font-size: 0.74rem;
-    }
-    .col-pill.is-hidden { opacity: 0.5; }
-    .col-pill button {
-      padding: 0 4px;
-      min-height: 18px;
-      font-size: 0.68rem;
-      border-radius: 4px;
+      margin-top: 40px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
     }
 
+    @media (max-width: 768px) {
+      .container { padding: 16px 12px 60px; }
+      header { gap: 12px; margin-bottom: 24px; }
+      h1 { font-size: 1.4rem; }
+      .header-actions { width: 100%; display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+      .header-actions #refreshQuotesBtn { grid-column: span 2; }
+      button, .btn, select, input { min-height: 44px; }
+      .pill { min-height: 40px; flex: 1 1 auto; text-align: center; }
+      .grid-kpi { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+      .kpi-value { font-size: 1.4rem; }
+      .card { padding: 16px; border-radius: 14px; }
+      .chart { gap: 4px; height: 200px; }
+      .bar-label { font-size: 0.7rem; }
+      .bar-total { font-size: 0.65rem; }
+      .perf-grid { grid-template-columns: 1fr; }
+      th, td { padding: 10px 8px; font-size: 0.85rem; }
+      .controls-row { flex-direction: column; align-items: stretch; }
+      .slider-box { width: 100%; }
+      .filter-pills { width: 100%; }
+      .filter-pills .pill { flex: 1; }
+    }
+    @media (max-width: 480px) {
+      .grid-kpi { grid-template-columns: 1fr; }
+      .header-actions { grid-template-columns: 1fr; }
+      .header-actions #refreshQuotesBtn { grid-column: span 1; }
+    }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .card { animation: fadeIn 0.3s ease; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--surface-alt); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
       <div>
-        <h1>Kenneth og Marielles aksjeoversikt 2027</h1>
+        <h1>📊 Kenneth og Marielles aksjeoversikt 2027</h1>
         <p class="subtitle">Utbytte, beholdning, skattetype og scenario-stresstest · Alle beløp i NOK</p>
       </div>
       <div class="header-actions">
-        <button id="syncExdayBtn">Hent betalingsmåneder (exday)</button>
-        <button id="syncCloudBtn">Synk nå</button>
-        <button id="refreshQuotesBtn" class="primary">Oppdater kurser</button>
-        <button id="themeBtn">Mørk / lys</button>
+        <button id="syncExdayBtn">🔄 Hent betalingsmåneder</button>
+        <button id="syncCloudBtn">☁️ Synk nå</button>
+        <button id="refreshQuotesBtn" class="primary">📈 Oppdater kurser</button>
+        <button id="themeBtn">🌙 Mørk / lys</button>
       </div>
     </header>
 
@@ -579,22 +527,26 @@
     </div>
 
     <div class="grid-kpi">
-      <div class="card">
+      <div class="card kpi-card">
+        <span class="kpi-icon">💰</span>
         <div class="kpi-label">Estimert utbytte 2027 (før skatt)</div>
         <div class="kpi-value" id="kpiGross">–</div>
         <div class="kpi-sub" id="kpiGrossSub">Scenario 1,0× (basert på 2026)</div>
       </div>
-      <div class="card">
+      <div class="card kpi-card">
+        <span class="kpi-icon">📊</span>
         <div class="kpi-label">Porteføljeverdi (siste kurs)</div>
         <div class="kpi-value" id="kpiValue">–</div>
         <div class="kpi-sub" id="kpiYield">Direkteavkastning: –</div>
       </div>
-      <div class="card">
+      <div class="card kpi-card">
+        <span class="kpi-icon">📈</span>
         <div class="kpi-label">Endring i dag (aksjer + fond)</div>
         <div class="kpi-value" id="kpiDayChange">–</div>
         <div class="kpi-sub" id="kpiPeriodChange">1 uke: – · 1 mnd: –</div>
       </div>
-      <div class="card">
+      <div class="card kpi-card">
+        <span class="kpi-icon">🎯</span>
         <div class="kpi-label">Antall aksjer / poster</div>
         <div class="kpi-value" id="kpiShares">–</div>
         <div class="kpi-sub" id="kpiSplit">Kenneth / Marielle</div>
@@ -604,8 +556,8 @@
     <div class="card">
       <div class="controls-row">
         <div class="slider-box">
-          <label for="scenarioSlider" style="margin:0;">Utbytte-scenario:</label>
-          <input id="scenarioSlider" type="range" min="0.5" max="1.5" step="0.05" value="1" style="width:160px;" />
+          <label for="scenarioSlider">Utbytte-scenario:</label>
+          <input id="scenarioSlider" type="range" min="0.5" max="1.5" step="0.05" value="1" />
           <strong id="scenarioLabel">1,00×</strong>
         </div>
         <div class="filter-pills">
@@ -620,7 +572,9 @@
     </div>
 
     <div class="card">
-      <h2 style="margin:0 0 12px;font-size:1.1rem;">Forventet samlet utbytte per måned i 2027</h2>
+      <div class="section-header">
+        <h2>📅 Forventet samlet utbytte per måned i 2027</h2>
+      </div>
       <div id="monthlyChart" class="chart"></div>
       <div class="legend">
         <span><span class="dot seg-k"></span>Kenneth</span>
@@ -630,9 +584,9 @@
     </div>
 
     <div class="card">
-      <div class="controls-row" style="margin-bottom:10px;">
-        <h2 style="margin:0;font-size:1.1rem;">Porteføljeutvikling (dag, uke, måned, 3 mnd, 6 mnd og 1 år)</h2>
-        <span style="font-size:0.78rem;color:var(--muted);">Inkluderer både aksjer og fond · Siste kurs vs. historisk sluttkurs</span>
+      <div class="section-header">
+        <h2>📈 Porteføljeutvikling</h2>
+        <span class="subtitle">Dag, uke, måned, 3 mnd, 6 mnd og 1 år · Inkluderer både aksjer og fond</span>
       </div>
       <div id="perfSummaryGrid" class="perf-rows"></div>
       <div id="perfToolbar" class="table-toolbar"></div>
@@ -657,11 +611,11 @@
     </div>
 
     <div class="card">
-      <div class="controls-row" style="margin-bottom:10px;">
-        <h2 style="margin:0;font-size:1.1rem;">Fond (beløp nå & fremtidig innskudd)</h2>
-        <span style="font-size:0.78rem;color:var(--muted);">Legg inn beløp nå, månedlig innskudd og valgfritt symbol (f.eks. 0P0000XXXX.IR) for automatisk kursutvikling</span>
+      <div class="section-header">
+        <h2>💼 Fond (beløp nå & fremtidig innskudd)</h2>
+        <span class="subtitle">Legg inn beløp nå, månedlig innskudd og valgfritt symbol for automatisk kursutvikling</span>
       </div>
-      <div class="form-grid" style="margin-bottom:10px;">
+      <div class="form-grid">
         <div>
           <label for="newFundName">Fondsnavn</label>
           <input id="newFundName" placeholder="f.eks. DNB Global Indeks" />
@@ -687,18 +641,18 @@
           <input id="newFundMonthly" type="number" min="0" step="100" placeholder="f.eks. 2000" />
         </div>
       </div>
-      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:14px;">
-        <button class="primary" onclick="addFund()">Legg til fond</button>
-        <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin-left:auto;">
+      <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-bottom:16px;">
+        <button class="primary" onclick="addFund()">➕ Legg til fond</button>
+        <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-left:auto;">
           <div>
             <label for="depositFundSelect">Fond for innskudd</label>
-            <select id="depositFundSelect" style="min-width:190px;"></select>
+            <select id="depositFundSelect" style="min-width:200px;"></select>
           </div>
           <div>
             <label for="depositAmountInput">Nytt innskudd (kr)</label>
-            <input id="depositAmountInput" type="number" min="0" step="100" placeholder="f.eks. 5000" style="width:140px;" />
+            <input id="depositAmountInput" type="number" min="0" step="100" placeholder="f.eks. 5000" style="width:150px;" />
           </div>
-          <button class="primary" onclick="applyFundDeposit()">Legg til innskudd</button>
+          <button class="primary" onclick="applyFundDeposit()">💰 Legg til innskudd</button>
         </div>
       </div>
       <div class="table-wrap">
@@ -715,8 +669,8 @@
           <tbody id="fundsBody"></tbody>
         </table>
       </div>
-      <div style="margin-top:16px;">
-        <h3 style="margin:0 0 8px;font-size:0.95rem;color:var(--muted);">Innskuddshistorikk</h3>
+      <div style="margin-top:20px;">
+        <h3 style="margin:0 0 10px;font-size:1rem;color:var(--muted);font-weight:600;">📋 Innskuddshistorikk</h3>
         <div class="table-wrap">
           <table style="min-width:600px;">
             <thead>
@@ -736,80 +690,80 @@
 
     <div class="card">
       <details class="section-collapse" open>
-        <summary style="margin-bottom:12px;">
-          <h2 style="margin:0;font-size:1.1rem;">Legg til aksje</h2>
+        <summary>
+          <h2 style="margin:0;font-size:1.1rem;">➕ Legg til aksje</h2>
         </summary>
-      <div class="form-grid">
-        <div>
-          <label for="newSymbol">Symbol (Oslo Børs)</label>
-          <input id="newSymbol" placeholder="f.eks. DNB.OL" />
+        <div class="form-grid">
+          <div>
+            <label for="newSymbol">Symbol (Oslo Børs)</label>
+            <input id="newSymbol" placeholder="f.eks. DNB.OL" />
+          </div>
+          <div>
+            <label for="newName">Selskapsnavn</label>
+            <input id="newName" placeholder="f.eks. DNB Bank" />
+          </div>
+          <div>
+            <label for="newOwner">Eier</label>
+            <select id="newOwner">
+              <option value="Kenneth">Kenneth</option>
+              <option value="Marielle">Marielle</option>
+              <option value="Ufordelt">Ufordelt</option>
+            </select>
+          </div>
+          <div>
+            <label for="newAccount">Konto</label>
+            <select id="newAccount">
+              <option value="ASK">ASK</option>
+              <option value="AF">AF</option>
+              <option value="IKZ">IKZ</option>
+            </select>
+          </div>
+          <div>
+            <label for="newShares">Antall aksjer</label>
+            <input id="newShares" type="number" min="0" step="1" placeholder="100" />
+          </div>
+          <div>
+            <label for="newDiv">Utbytte/aksje (kr/år)</label>
+            <input id="newDiv" type="number" min="0" step="0.01" placeholder="16.00" />
+          </div>
+          <div>
+            <label for="newTaxType">Type utdeling</label>
+            <select id="newTaxType">
+              <option value="utbytte">Utbytte</option>
+              <option value="innbetalt">Tilbakebetaling innbetalt kapital</option>
+            </select>
+          </div>
+          <div>
+            <label for="newRec">Anbefaling</label>
+            <select id="newRec">
+              <option value="Ingen">Ingen</option>
+              <option value="Sterk kjøp">Sterk kjøp</option>
+              <option value="Kjøp">Kjøp</option>
+              <option value="Hold">Hold</option>
+              <option value="Selg">Selg</option>
+            </select>
+          </div>
+          <div>
+            <label for="newTarget">Kursmål (kr)</label>
+            <input id="newTarget" type="number" min="0" step="0.01" placeholder="f.eks. 45.00" />
+          </div>
         </div>
-        <div>
-          <label for="newName">Selskapsnavn</label>
-          <input id="newName" placeholder="f.eks. DNB Bank" />
-        </div>
-        <div>
-          <label for="newOwner">Eier</label>
-          <select id="newOwner">
-            <option value="Kenneth">Kenneth</option>
-            <option value="Marielle">Marielle</option>
-            <option value="Ufordelt">Ufordelt</option>
-          </select>
-        </div>
-        <div>
-          <label for="newAccount">Konto</label>
-          <select id="newAccount">
-            <option value="ASK">ASK</option>
-            <option value="AF">AF</option>
-            <option value="IKZ">IKZ</option>
-          </select>
-        </div>
-        <div>
-          <label for="newShares">Antall aksjer</label>
-          <input id="newShares" type="number" min="0" step="1" placeholder="100" />
-        </div>
-        <div>
-          <label for="newDiv">Utbytte/aksje (kr/år)</label>
-          <input id="newDiv" type="number" min="0" step="0.01" placeholder="16.00" />
-        </div>
-        <div>
-          <label for="newTaxType">Type utdeling</label>
-          <select id="newTaxType">
-            <option value="utbytte">Utbytte</option>
-            <option value="innbetalt">Tilbakebetaling innbetalt kapital</option>
-          </select>
-        </div>
-        <div>
-          <label for="newRec">Anbefaling</label>
-          <select id="newRec">
-            <option value="Ingen">Ingen</option>
-            <option value="Sterk kjøp">Sterk kjøp</option>
-            <option value="Kjøp">Kjøp</option>
-            <option value="Hold">Hold</option>
-            <option value="Selg">Selg</option>
-          </select>
-        </div>
-        <div>
-          <label for="newTarget">Kursmål (kr)</label>
-          <input id="newTarget" type="number" min="0" step="0.01" placeholder="f.eks. 45.00" />
-        </div>
-      </div>
-      <label>Forventede utbyttemåneder</label>
-      <div id="newMonthChips" class="month-chips" style="margin-bottom:12px;"></div>
-        <button class="primary" onclick="addHolding()">Legg til selskap</button>
+        <label>Forventede utbyttemåneder</label>
+        <div id="newMonthChips" class="month-chips" style="margin-bottom:16px;"></div>
+        <button class="primary" onclick="addHolding()">➕ Legg til selskap</button>
       </details>
     </div>
 
     <div class="card">
-      <div class="controls-row" style="margin-bottom:12px;">
-        <h2 style="margin:0;font-size:1.1rem;">Mine aksjer</h2>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="primary" onclick="saveState(true)">Lagre endringer</button>
-          <button onclick="exportCSV()">Last ned CSV</button>
-          <button onclick="exportJSON()">Eksport JSON</button>
-          <button onclick="document.getElementById('importJsonInput').click()">Import JSON</button>
+      <div class="controls-row">
+        <h2 style="margin:0;font-size:1.1rem;">📋 Mine aksjer</h2>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="primary" onclick="saveState(true)">💾 Lagre endringer</button>
+          <button onclick="exportCSV()">📥 Last ned CSV</button>
+          <button onclick="exportJSON()">📤 Eksport JSON</button>
+          <button onclick="document.getElementById('importJsonInput').click()">📂 Import JSON</button>
           <input id="importJsonInput" type="file" accept=".json" style="display:none;" onchange="importJSON(event)" />
-          <button class="danger" onclick="resetDefaults()">Tilbakestill tall</button>
+          <button class="danger" onclick="resetDefaults()">🔄 Tilbakestill tall</button>
         </div>
       </div>
       <div id="holdingsToolbar" class="table-toolbar"></div>
@@ -837,12 +791,12 @@
     </div>
 
     <div class="card">
-      <h2 style="margin:0 0 6px;font-size:1.05rem;">Følg oppdateringer</h2>
+      <h2 style="margin:0 0 8px;font-size:1.05rem;">🔗 Følg oppdateringer</h2>
       <ul class="links-list">
-        <li><a href="https://newsweb.oslobors.no/" target="_blank" rel="noopener">Euronext NewsWeb – børsmeldinger</a></li>
-        <li><a href="https://www.dnb.no/en/about-us/investor-relations/shares-and-shareholders/dividend" target="_blank" rel="noopener">DNB – utbyttehistorikk</a></li>
-        <li><a href="https://www.bluenord.com/investors/share-information" target="_blank" rel="noopener">BlueNord – kapitalutdelinger</a></li>
-        <li><a href="https://www.panoroenergy.com/investors/" target="_blank" rel="noopener">Panoro Energy – investorinformasjon</a></li>
+        <li><a href="https://newsweb.oslobors.no/" target="_blank" rel="noopener">📰 Euronext NewsWeb – børsmeldinger</a></li>
+        <li><a href="https://www.dnb.no/en/about-us/investor-relations/shares-and-shareholders/dividend" target="_blank" rel="noopener">🏦 DNB – utbyttehistorikk</a></li>
+        <li><a href="https://www.bluenord.com/investors/share-information" target="_blank" rel="noopener">🛢️ BlueNord – kapitalutdelinger</a></li>
+        <li><a href="https://www.panoroenergy.com/investors/" target="_blank" rel="noopener">⛽ Panoro Energy – investorinformasjon</a></li>
       </ul>
     </div>
 
@@ -855,103 +809,23 @@
     const STORAGE_KEY = "aksjer_oversikt_2027_v2";
     const SCHEMA_VERSION = 3;
     const MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Des"];
-    const TAX_RATE_DIVIDEND = 0.3784; // Veiledende norsk utbytteskatt utenfor ASK
+    const TAX_RATE_DIVIDEND = 0.3784;
 
     const DEFAULT_HOLDINGS = [
-      {
-            "id": "enh-u",
-            "symbol": "ENH.OL",
-            "name": "SED Energy Holdings",
-            "owner": "Ufordelt",
-            "account": "ASK",
-            "taxType": "utbytte",
-            "shares": 4067,
-            "dividendPerShare": 0,
-            "months": [],
-            "recommendation": "Sterk kjøp",
-            "targetPrice": 8.50
-      },
-      {
-            "id": "epr-u",
-            "symbol": "EPR.OL",
-            "name": "EPR",
-            "owner": "Ufordelt",
-            "account": "ASK",
-            "taxType": "utbytte",
-            "shares": 124,
-            "dividendPerShare": 0,
-            "months": [],
-            "recommendation": "Ingen",
-            "targetPrice": null
-      },
-      {
-            "id": "idex-u",
-            "symbol": "IDEX.OL",
-            "name": "IDEX",
-            "owner": "Ufordelt",
-            "account": "ASK",
-            "taxType": "utbytte",
-            "shares": 1,
-            "dividendPerShare": 0,
-            "months": [],
-            "recommendation": "Ingen",
-            "targetPrice": null
-      },
-      {
-            "id": "pen-u",
-            "symbol": "PEN.OL",
-            "name": "Panoro Energy",
-            "owner": "Ufordelt",
-            "account": "AF",
-            "taxType": "innbetalt",
-            "shares": 814,
-            "dividendPerShare": 0,
-            "months": [],
-            "recommendation": "Sterk kjøp",
-            "targetPrice": 45.60
-      },
-      {
-            "id": "prot-u",
-            "symbol": "PROT.OL",
-            "name": "Protector Forsikring",
-            "owner": "Ufordelt",
-            "account": "ASK",
-            "taxType": "utbytte",
-            "shares": 21,
-            "dividendPerShare": 0,
-            "months": [],
-            "recommendation": "Hold",
-            "targetPrice": 557.50
-      }
-];
+      { "id": "enh-u", "symbol": "ENH.OL", "name": "SED Energy Holdings", "owner": "Ufordelt", "account": "ASK", "taxType": "utbytte", "shares": 4067, "dividendPerShare": 0, "months": [], "recommendation": "Sterk kjøp", "targetPrice": 8.50 },
+      { "id": "epr-u", "symbol": "EPR.OL", "name": "EPR", "owner": "Ufordelt", "account": "ASK", "taxType": "utbytte", "shares": 124, "dividendPerShare": 0, "months": [], "recommendation": "Ingen", "targetPrice": null },
+      { "id": "idex-u", "symbol": "IDEX.OL", "name": "IDEX", "owner": "Ufordelt", "account": "ASK", "taxType": "utbytte", "shares": 1, "dividendPerShare": 0, "months": [], "recommendation": "Ingen", "targetPrice": null },
+      { "id": "pen-u", "symbol": "PEN.OL", "name": "Panoro Energy", "owner": "Ufordelt", "account": "AF", "taxType": "innbetalt", "shares": 814, "dividendPerShare": 0, "months": [], "recommendation": "Sterk kjøp", "targetPrice": 45.60 },
+      { "id": "prot-u", "symbol": "PROT.OL", "name": "Protector Forsikring", "owner": "Ufordelt", "account": "ASK", "taxType": "utbytte", "shares": 21, "dividendPerShare": 0, "months": [], "recommendation": "Hold", "targetPrice": 557.50 }
+    ];
 
     const INITIAL_QUOTES = {
-      "ENH.OL": {
-            "symbol": "ENH.OL",
-            "price": 6.91,
-            "currency": "NOK"
-      },
-      "EPR.OL": {
-            "symbol": "EPR.OL",
-            "price": 84.9,
-            "currency": "NOK"
-      },
-      "IDEX.OL": {
-            "symbol": "IDEX.OL",
-            "price": 11.95,
-            "currency": "NOK"
-      },
-      "PEN.OL": {
-            "symbol": "PEN.OL",
-            "price": 30.35,
-            "currency": "NOK"
-      },
-      "PROT.OL": {
-            "symbol": "PROT.OL",
-            "price": 524.5,
-            "currency": "NOK"
-      }
-};
+      "ENH.OL": { "symbol": "ENH.OL", "price": 6.91, "currency": "NOK" },
+      "EPR.OL": { "symbol": "EPR.OL", "price": 84.9, "currency": "NOK" },
+      "IDEX.OL": { "symbol": "IDEX.OL", "price": 11.95, "currency": "NOK" },
+      "PEN.OL": { "symbol": "PEN.OL", "price": 30.35, "currency": "NOK" },
+      "PROT.OL": { "symbol": "PROT.OL", "price": 524.5, "currency": "NOK" }
+    };
 
     let state = {
       schemaVersion: SCHEMA_VERSION,
@@ -1015,7 +889,6 @@
         state.holdings = structuredClone(DEFAULT_HOLDINGS);
       }
     }
-
 
     async function loadFromCloud() {
       const statusEl = document.getElementById("quoteStatus");
@@ -1222,7 +1095,6 @@
       render();
     }
 
-
     function fmtChangeNOK(n) {
       if (n === null || n === undefined || Number.isNaN(n)) return "–";
       const sign = n > 0 ? "+" : "";
@@ -1234,7 +1106,6 @@
       const sign = n > 0 ? "+" : "";
       return sign + new Intl.NumberFormat("nb-NO", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n) + " %";
     }
-
 
     function addFund() {
       const name = document.getElementById("newFundName").value.trim();
@@ -1826,7 +1697,6 @@
       }
     }
 
-
     async function syncExdayMonths() {
       const statusEl = document.getElementById("quoteStatus");
       const errEl = document.getElementById("quoteErrors");
@@ -2002,7 +1872,7 @@
     render();
     loadFromCloud().then(() => fetchQuotes());
     setInterval(fetchQuotes, 15 * 60 * 1000);
-  
+
     const TABLE_COL_DEFS = {
       holdings: [
         { id: "owner", label: "Eier" },
@@ -2193,13 +2063,11 @@
       });
     }
 
-    // Wrap render() and renderPerformance() to enforce locked col 1, sorting, custom columns & row moves
     const _origRender = render;
     render = function() {
       ensureTableCustomizationState();
       _origRender();
 
-      // Re-render holdings table with locked col 1 + custom columns + sorting
       renderTableToolbar("holdings", "holdingsToolbar");
       const hTable = document.getElementById("holdingsBody")?.closest("table");
       if (hTable) {
@@ -2260,7 +2128,6 @@
         attachDragHandlers(hBody, "holdings", rowKeys);
       }
 
-      // Re-render perf table with locked col 1 + custom columns + sorting + row moves
       renderTableToolbar("perf", "perfToolbar");
       const pTable = document.getElementById("perfTableBody")?.closest("table");
       if (pTable) {
@@ -2371,7 +2238,6 @@
       }
     };
     render();
-
   </script>
 </body>
 </html>

@@ -28,6 +28,7 @@
       --warn-border: #fde68a;
       --ok: #10b981;
       --ok-light: #d1fae5;
+      --hold: #f59e0b;
       --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
       --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
       --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
@@ -58,6 +59,7 @@
       --warn-border: #78350f;
       --ok: #34d399;
       --ok-light: #064e3b;
+      --hold: #fbbf24;
       --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
       --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.4);
       --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
@@ -198,7 +200,7 @@
 
     .sticky-col strong {
       font-size: 0.82rem;
-      display: block;
+      display: inline;
       line-height: 1.2;
     }
     .sticky-col .ticker-text {
@@ -234,6 +236,89 @@
       font-size: 0.65rem;
       border-radius: 3px;
     }
+
+    /* Anbefalings-indikator (farget prikk) */
+    .rec-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-left: 6px;
+      vertical-align: middle;
+      position: relative;
+      cursor: help;
+      transition: transform 0.15s ease;
+    }
+    .rec-dot:hover { transform: scale(1.4); }
+    .rec-dot.strong-buy,
+    .rec-dot.buy {
+      background: var(--ok);
+      box-shadow: 0 0 0 2px var(--ok-light);
+    }
+    .rec-dot.hold {
+      background: var(--hold);
+      box-shadow: 0 0 0 2px var(--warn-bg);
+    }
+    .rec-dot.sell {
+      background: var(--danger);
+      box-shadow: 0 0 0 2px var(--danger-light);
+    }
+
+    /* Tooltip for prikkene */
+    .rec-dot[data-tip]:hover::after {
+      content: attr(data-tip);
+      position: absolute;
+      bottom: calc(100% + 6px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--text);
+      color: var(--surface);
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      font-weight: 500;
+      white-space: nowrap;
+      z-index: 10;
+      pointer-events: none;
+    }
+    .rec-dot[data-tip]:hover::before {
+      content: '';
+      position: absolute;
+      bottom: calc(100% + 2px);
+      left: 50%;
+      transform: translateX(-50%);
+      border: 4px solid transparent;
+      border-top-color: var(--text);
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    /* Legend under tabell */
+    .rec-legend {
+      display: flex;
+      gap: 16px;
+      padding: 10px 12px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      background: var(--surface-alt);
+      border-radius: var(--radius);
+      margin-top: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .rec-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .rec-legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+    .rec-legend-dot.buy { background: var(--ok); box-shadow: 0 0 0 2px var(--ok-light); }
+    .rec-legend-dot.hold { background: var(--hold); box-shadow: 0 0 0 2px var(--warn-bg); }
+    .rec-legend-dot.sell { background: var(--danger); box-shadow: 0 0 0 2px var(--danger-light); }
 
     .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
     .badge-kenneth { background: var(--kenneth-light); color: var(--kenneth); }
@@ -375,7 +460,6 @@
       .filter-pills .pill { flex: 1; }
       .settings-panel { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); min-width: 300px; max-width: 90vw; z-index: 1000; }
 
-      /* Kompakt første kolonne på mobil */
       .sticky-col {
         min-width: 110px !important;
         max-width: 140px !important;
@@ -385,6 +469,7 @@
       .sticky-col strong { font-size: 0.78rem !important; }
       .sticky-col .ticker-text { font-size: 0.65rem !important; }
       .row-move-btns { display: none !important; }
+      .rec-legend { gap: 10px; font-size: 0.7rem; padding: 8px 10px; }
     }
     @media (max-width: 480px) {
       .grid-kpi { grid-template-columns: 1fr; }
@@ -503,6 +588,12 @@
           </thead>
           <tbody id="perfTableBody"></tbody>
         </table>
+      </div>
+      <div class="rec-legend">
+        <span class="rec-legend-item"><span class="rec-legend-dot buy"></span>Kjøp / Sterk kjøp</span>
+        <span class="rec-legend-item"><span class="rec-legend-dot hold"></span>Hold</span>
+        <span class="rec-legend-item"><span class="rec-legend-dot sell"></span>Selg</span>
+        <span style="margin-left:auto;opacity:0.7;">💡 Hover prikken for detaljer</span>
       </div>
     </div>
 
@@ -637,6 +728,20 @@
     function fmtPrice(n) { if (n === null || n === undefined || Number.isNaN(n)) return "–"; return new Intl.NumberFormat("nb-NO", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n) + " kr"; }
     function fmtChangeNOK(n) { if (n === null || n === undefined || Number.isNaN(n)) return "–"; const sign = n > 0 ? "+" : ""; return sign + new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(n) + " kr"; }
     function fmtChangePct(n) { if (n === null || n === undefined || Number.isNaN(n)) return "–"; const sign = n > 0 ? "+" : ""; return sign + new Intl.NumberFormat("nb-NO", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n) + " %"; }
+
+    // Hjelpefunksjon: generer farget prikk for anbefaling
+    function getRecDot(rec) {
+      if (!rec || rec === "Ingen") return "";
+      const map = {
+        "Sterk kjøp": { cls: "strong-buy", tip: "⭐ Sterk kjøp" },
+        "Kjøp":       { cls: "buy",        tip: "🟢 Kjøp" },
+        "Hold":       { cls: "hold",       tip: "🟡 Hold" },
+        "Selg":       { cls: "sell",       tip: "🔴 Selg" }
+      };
+      const info = map[rec];
+      if (!info) return "";
+      return `<span class="rec-dot ${info.cls}" data-tip="${info.tip}" aria-label="${rec}"></span>`;
+    }
 
     function loadState() {
       try {
@@ -1078,7 +1183,7 @@
         };
         const tr = document.createElement("tr");
         tr.innerHTML = `
-          <td><div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;"><strong>${h.name}</strong><span style="font-size:0.8rem;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;">${price !== null ? fmtPrice(price) : "–"}</span></div><div style="font-size:0.75rem;color:var(--muted);">${h.symbol}</div></td>
+          <td><div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;"><strong>${h.name}${getRecDot(h.recommendation)}</strong><span style="font-size:0.8rem;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;">${price !== null ? fmtPrice(price) : "–"}</span></div><div style="font-size:0.75rem;color:var(--muted);">${h.symbol}</div></td>
           <td><span class="badge badge-${h.owner.toLowerCase()}">${h.owner}</span></td>
           <td class="num">${val !== null ? fmtNOK(val) : "–"}</td>
           ${cellHtml("day")}${cellHtml("week")}${cellHtml("month")}${cellHtml("m3")}${cellHtml("m6")}${cellHtml("year")}
@@ -1182,7 +1287,7 @@
           return `<span class="${cls}" onclick="toggleMonth('${h.id}', ${m})">${label}</span>`;
         }).join("");
         tr.innerHTML = `
-          <td><strong>${h.name}</strong><div class="ticker-text">${h.symbol}</div></td>
+          <td><strong>${h.name}${getRecDot(h.recommendation)}</strong><div class="ticker-text">${h.symbol}</div></td>
           <td><select onchange="updateField('${h.id}', 'owner', this.value)" style="min-width:100px;"><option value="Kenneth" ${h.owner === "Kenneth" ? "selected" : ""}>Kenneth</option><option value="Marielle" ${h.owner === "Marielle" ? "selected" : ""}>Marielle</option><option value="Ufordelt" ${h.owner === "Ufordelt" ? "selected" : ""}>Ufordelt</option></select></td>
           <td class="num"><input type="number" min="0" step="1" value="${h.shares}" style="width:76px;text-align:right;" onchange="updateField('${h.id}', 'shares', this.value)" /></td>
           <td class="num"><input type="number" min="0" step="0.01" value="${h.dividendPerShare}" style="width:82px;text-align:right;" onchange="updateField('${h.id}', 'dividendPerShare', this.value)" /></td>
@@ -1612,7 +1717,7 @@
           const tr = document.createElement("tr");
           tr.dataset.rowIdx = String(idx);
           const moveBtns = `<span class="row-move-btns"><button type="button" ${idx === 0 ? "disabled" : ""} onclick="moveTableRow('holdings', state.holdingsOrder.indexOf('${h.id}'), state.holdingsOrder.indexOf('${h.id}')-1)">↑</button><button type="button" ${idx === list.length - 1 ? "disabled" : ""} onclick="moveTableRow('holdings', state.holdingsOrder.indexOf('${h.id}'), state.holdingsOrder.indexOf('${h.id}')+1)">↓</button></span>`;
-          tr.innerHTML = `<td class="sticky-col"><span class="drag-handle" title="Dra for å flytte">⋮⋮</span>${moveBtns}<strong>${h.name}</strong><div class="ticker-text">${h.symbol}</div></td>` + hCols.map(c => cells[c] || "").join("");
+          tr.innerHTML = `<td class="sticky-col"><span class="drag-handle" title="Dra for å flytte">⋮⋮</span>${moveBtns}<strong>${h.name}${getRecDot(h.recommendation)}</strong><div class="ticker-text">${h.symbol}</div></td>` + hCols.map(c => cells[c] || "").join("");
           hBody.appendChild(tr);
         });
         attachDragHandlers(hBody, "holdings", rowKeys);
@@ -1649,6 +1754,7 @@
           };
           perfRows.push({
             key: `stock:${h.id}`, name: h.name, sub: h.symbol, price,
+            recDot: getRecDot(h.recommendation),
             cells: {
               owner: `<td><span class="badge badge-${h.owner.toLowerCase()}">${h.owner}</span></td>`,
               value: `<td class="num">${val !== null ? fmtNOK(val) : "–"}</td>`,
@@ -1687,7 +1793,7 @@
             return `<td class="num perf-cell ${cls}"><strong>${fmtChangePct(pct)}</strong><span class="perf-sub">${fmtChangeNOK(diff)}</span></td>`;
           };
           perfRows.push({
-            key: `fund:${g.symbol || g.name}`, name: g.name, sub: `Fond${g.symbol ? " · " + g.symbol : ""}`, price,
+            key: `fund:${g.symbol || g.name}`, name: g.name, sub: `Fond${g.symbol ? " · " + g.symbol : ""}`, price, recDot: "",
             cells: {
               owner: `<td>${ownersHtml}</td>`,
               value: `<td class="num">${valuesHtml}</td>`,
@@ -1709,7 +1815,7 @@
           const tr = document.createElement("tr");
           tr.dataset.rowIdx = String(idx);
           const moveBtns = `<span class="row-move-btns"><button type="button" ${idx === 0 ? "disabled" : ""} onclick="moveTableRow('perf', ${idx}, ${idx}-1)">↑</button><button type="button" ${idx === perfRows.length - 1 ? "disabled" : ""} onclick="moveTableRow('perf', ${idx}, ${idx}+1)">↓</button></span>`;
-          tr.innerHTML = `<td class="sticky-col"><span class="drag-handle" title="Dra for å flytte">⋮⋮</span>${moveBtns}<div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;"><strong>${r.name}</strong><span style="font-size:0.8rem;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;">${r.price !== null ? fmtPrice(r.price) : "–"}</span></div><div class="ticker-text">${r.sub}</div></td>` + pCols.map(c => r.cells[c] || "").join("");
+          tr.innerHTML = `<td class="sticky-col"><span class="drag-handle" title="Dra for å flytte">⋮⋮</span>${moveBtns}<div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;"><strong>${r.name}${r.recDot || ""}</strong><span style="font-size:0.8rem;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;">${r.price !== null ? fmtPrice(r.price) : "–"}</span></div><div class="ticker-text">${r.sub}</div></td>` + pCols.map(c => r.cells[c] || "").join("");
           pBody.appendChild(tr);
         });
         attachDragHandlers(pBody, "perf", pKeys);

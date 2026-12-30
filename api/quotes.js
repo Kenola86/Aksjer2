@@ -77,80 +77,92 @@ function buildPerf(price, prevDay, prevWeek, prevMonth, prev3m, prev6m, prevYear
 async function fetchYahooChartRange(symbol, range = "1y") {
   const hosts = ["query1.finance.yahoo.com", "query2.finance.yahoo.com"];
   let lastErr = null;
+  let data = null;
 
   for (const host of hosts) {
     try {
-      const url = `https://${host}/v8/finance/chart/${encodeURIComponent(symbol)}?range=${range}&interval=1d&includePrePost=false`;
+      const url = `https://${host}/v8/finance/chart/${encodeURIComponent(symbol)}?range=${encodeURIComponent(range)}&interval=1d&includePrePost=false`;
       const res = await fetch(url, {
         headers: {
-          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
-          "Accept": "application/json,text/plain,*/*"
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
+          "Accept": "application/json"
         }
       });
-      if (!res.ok) throw new Error(`Yahoo ${host} HTTP ${res.status}`);
-      const data = await res.json();
-      const result = data?.chart?.result?.[0];
-      const meta = result?.meta;
-      if (!meta || typeof meta.regularMarketPrice !== "number") {
-        throw new Error("Manglende prisdata");
-      }
-
-      const price = meta.regularMarketPrice;
-      const timestamps = Array.isArray(result?.timestamp) ? result.timestamp : [];
-      const rawCloses = result?.indicators?.quote?.[0]?.close || [];
-      const adjCloses = result?.indicators?.adjclose?.[0]?.adjclose || [];
-      const closes = rawCloses.some(v => typeof v === "number" && !Number.isNaN(v)) ? rawCloses : adjCloses;
-
-      // Finn siste gyldige sluttkurs i tidsserien som er forskjellig fra dagens/siste bar hvis markedet er åpent,
-      // eller nest siste sluttkurs (forrige handelsdag) for å unngå feil fra meta.chartPreviousClose.
-      let lastSeriesClose = null;
-      let prevSeriesClose = null;
-      for (let i = closes.length - 1; i >= 0; i--) {
-        const c = closes[i];
-        if (typeof c !== "number" || Number.isNaN(c) || c <= 0) continue;
-        if (lastSeriesClose === null) {
-          lastSeriesClose = c;
-        } else if (prevSeriesClose === null) {
-          prevSeriesClose = c;
-          break;
-        }
-      }
-
-      // Hvis siste bar i 1y-serien har samme kurs som regularMarketPrice (børsen er stengt eller bar er lukket),
-      // er forrige handelsdag prevSeriesClose. Hvis regularMarketPrice er nyere intradag-kurs, er lastSeriesClose gårsdagens slutt.
-      const metaPrev = (typeof meta.previousClose === "number" && meta.previousClose > 0) ? meta.previousClose : null;
-      let prevDay = null;
-      if (lastSeriesClose !== null && Math.abs(price - lastSeriesClose) < 1e-6 && prevSeriesClose !== null) {
-        prevDay = prevSeriesClose;
-      } else if (lastSeriesClose !== null && Math.abs(price - lastSeriesClose) >= 1e-6) {
-        prevDay = lastSeriesClose;
-      } else if (metaPrev !== null) {
-        prevDay = metaPrev;
-      } else if (typeof meta.chartPreviousClose === "number" && meta.chartPreviousClose > 0) {
-        prevDay = meta.chartPreviousClose;
-      }
-
-      const prevWeek = findCloseDaysAgo(timestamps, closes, 7, prevDay);
-      const prevMonth = findCloseDaysAgo(timestamps, closes, 30, prevWeek);
-      const prev3m = findCloseDaysAgo(timestamps, closes, 90, prevMonth);
-      const prev6m = findCloseDaysAgo(timestamps, closes, 180, prev3m);
-      const prevYear = findCloseDaysAgo(timestamps, closes, 365, prev6m);
-
-      return {
-        symbol,
-        price,
-        previousClose: prevDay ?? price,
-        currency: meta.currency || "NOK",
-        updatedAt: Date.now(),
-        source: `Yahoo (${host})`,
-        hasHistory: closes.filter(v => typeof v === "number" && !Number.isNaN(v)).length >= 2,
-        perf: buildPerf(price, prevDay, prevWeek, prevMonth, prev3m, prev6m, prevYear)
-      };
+      if (!res.ok) throw new Error(`Yahoo HTTP ${res.status}`);
+      data = await res.json();
+      if (data?.chart?.result?.[0]) break;
     } catch (err) {
       lastErr = err;
     }
   }
-  throw lastErr || new Error("Kunne ikke hente Yahoo chart");
+
+  const result = data?.chart?.result?.[0];
+  if (!result) throw lastErr || new Error("Ingen kursdata fra Yahoo");
+
+  const meta = result.meta || {};
+  const timestamps = Array.isArray(result.timestamp) ? result.timestamp : [];
+  const closes = result.indicators?.quote?.[0]?.close || [];
+
+  // Finn siste gyldige sluttkurs i serien (unngå null/NaN i siste element)
+  let lastIdx = -1;
+  for (let i = closes.length - 1; i >= 0; i--) {
+    const c = closes[i];
+    if (typeof c === "number" && !Number.isNaN(c) && c > 0) {
+      lastIdx = i;
+      break;
+    }
+  }
+
+  const lastClose = lastIdx >= 0 ? closes[lastIdx] : null;
+  const price = typeof meta.regularMarketPrice === "number" && meta.regularMarketPrice > 0
+    ? meta.regularMarketPrice
+    : lastClose;
+  if (typeof price !== "number" || Number.isNaN(price) || price <= 0) {
+    throw new Error("Ugyldig kurs");
+  }
+
+  // Forrige handelsdag: bruk forrige gyldige close i serien hvis tilgjengelig,
+  // ellers meta.chartPreviousClose / meta.previousClose.
+  let prevDay = null;
+  if (lastIdx > 0) {
+    for (let i = lastIdx - 1; i >= 0; i--) {
+      const c = closes[i];
+      if (typeof c === "number" && !Number.isNaN(c) && c > 0) {
+        // Hvis siste bar er intradag og meta.regularMarketPrice avviker fra lastClose,
+        // er lastClose forrige sluttkurs. Hvis de er like, er i-1 forrige sluttkurs.
+        prevDay = (lastClose !== null && Math.abs(price - lastClose) > 1e-6) ? lastClose : c;
+        break;
+      }
+    }
+  }
+  if (prevDay === null) {
+    prevDay = (typeof meta.chartPreviousClose === "number" && meta.chartPreviousClose > 0)
+      ? meta.chartPreviousClose
+      : (typeof meta.previousClose === "number" && meta.previousClose > 0 ? meta.previousClose : price);
+  }
+
+  const prevWeek = findCloseDaysAgo(timestamps, closes, 7, prevDay);
+  const prevMonth = findCloseDaysAgo(timestamps, closes, 30, prevWeek);
+  const prev3m = findCloseDaysAgo(timestamps, closes, 90, prevMonth);
+  const prev6m = findCloseDaysAgo(timestamps, closes, 182, prev3m);
+  const prevYear = findCloseDaysAgo(timestamps, closes, 365, prev6m);
+
+  const change = price - prevDay;
+  const changePercent = prevDay > 0 ? (change / prevDay) * 100 : 0;
+
+  return {
+    symbol,
+    price,
+    previousClose: prevDay,
+    change,
+    changePercent,
+    currency: meta.currency || "NOK",
+    marketState: meta.marketState || null,
+    updatedAt: Date.now(),
+    source: "Yahoo Finance",
+    hasHistory: closes.filter(c => typeof c === "number" && c > 0).length >= 2,
+    perf: buildPerf(price, prevDay, prevWeek, prevMonth, prev3m, prev6m, prevYear)
+  };
 }
 
 async function fetchStooqFallback(symbol) {

@@ -44,22 +44,58 @@ async function getYahooCrumb() {
   }
 }
 
-function findCloseDaysAgo(timestamps, closes, targetDaysAgo, fallbackPrice) {
+// FORBEDRET: findCloseDaysAgo med tolerance for handelsdager
+function findCloseDaysAgo(timestamps, closes, targetDaysAgo, fallbackPrice, toleranceDays = 2) {
   if (!Array.isArray(timestamps) || !Array.isArray(closes) || !timestamps.length || !closes.length) {
+    console.log(`[findCloseDaysAgo] Tomme arrays for targetDaysAgo=${targetDaysAgo}, bruker fallback=${fallbackPrice}`);
     return fallbackPrice;
   }
+
   const nowSec = timestamps[timestamps.length - 1];
   const targetSec = nowSec - targetDaysAgo * 86400;
 
+  // Samle alle gyldige kandidater med deres tidsdifferanse
+  const candidates = [];
+  for (let i = 0; i < closes.length; i++) {
+    const c = closes[i];
+    if (typeof c !== "number" || Number.isNaN(c) || c <= 0) continue;
+    const daysAgo = (nowSec - timestamps[i]) / 86400;
+    candidates.push({ close: c, daysAgo, timestamp: timestamps[i] });
+  }
+
+  if (!candidates.length) {
+    console.log(`[findCloseDaysAgo] Ingen gyldige kandidater for targetDaysAgo=${targetDaysAgo}`);
+    return fallbackPrice;
+  }
+
+  // Finn nærmeste close til targetDaysAgo
+  let best = null;
+  let bestDiff = Infinity;
+  for (const cand of candidates) {
+    const diff = Math.abs(cand.daysAgo - targetDaysAgo);
+    if (diff < bestDiff) {
+      bestDiff = diff;
+      best = cand;
+    }
+  }
+
+  // Hvis nærmeste er innenfor tolerance, bruk den
+  if (bestDiff <= toleranceDays) {
+    console.log(`[findCloseDaysAgo] targetDaysAgo=${targetDaysAgo}, fant close ${best.close} (${best.daysAgo.toFixed(1)} dager tilbake, diff=${bestDiff.toFixed(1)})`);
+    return best.close;
+  }
+
+  // Fallback: søk etter siste close <= targetSec
   for (let i = timestamps.length - 1; i >= 0; i--) {
     const c = closes[i];
     if (typeof c !== "number" || Number.isNaN(c) || c <= 0) continue;
-    if (timestamps[i] <= targetSec) return c;
+    if (timestamps[i] <= targetSec) {
+      console.log(`[findCloseDaysAgo] targetDaysAgo=${targetDaysAgo}, fallback til close ${c} (${((nowSec - timestamps[i]) / 86400).toFixed(1)} dager tilbake)`);
+      return c;
+    }
   }
-  for (let i = 0; i < closes.length; i++) {
-    const c = closes[i];
-    if (typeof c === "number" && !Number.isNaN(c) && c > 0) return c;
-  }
+
+  console.log(`[findCloseDaysAgo] targetDaysAgo=${targetDaysAgo}, bruker fallback=${fallbackPrice} (nærmeste var ${bestDiff.toFixed(1)} dager unna)`);
   return fallbackPrice;
 }
 
@@ -118,8 +154,7 @@ async function fetchYahooChartRange(symbol, range = "1y") {
 
   const lastEntry = validCloses.length ? validCloses[validCloses.length - 1] : null;
 
-  // FORBEDRING 1: Bruk siste sluttkurs som primærpris i stedet for regularMarketPrice
-  // regularMarketPrice kan være upålitelig for Oslo Børs-aksjer
+  // Bruk siste sluttkurs som primærpris
   const price = lastEntry ? lastEntry.close :
     (typeof meta.regularMarketPrice === "number" && meta.regularMarketPrice > 0 ? meta.regularMarketPrice : null);
 
@@ -127,8 +162,7 @@ async function fetchYahooChartRange(symbol, range = "1y") {
     throw new Error("Ugyldig kurs");
   }
 
-  // FORBEDRING 2: Forenklet og mer robust prevDay-logikk
-  // Bruk alltid nest siste sluttkurs som forrige dags pris når tilgjengelig
+  // Forenklet prevDay-logikk
   let prevDay = null;
   if (validCloses.length >= 2) {
     prevDay = validCloses[validCloses.length - 2].close;
@@ -140,14 +174,16 @@ async function fetchYahooChartRange(symbol, range = "1y") {
     prevDay = price;
   }
 
-  // DEBUGGING: Logging for å hjelpe med feilsøking
-  console.log(`[${symbol}] price=${price}, prevDay=${prevDay}, validCloses.length=${validCloses.length}, lastEntry.close=${lastEntry?.close}, meta.regularMarketPrice=${meta.regularMarketPrice}`);
+  // FORBEDRET: Bruk tolerance for alle perioder
+  const prevWeek = findCloseDaysAgo(timestamps, closes, 7, prevDay, 2);
+  const prevMonth = findCloseDaysAgo(timestamps, closes, 30, prevWeek, 3);
+  const prev3m = findCloseDaysAgo(timestamps, closes, 90, prevMonth, 5);
+  const prev6m = findCloseDaysAgo(timestamps, closes, 182, prev3m, 7);
+  const prevYear = findCloseDaysAgo(timestamps, closes, 365, prev6m, 10);
 
-  const prevWeek = findCloseDaysAgo(timestamps, closes, 7, prevDay);
-  const prevMonth = findCloseDaysAgo(timestamps, closes, 30, prevWeek);
-  const prev3m = findCloseDaysAgo(timestamps, closes, 90, prevMonth);
-  const prev6m = findCloseDaysAgo(timestamps, closes, 182, prev3m);
-  const prevYear = findCloseDaysAgo(timestamps, closes, 365, prev6m);
+  // Logging for debugging
+  console.log(`[${symbol}] price=${price}, prevDay=${prevDay}, prevWeek=${prevWeek}, prevMonth=${prevMonth}`);
+  console.log(`[${symbol}] validCloses.length=${validCloses.length}, timestamps.length=${timestamps.length}`);
 
   const change = price - prevDay;
   const changePercent = prevDay > 0 ? (change / prevDay) * 100 : 0;
@@ -194,11 +230,11 @@ async function fetchStooqFallback(symbol) {
   const closes = rows.map(r => r.close);
 
   const prevDay = rows.length >= 2 ? rows[rows.length - 2].close : price;
-  const prevWeek = findCloseDaysAgo(timestamps, closes, 7, prevDay);
-  const prevMonth = findCloseDaysAgo(timestamps, closes, 30, prevWeek);
-  const prev3m = findCloseDaysAgo(timestamps, closes, 90, prevMonth);
-  const prev6m = findCloseDaysAgo(timestamps, closes, 180, prev3m);
-  const prevYear = findCloseDaysAgo(timestamps, closes, 365, prev6m);
+  const prevWeek = findCloseDaysAgo(timestamps, closes, 7, prevDay, 2);
+  const prevMonth = findCloseDaysAgo(timestamps, closes, 30, prevWeek, 3);
+  const prev3m = findCloseDaysAgo(timestamps, closes, 90, prevMonth, 5);
+  const prev6m = findCloseDaysAgo(timestamps, closes, 180, prev3m, 7);
+  const prevYear = findCloseDaysAgo(timestamps, closes, 365, prev6m, 10);
 
   return {
     symbol,

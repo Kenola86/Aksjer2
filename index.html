@@ -516,7 +516,20 @@
           <input id="newFundMonthly" type="number" min="0" step="100" placeholder="f.eks. 2000" />
         </div>
       </div>
-      <button class="primary" onclick="addFund()" style="margin-bottom:14px;">Legg til fond</button>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:14px;">
+        <button class="primary" onclick="addFund()">Legg til fond</button>
+        <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin-left:auto;">
+          <div>
+            <label for="depositFundSelect">Fond for innskudd</label>
+            <select id="depositFundSelect" style="min-width:190px;"></select>
+          </div>
+          <div>
+            <label for="depositAmountInput">Nytt innskudd (kr)</label>
+            <input id="depositAmountInput" type="number" min="0" step="100" placeholder="f.eks. 5000" style="width:140px;" />
+          </div>
+          <button class="primary" onclick="applyFundDeposit()">Legg til innskudd</button>
+        </div>
+      </div>
       <div class="table-wrap">
         <table style="min-width:760px;">
           <thead>
@@ -1067,6 +1080,71 @@
       render();
     }
 
+    function syncDepositSelect() {
+      const sel = document.getElementById("depositFundSelect");
+      if (!sel) return;
+      const prev = sel.value;
+      sel.innerHTML = "";
+      if (!state.funds.length) {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = "Ingen fond";
+        sel.appendChild(opt);
+        return;
+      }
+      state.funds.forEach(f => {
+        const opt = document.createElement("option");
+        opt.value = f.id;
+        opt.textContent = `${f.name} (${f.owner})`;
+        sel.appendChild(opt);
+      });
+      if (prev && state.funds.some(f => f.id === prev)) {
+        sel.value = prev;
+      }
+    }
+
+    function applyFundDeposit() {
+      const sel = document.getElementById("depositFundSelect");
+      const input = document.getElementById("depositAmountInput");
+      if (!sel || !input) return;
+      const fund = state.funds.find(f => f.id === sel.value);
+      const deposit = Number(input.value) || 0;
+      if (!fund) {
+        alert("Velg et fond først.");
+        return;
+      }
+      if (deposit <= 0) {
+        alert("Skriv inn et innskudd større enn 0 kr.");
+        return;
+      }
+      fund.amount = Math.round(((Number(fund.amount) || 0) + deposit) * 100) / 100;
+      input.value = "";
+      saveState(true);
+      render();
+    }
+
+    function applyMarketChangeToFunds() {
+      let changed = false;
+      state.funds.forEach(f => {
+        if (!f.symbol) return;
+        const q = state.quotes[f.symbol];
+        const price = q && typeof q.price === "number" ? q.price : null;
+        const ref = q?.perf?.day?.refPrice ?? q?.previousClose ?? null;
+        if (price === null || typeof ref !== "number" || ref <= 0) return;
+        const refKey = `${ref}`;
+        if (f.lastAppliedDayRef === refKey) return;
+        const val = Number(f.amount) || 0;
+        if (val <= 0) return;
+        const pct = (price - ref) / ref;
+        f.amount = Math.max(0, Math.round((val * (1 + pct)) * 100) / 100);
+        f.lastAppliedDayRef = refKey;
+        changed = true;
+      });
+      if (changed) {
+        saveState(false);
+      }
+    }
+
     function renderFunds() {
       const tbody = document.getElementById("fundsBody");
       if (!tbody) return;
@@ -1102,6 +1180,7 @@
         `;
         tbody.appendChild(tr);
       });
+      syncDepositSelect();
     }
 
     function renderPerformance() {
@@ -1536,6 +1615,7 @@
             if (typeof q.targetPrice === "number") h.targetPrice = q.targetPrice;
           });
           state.quotesUpdatedAt = Date.now();
+          applyMarketChangeToFunds();
           saveState(false, true);
         }
         if (Array.isArray(data.errors) && data.errors.length) {

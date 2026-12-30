@@ -31,7 +31,6 @@ async function getYahooCrumb() {
     yahooAuth = { cookie, crumb, fetchedAt: now };
     return yahooAuth;
   } catch (err) {
-    // Hvis crumb-henting feiler, returner tom auth (Yahoo kan fungere uten)
     return { cookie: "", crumb: "", fetchedAt: now };
   }
 }
@@ -150,7 +149,6 @@ async function fetchStooqFallback(symbol) {
     const ticker = symbol.toUpperCase().replace(/\.OL$/, "").toLowerCase();
     stooqSym = `${ticker}.no`;
   } else if (symbol.toUpperCase().endsWith(".NO")) {
-    // For fond som allerede har .NO, bruk symbolet direkte (uten endring)
     stooqSym = symbol.toUpperCase().replace(/\.NO$/, ".no");
   } else {
     stooqSym = `${symbol.toLowerCase()}.no`;
@@ -257,7 +255,6 @@ exports.handler = async (event) => {
           }
         }
         let analysis = {};
-        // Hent kun analyse for .OL-aksjer (fond har sjelden analyst data)
         if (symbol.endsWith(".OL")) {
           try { analysis = await fetchYahooAnalysis(symbol); } catch (_) {}
         }

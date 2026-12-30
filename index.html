@@ -85,6 +85,16 @@
     .status-dot.sync { background: #ca8a04; animation: pulse 1.5s infinite; }
     @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.4; } 100% { opacity: 1; } }
 
+    /* NYTT: Avkastningsoversikt Grid */
+    .perf-overview-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .perf-person-card { background: var(--surface-alt); border-radius: 8px; padding: 16px; border: 1px solid var(--border); }
+    .perf-person-card h3 { margin: 0 0 12px 0; font-size: 1rem; color: var(--text); }
+    .perf-stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .perf-stat-item { text-align: center; }
+    .perf-stat-label { font-size: 0.7rem; color: var(--muted); margin-bottom: 4px; }
+    .perf-stat-value { font-size: 0.9rem; font-weight: 700; }
+    .perf-stat-sub { font-size: 0.7rem; font-weight: 500; }
+
     footer { text-align: center; font-size: 0.75rem; color: var(--muted); margin-top: 32px; }
   </style>
 </head>
@@ -118,6 +128,16 @@
         <div class="kpi-label">Total urealisert avkastning</div>
         <div class="kpi-value" id="kpiTotalReturn">–</div>
         <div class="kpi-sub" id="kpiSplit">K: 0 kr · M: 0 kr</div>
+      </div>
+    </div>
+
+    <!-- NYTT: AVKASTNINGSOVERSIKT PER PERSON -->
+    <div class="card">
+      <div class="controls-row">
+        <h2 style="margin:0;font-size:1.1rem;">Avkastning (Dag / Uke / Måned / År)</h2>
+      </div>
+      <div id="perfOverviewContainer" class="perf-overview-grid">
+        <!-- Fylles av JavaScript -->
       </div>
     </div>
 
@@ -251,7 +271,6 @@
     const MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Des"];
     const TAX_RATE = 0.3784;
 
-    // DINE AKSJER FRA JSON-FIL (avgPrice=0 til du fyller inn selv)
     const DEFAULT_HOLDINGS = [
       { id: "dnb-u", symbol: "DNB.OL", name: "DNB Bank", owner: "Marielle", account: "ASK", taxType: "utbytte", shares: 156, avgPrice: 0, dividendPerShare: 16.75, months: [4] },
       { id: "bnor-u", symbol: "BNOR.OL", name: "BlueNord", owner: "Marielle", account: "ASK", taxType: "utbytte", shares: 36, avgPrice: 0, dividendPerShare: 145.83, months: [2, 5, 8, 11] },
@@ -267,14 +286,7 @@
       { id: "dnb", name: "DNB Global Indeks", symbol: "DNBGLOBAL.NO", sum: 30000 }
     ];
 
-    let state = { 
-      scenario: 1, 
-      ownerFilter: "Alle", 
-      holdings: [], 
-      funds: [],
-      quotes: {}, 
-      cloudUpdatedAt: null 
-    };
+    let state = { scenario: 1, ownerFilter: "Alle", holdings: [], funds: [], quotes: {}, cloudUpdatedAt: null };
     let newSelectedMonths = [];
     let cloudSaveTimeout;
     let chartInstance = null;
@@ -391,6 +403,7 @@
       });
     }
 
+    // OPPDATERT: Blå for Kenneth, Rosa for Marielle
     function updateChart(monthlyData) {
       const ctx = document.getElementById("dividendChart").getContext("2d");
       if (chartInstance) chartInstance.destroy();
@@ -400,8 +413,8 @@
         data: {
           labels: MONTHS,
           datasets: [
-            { label: 'Kenneth', data: monthlyData.map(m => m.Kenneth), backgroundColor: 'var(--kenneth)', borderRadius: 4 },
-            { label: 'Marielle', data: monthlyData.map(m => m.Marielle), backgroundColor: 'var(--marielle)', borderRadius: 4 },
+            { label: 'Kenneth', data: monthlyData.map(m => m.Kenneth), backgroundColor: '#0284c7', borderRadius: 4 },
+            { label: 'Marielle', data: monthlyData.map(m => m.Marielle), backgroundColor: '#db2777', borderRadius: 4 },
             { label: 'Ufordelt', data: monthlyData.map(m => m.Ufordelt), backgroundColor: 'var(--ufordelt)', borderRadius: 4 }
           ]
         },
@@ -414,7 +427,94 @@
       });
     }
 
-    // Hjelpemetode for periode-avkastning (bruker shares for å regne ut kr-endring)
+    // NYTT: Beregn og render avkastningsoversikt per person
+    function renderPerformanceOverview() {
+      const periods = ['day', 'week', 'month', 'year'];
+      const periodLabels = { day: 'I dag', week: 'Uke', month: 'Måned', year: 'År' };
+      const owners = ['Total', 'Kenneth', 'Marielle'];
+      const data = {};
+
+      // Init data structure
+      owners.forEach(o => {
+        data[o] = {};
+        periods.forEach(p => data[o][p] = { start: 0, end: 0 });
+      });
+
+      // Calculate Stocks
+      state.holdings.forEach(h => {
+        const q = state.quotes[h.symbol];
+        if (!q || typeof q.price !== 'number') return;
+        const currentVal = h.shares * q.price;
+
+        periods.forEach(p => {
+          const ref = q.perf?.[p]?.refPrice;
+          if (ref && ref > 0) {
+            const startVal = h.shares * ref;
+            if (data[h.owner]) {
+              data[h.owner][p].start += startVal;
+              data[h.owner][p].end += currentVal;
+            }
+            data['Total'][p].start += startVal;
+            data['Total'][p].end += currentVal;
+          }
+        });
+      });
+
+      // Calculate Funds (Legges til Total)
+      state.funds.forEach(f => {
+        const q = state.quotes[f.symbol];
+        if (!q) return;
+        const currentVal = f.sum;
+        periods.forEach(p => {
+          const pct = q.perf?.[p]?.changePct;
+          if (pct !== null && pct !== undefined) {
+            const changeKr = currentVal * (pct / 100);
+            const startVal = currentVal - changeKr;
+            data['Total'][p].start += startVal;
+            data['Total'][p].end += currentVal;
+          }
+        });
+      });
+
+      // Render HTML
+      const container = document.getElementById('perfOverviewContainer');
+      container.innerHTML = '';
+
+      owners.forEach(owner => {
+        const card = document.createElement('div');
+        card.className = 'perf-person-card';
+        // Fargekode kantlinje basert på eier
+        if (owner === 'Kenneth') card.style.borderLeft = '4px solid #0284c7';
+        else if (owner === 'Marielle') card.style.borderLeft = '4px solid #db2777';
+        else card.style.borderLeft = '4px solid var(--primary)';
+
+        let html = `<h3 style="margin-top:0;">${owner}</h3><div class="perf-stats-grid">`;
+
+        periods.forEach(p => {
+          const d = data[owner][p];
+          const diffKr = d.end - d.start;
+          const diffPct = d.start > 0 ? (diffKr / d.start) * 100 : 0;
+          const colorClass = diffKr >= 0 ? 'pos' : 'neg';
+          const sign = diffKr > 0 ? '+' : '';
+
+          html += `
+            <div class="perf-stat-item">
+              <div class="perf-stat-label">${periodLabels[p]}</div>
+              <div class="perf-stat-value ${colorClass}">
+                ${sign}${fmtPct(diffPct)}
+              </div>
+              <div class="perf-stat-sub ${colorClass}">
+                ${sign}${fmtNOK(diffKr)}
+              </div>
+            </div>
+          `;
+        });
+        html += `</div>`;
+        card.innerHTML = html;
+        container.appendChild(card);
+      });
+    }
+
     function fmtPeriodPerfCell(q, shares, periodKey) {
       const p = q?.perf?.[periodKey];
       if (!p || p.changePct === null || p.changePct === undefined) {
@@ -467,6 +567,7 @@
       document.getElementById("scenarioSlider").value = state.scenario;
 
       updateChart(monthly);
+      renderPerformanceOverview(); // NYTT: Kall på ny funksjon
 
       const body = document.getElementById("holdingsBody"); body.innerHTML = "";
       filtered.forEach(h => {
@@ -560,7 +661,6 @@
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "aksjer-backup.json"; a.click();
     }
 
-    // --- FOND LOGIKK ---
     function addFund() {
       const name = document.getElementById("newFundName").value.trim();
       const symbol = document.getElementById("newFundSymbol").value.trim().toUpperCase();
@@ -586,7 +686,6 @@
       saveLocal(); scheduleCloudSave(); render();
     }
 
-    // Hjelpemetode for fond (bruker sum for å regne ut kr-endring)
     function fmtFundPerfCell(perf, sum, periodKey) {
       const p = perf?.[periodKey];
       if (!p || p.changePct === null || p.changePct === undefined) {

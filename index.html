@@ -29,6 +29,8 @@
       --ok: #10b981;
       --ok-light: #d1fae5;
       --hold: #f59e0b;
+      --fund-color: #8b5cf6;
+      --fund-light: rgba(139, 92, 246, 0.15);
       --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
       --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
       --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
@@ -60,6 +62,8 @@
       --ok: #34d399;
       --ok-light: #064e3b;
       --hold: #fbbf24;
+      --fund-color: #a78bfa;
+      --fund-light: rgba(167, 139, 250, 0.15);
       --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
       --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.4);
       --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
@@ -191,7 +195,7 @@
       background: var(--surface);
       box-shadow: 2px 0 6px rgba(0, 0, 0, 0.05);
       min-width: 140px;
-      max-width: 180px;
+      max-width: 200px;
       padding: 8px 6px !important;
     }
     thead .sticky-col { z-index: 4; background: var(--surface-alt); }
@@ -237,13 +241,75 @@
       border-radius: 3px;
     }
 
+    /* Asset-type ikon (aksje vs fond) */
+    .asset-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      margin-left: 2px;
+      margin-right: 4px;
+      vertical-align: middle;
+      border-radius: 3px;
+      cursor: help;
+      transition: transform 0.15s ease;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .asset-icon:hover { transform: scale(1.3); }
+    .asset-icon.stock {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--ok);
+    }
+    .asset-icon.fund {
+      background: var(--fund-light);
+      color: var(--fund-color);
+    }
+    .asset-icon svg {
+      width: 11px;
+      height: 11px;
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+      stroke: currentColor;
+    }
+    .asset-icon[data-tip]:hover::after {
+      content: attr(data-tip);
+      position: absolute;
+      bottom: calc(100% + 6px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--text);
+      color: var(--surface);
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      font-weight: 500;
+      white-space: nowrap;
+      z-index: 10;
+      pointer-events: none;
+    }
+    .asset-icon[data-tip]:hover::before {
+      content: '';
+      position: absolute;
+      bottom: calc(100% + 2px);
+      left: 50%;
+      transform: translateX(-50%);
+      border: 4px solid transparent;
+      border-top-color: var(--text);
+      z-index: 10;
+      pointer-events: none;
+    }
+
     /* Anbefalings-indikator (farget prikk) */
     .rec-dot {
       display: inline-block;
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      margin-left: 6px;
+      margin-left: 5px;
       vertical-align: middle;
       position: relative;
       cursor: help;
@@ -263,8 +329,6 @@
       background: var(--danger);
       box-shadow: 0 0 0 2px var(--danger-light);
     }
-
-    /* Tooltip for prikkene */
     .rec-dot[data-tip]:hover::after {
       content: attr(data-tip);
       position: absolute;
@@ -462,7 +526,7 @@
 
       .sticky-col {
         min-width: 110px !important;
-        max-width: 140px !important;
+        max-width: 150px !important;
         padding: 6px 4px !important;
       }
       .drag-handle { font-size: 0.75rem !important; }
@@ -590,10 +654,12 @@
         </table>
       </div>
       <div class="rec-legend">
-        <span class="rec-legend-item"><span class="rec-legend-dot buy"></span>Kjøp / Sterk kjøp</span>
+        <span class="rec-legend-item"><span class="asset-icon stock" style="margin:0;"></span>Aksje</span>
+        <span class="rec-legend-item"><span class="asset-icon fund" style="margin:0;"></span>Fond</span>
+        <span class="rec-legend-item"><span class="rec-legend-dot buy"></span>Kjøp</span>
         <span class="rec-legend-item"><span class="rec-legend-dot hold"></span>Hold</span>
         <span class="rec-legend-item"><span class="rec-legend-dot sell"></span>Selg</span>
-        <span style="margin-left:auto;opacity:0.7;">💡 Hover prikken for detaljer</span>
+        <span style="margin-left:auto;opacity:0.7;">💡 Hover for detaljer</span>
       </div>
     </div>
 
@@ -716,6 +782,12 @@
       "PROT.OL": { "symbol": "PROT.OL", "price": 524.5, "currency": "NOK" }
     };
 
+    // SVG-ikoner for aksje og fond
+    const ASSET_ICONS = {
+      stock: `<svg viewBox="0 0 24 24"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="17 7 21 7 21 11"/></svg>`,
+      fund: `<svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>`
+    };
+
     let state = {
       schemaVersion: SCHEMA_VERSION, scenario: 1, ownerFilter: "Alle",
       holdings: [], funds: [], fundDeposits: [], quotes: {},
@@ -729,7 +801,7 @@
     function fmtChangeNOK(n) { if (n === null || n === undefined || Number.isNaN(n)) return "–"; const sign = n > 0 ? "+" : ""; return sign + new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(n) + " kr"; }
     function fmtChangePct(n) { if (n === null || n === undefined || Number.isNaN(n)) return "–"; const sign = n > 0 ? "+" : ""; return sign + new Intl.NumberFormat("nb-NO", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n) + " %"; }
 
-    // Hjelpefunksjon: generer farget prikk for anbefaling
+    // Hjelpefunksjon: farget prikk for anbefaling
     function getRecDot(rec) {
       if (!rec || rec === "Ingen") return "";
       const map = {
@@ -741,6 +813,14 @@
       const info = map[rec];
       if (!info) return "";
       return `<span class="rec-dot ${info.cls}" data-tip="${info.tip}" aria-label="${rec}"></span>`;
+    }
+
+    // Hjelpefunksjon: ikon for aksje/fond
+    function getAssetIcon(type) {
+      if (type === "fund") {
+        return `<span class="asset-icon fund" data-tip="Fond" aria-label="Fond">${ASSET_ICONS.fund}</span>`;
+      }
+      return `<span class="asset-icon stock" data-tip="Aksje" aria-label="Aksje">${ASSET_ICONS.stock}</span>`;
     }
 
     function loadState() {
@@ -1183,7 +1263,7 @@
         };
         const tr = document.createElement("tr");
         tr.innerHTML = `
-          <td><div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;"><strong>${h.name}${getRecDot(h.recommendation)}</strong><span style="font-size:0.8rem;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;">${price !== null ? fmtPrice(price) : "–"}</span></div><div style="font-size:0.75rem;color:var(--muted);">${h.symbol}</div></td>
+          <td><div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;"><strong>${getAssetIcon("stock")}${h.name}${getRecDot(h.recommendation)}</strong><span style="font-size:0.8rem;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;">${price !== null ? fmtPrice(price) : "–"}</span></div><div style="font-size:0.75rem;color:var(--muted);">${h.symbol}</div></td>
           <td><span class="badge badge-${h.owner.toLowerCase()}">${h.owner}</span></td>
           <td class="num">${val !== null ? fmtNOK(val) : "–"}</td>
           ${cellHtml("day")}${cellHtml("week")}${cellHtml("month")}${cellHtml("m3")}${cellHtml("m6")}${cellHtml("year")}
@@ -1221,7 +1301,7 @@
         };
         const tr = document.createElement("tr");
         tr.innerHTML = `
-          <td><div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;"><strong>${g.name}</strong><span style="font-size:0.8rem;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;">${price !== null ? fmtPrice(price) : "–"}</span></div><div style="font-size:0.75rem;color:var(--muted);">Fond${g.symbol ? " · " + g.symbol : ""}</div></td>
+          <td><div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;"><strong>${getAssetIcon("fund")}${g.name}</strong><span style="font-size:0.8rem;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;">${price !== null ? fmtPrice(price) : "–"}</span></div><div style="font-size:0.75rem;color:var(--muted);">Fond${g.symbol ? " · " + g.symbol : ""}</div></td>
           <td>${ownersHtml}</td>
           <td class="num">${valuesHtml}</td>
           ${fundCellHtml("day")}${fundCellHtml("week")}${fundCellHtml("month")}${fundCellHtml("m3")}${fundCellHtml("m6")}${fundCellHtml("year")}
@@ -1287,7 +1367,7 @@
           return `<span class="${cls}" onclick="toggleMonth('${h.id}', ${m})">${label}</span>`;
         }).join("");
         tr.innerHTML = `
-          <td><strong>${h.name}${getRecDot(h.recommendation)}</strong><div class="ticker-text">${h.symbol}</div></td>
+          <td><strong>${getAssetIcon("stock")}${h.name}${getRecDot(h.recommendation)}</strong><div class="ticker-text">${h.symbol}</div></td>
           <td><select onchange="updateField('${h.id}', 'owner', this.value)" style="min-width:100px;"><option value="Kenneth" ${h.owner === "Kenneth" ? "selected" : ""}>Kenneth</option><option value="Marielle" ${h.owner === "Marielle" ? "selected" : ""}>Marielle</option><option value="Ufordelt" ${h.owner === "Ufordelt" ? "selected" : ""}>Ufordelt</option></select></td>
           <td class="num"><input type="number" min="0" step="1" value="${h.shares}" style="width:76px;text-align:right;" onchange="updateField('${h.id}', 'shares', this.value)" /></td>
           <td class="num"><input type="number" min="0" step="0.01" value="${h.dividendPerShare}" style="width:82px;text-align:right;" onchange="updateField('${h.id}', 'dividendPerShare', this.value)" /></td>
@@ -1717,7 +1797,7 @@
           const tr = document.createElement("tr");
           tr.dataset.rowIdx = String(idx);
           const moveBtns = `<span class="row-move-btns"><button type="button" ${idx === 0 ? "disabled" : ""} onclick="moveTableRow('holdings', state.holdingsOrder.indexOf('${h.id}'), state.holdingsOrder.indexOf('${h.id}')-1)">↑</button><button type="button" ${idx === list.length - 1 ? "disabled" : ""} onclick="moveTableRow('holdings', state.holdingsOrder.indexOf('${h.id}'), state.holdingsOrder.indexOf('${h.id}')+1)">↓</button></span>`;
-          tr.innerHTML = `<td class="sticky-col"><span class="drag-handle" title="Dra for å flytte">⋮⋮</span>${moveBtns}<strong>${h.name}${getRecDot(h.recommendation)}</strong><div class="ticker-text">${h.symbol}</div></td>` + hCols.map(c => cells[c] || "").join("");
+          tr.innerHTML = `<td class="sticky-col"><span class="drag-handle" title="Dra for å flytte">⋮⋮</span>${moveBtns}<strong>${getAssetIcon("stock")}${h.name}${getRecDot(h.recommendation)}</strong><div class="ticker-text">${h.symbol}</div></td>` + hCols.map(c => cells[c] || "").join("");
           hBody.appendChild(tr);
         });
         attachDragHandlers(hBody, "holdings", rowKeys);
@@ -1755,6 +1835,7 @@
           perfRows.push({
             key: `stock:${h.id}`, name: h.name, sub: h.symbol, price,
             recDot: getRecDot(h.recommendation),
+            assetIcon: getAssetIcon("stock"),
             cells: {
               owner: `<td><span class="badge badge-${h.owner.toLowerCase()}">${h.owner}</span></td>`,
               value: `<td class="num">${val !== null ? fmtNOK(val) : "–"}</td>`,
@@ -1794,6 +1875,7 @@
           };
           perfRows.push({
             key: `fund:${g.symbol || g.name}`, name: g.name, sub: `Fond${g.symbol ? " · " + g.symbol : ""}`, price, recDot: "",
+            assetIcon: getAssetIcon("fund"),
             cells: {
               owner: `<td>${ownersHtml}</td>`,
               value: `<td class="num">${valuesHtml}</td>`,
@@ -1815,7 +1897,7 @@
           const tr = document.createElement("tr");
           tr.dataset.rowIdx = String(idx);
           const moveBtns = `<span class="row-move-btns"><button type="button" ${idx === 0 ? "disabled" : ""} onclick="moveTableRow('perf', ${idx}, ${idx}-1)">↑</button><button type="button" ${idx === perfRows.length - 1 ? "disabled" : ""} onclick="moveTableRow('perf', ${idx}, ${idx}+1)">↓</button></span>`;
-          tr.innerHTML = `<td class="sticky-col"><span class="drag-handle" title="Dra for å flytte">⋮⋮</span>${moveBtns}<div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;"><strong>${r.name}${r.recDot || ""}</strong><span style="font-size:0.8rem;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;">${r.price !== null ? fmtPrice(r.price) : "–"}</span></div><div class="ticker-text">${r.sub}</div></td>` + pCols.map(c => r.cells[c] || "").join("");
+          tr.innerHTML = `<td class="sticky-col"><span class="drag-handle" title="Dra for å flytte">⋮⋮</span>${moveBtns}<div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;"><strong>${r.assetIcon || ""}${r.name}${r.recDot || ""}</strong><span style="font-size:0.8rem;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;">${r.price !== null ? fmtPrice(r.price) : "–"}</span></div><div class="ticker-text">${r.sub}</div></td>` + pCols.map(c => r.cells[c] || "").join("");
           pBody.appendChild(tr);
         });
         attachDragHandlers(pBody, "perf", pKeys);

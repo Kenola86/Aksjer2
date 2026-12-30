@@ -85,7 +85,7 @@
     .status-dot.sync { background: #ca8a04; animation: pulse 1.5s infinite; }
     @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.4; } 100% { opacity: 1; } }
 
-    .perf-overview-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .perf-overview-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
     .perf-person-card { background: var(--surface-alt); border-radius: 8px; padding: 16px; border: 1px solid var(--border); }
     .perf-person-card h3 { margin: 0 0 12px 0; font-size: 1rem; color: var(--text); }
     .perf-stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
@@ -94,7 +94,7 @@
     .perf-stat-value { font-size: 0.9rem; font-weight: 700; }
     .perf-stat-sub { font-size: 0.7rem; font-weight: 500; }
 
-    /* NYTT: Mobilvennlig fond-kort layout */
+    /* Mobilvennlig fond-kort layout */
     .fund-cards { display: none; }
     .fund-card { background: var(--surface-alt); border-radius: 8px; padding: 12px; margin-bottom: 12px; border: 1px solid var(--border); }
     .fund-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
@@ -285,18 +285,19 @@
   <div id="toast" class="toast">✅ Endringer lagret</div>
 
   <script>
-    const STORAGE_KEY = "aksjer_oversikt_v4";
+    // Endret til v5 for å tvinge frem ny cache og nye defaults
+    const STORAGE_KEY = "aksjer_oversikt_v5"; 
     const MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Des"];
     const TAX_RATE = 0.3784;
 
     const DEFAULT_HOLDINGS = [
-      { id: "dnb-u", symbol: "DNB.OL", name: "DNB Bank", owner: "Marielle", account: "ASK", taxType: "utbytte", shares: 156, avgPrice: 0, dividendPerShare: 16.75, months: [4] },
-      { id: "bnor-u", symbol: "BNOR.OL", name: "BlueNord", owner: "Marielle", account: "ASK", taxType: "utbytte", shares: 36, avgPrice: 0, dividendPerShare: 145.83, months: [2, 5, 8, 11] },
-      { id: "pen-u", symbol: "PEN.OL", name: "Panoro Energy", owner: "Kenneth", account: "ASK", taxType: "innbetalt", shares: 814, avgPrice: 0, dividendPerShare: 2.5, months: [3, 6, 9, 12] },
-      { id: "enh-u", symbol: "ENH.OL", name: "Sed Energy", owner: "Kenneth", account: "ASK", taxType: "utbytte", shares: 4067, avgPrice: 0, dividendPerShare: 1.2, months: [2, 5, 8, 12] },
-      { id: "prot-u", symbol: "PROT.OL", name: "Protector Forsikring ASA", owner: "Kenneth", account: "ASK", taxType: "utbytte", shares: 21, avgPrice: 0, dividendPerShare: 22, months: [2, 4, 7, 10] },
-      { id: "tel-u", symbol: "TEL.OL", name: "Telenor", owner: "Marielle", account: "ASK", taxType: "utbytte", shares: 67, avgPrice: 0, dividendPerShare: 4.7, months: [4] },
-      { id: "epr-u", symbol: "EPR.OL", name: "Europris ASA", owner: "Kenneth", account: "ASK", taxType: "utbytte", shares: 124, avgPrice: 0, dividendPerShare: 3.75, months: [4] }
+      { id: "dnb", symbol: "DNB.OL", name: "DNB Bank", owner: "Marielle", account: "ASK", taxType: "utbytte", shares: 156, avgPrice: 0, dividendPerShare: 16.75, months: [4] },
+      { id: "bnor", symbol: "BNOR.OL", name: "BlueNord", owner: "Marielle", account: "ASK", taxType: "utbytte", shares: 36, avgPrice: 0, dividendPerShare: 145.83, months: [2, 5, 8, 11] },
+      { id: "pen", symbol: "PEN.OL", name: "Panoro Energy", owner: "Kenneth", account: "ASK", taxType: "innbetalt", shares: 814, avgPrice: 0, dividendPerShare: 2.5, months: [3, 6, 9, 12] },
+      { id: "enh", symbol: "ENH.OL", name: "Sed Energy", owner: "Kenneth", account: "ASK", taxType: "utbytte", shares: 4067, avgPrice: 0, dividendPerShare: 1.2, months: [2, 5, 8, 12] },
+      { id: "prot", symbol: "PROT.OL", name: "Protector Forsikring ASA", owner: "Kenneth", account: "ASK", taxType: "utbytte", shares: 21, avgPrice: 0, dividendPerShare: 22, months: [2, 4, 7, 10] },
+      { id: "tel", symbol: "TEL.OL", name: "Telenor", owner: "Marielle", account: "ASK", taxType: "utbytte", shares: 67, avgPrice: 0, dividendPerShare: 4.7, months: [4] },
+      { id: "epr", symbol: "EPR.OL", name: "Europris ASA", owner: "Kenneth", account: "ASK", taxType: "utbytte", shares: 124, avgPrice: 0, dividendPerShare: 3.75, months: [4] }
     ];
 
     const DEFAULT_FUNDS = [
@@ -444,7 +445,6 @@
       });
     }
 
-    // OPPDATERT: Inkluderer nå Fond som egen kategori
     function renderPerformanceOverview() {
       const periods = ['day', 'week', 'month', 'year'];
       const periodLabels = { day: 'I dag', week: 'Uke', month: 'Måned', year: 'År' };
@@ -456,7 +456,6 @@
         periods.forEach(p => data[c][p] = { start: 0, end: 0 });
       });
 
-      // Beregn aksjer
       state.holdings.forEach(h => {
         const q = state.quotes[h.symbol];
         if (!q || typeof q.price !== 'number') return;
@@ -476,12 +475,10 @@
         });
       });
 
-      // Beregn fond (legges til Total og Fond-kategori)
       state.funds.forEach(f => {
         const q = state.quotes[f.symbol];
         if (!q) return;
         
-        // Nåværende verdi basert på årsavkastning (beste tilgjengelige data)
         const yearPerf = q.perf?.year?.changePct || 0;
         const currentValue = f.invested * (1 + yearPerf / 100);
 
@@ -707,7 +704,6 @@
       saveLocal(); scheduleCloudSave(); render();
     }
 
-    // NYTT: Oppdater innskudd i fond
     function updateFundInvested(id) {
       const f = state.funds.find(x => x.id === id);
       if (!f) return;
@@ -748,7 +744,6 @@
         const q = state.quotes[f.symbol];
         const perf = q?.perf || {};
         
-        // Beregn nåværende verdi basert på årsavkastning
         const yearPerf = perf.year?.changePct || 0;
         const currentValue = f.invested * (1 + yearPerf / 100);
         const totalReturn = currentValue - f.invested;
@@ -756,7 +751,6 @@
         const returnClass = totalReturn >= 0 ? 'pos' : 'neg';
         const returnSign = totalReturn > 0 ? '+' : '';
 
-        // Desktop tabell
         if (body) {
           const tr = document.createElement("tr");
           tr.innerHTML = `
@@ -773,7 +767,6 @@
           body.appendChild(tr);
         }
 
-        // Mobil kort
         if (cardsContainer) {
           const card = document.createElement("div");
           card.className = "fund-card";
@@ -805,7 +798,7 @@
               </div>
             </div>
             <div class="fund-card-actions">
-              <button class="sm" onclick="updateFundInvested('${f.id}')">Oppdater innskudd</button>
+              <button class="sm primary" onclick="updateFundInvested('${f.id}')">Oppdater innskudd</button>
             </div>
           `;
           cardsContainer.appendChild(card);

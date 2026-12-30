@@ -55,7 +55,6 @@
     .banner.visible { display: flex; animation: slideDown 0.3s ease; }
     @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* 3 KPI-kort layout */
     .grid-kpi { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
     @media (max-width: 900px) { .grid-kpi { grid-template-columns: repeat(2, 1fr); } }
     @media (max-width: 480px) { .grid-kpi { grid-template-columns: 1fr; } }
@@ -138,32 +137,33 @@
     .owner-dot.m { background: var(--marielle); }
     .owner-dot.u { background: var(--ufordelt); }
 
+    /* Quick Stats */
+    .quick-stats-filters { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; align-items: center; }
+    .quick-stats-select { padding: 7px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text); font-size: 0.85rem; font-weight: 500; cursor: pointer; transition: all 0.15s ease; }
+    .quick-stats-select:hover { border-color: var(--primary); }
+    .quick-stats-select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
+    .quick-stats-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 12px; }
+    @media (max-width: 768px) { .quick-stats-row { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 480px) { .quick-stats-row { grid-template-columns: repeat(2, 1fr); } }
+    .quick-stat-box { background: var(--surface-alt); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 8px; text-align: center; transition: all 0.15s ease; }
+    .quick-stat-box:hover { border-color: var(--primary); box-shadow: var(--shadow-sm); }
+    .quick-stat-period { font-size: 0.7rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+    .quick-stat-pct { font-size: 1.05rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; }
+    .quick-stat-kr { font-size: 0.72rem; color: var(--muted); font-variant-numeric: tabular-nums; margin-top: 2px; }
+    .quick-stat-box.pos .quick-stat-pct { color: var(--ok); }
+    .quick-stat-box.neg .quick-stat-pct { color: var(--danger); }
+    .quick-stat-box.neutral .quick-stat-pct { color: var(--muted); }
+
     /* Måned-detalj panel */
-    .monthly-detail-panel {
-      display: none; margin-top: 16px; padding: 16px;
-      background: var(--surface-alt); border: 1px solid var(--border);
-      border-radius: var(--radius-lg); animation: panelIn 0.2s ease;
-    }
+    .monthly-detail-panel { display: none; margin-top: 16px; padding: 16px; background: var(--surface-alt); border: 1px solid var(--border); border-radius: var(--radius-lg); animation: panelIn 0.2s ease; }
     .monthly-detail-panel.visible { display: block; }
-    .monthly-detail-panel-header {
-      display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
-      flex-wrap: wrap; gap: 8px;
-    }
+    .monthly-detail-panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 8px; }
     .monthly-detail-panel-title { font-size: 1.1rem; font-weight: 700; color: var(--text); }
     .monthly-detail-panel-total { font-size: 1.1rem; font-weight: 700; color: var(--primary); font-variant-numeric: tabular-nums; }
-    .monthly-detail-panel-close {
-      background: none; border: 1px solid var(--border); padding: 4px 10px;
-      border-radius: var(--radius); font-size: 0.8rem; color: var(--muted);
-      cursor: pointer; transition: all 0.15s ease;
-    }
+    .monthly-detail-panel-close { background: none; border: 1px solid var(--border); padding: 4px 10px; border-radius: var(--radius); font-size: 0.8rem; color: var(--muted); cursor: pointer; transition: all 0.15s ease; }
     .monthly-detail-panel-close:hover { background: var(--surface); color: var(--text); border-color: var(--primary); }
     .monthly-detail-list { display: flex; flex-direction: column; gap: 6px; }
-    .monthly-detail-item {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      padding: 8px 10px; background: var(--surface); border-radius: var(--radius);
-      border: 1px solid var(--border); transition: all 0.1s ease;
-    }
+    .monthly-detail-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px; background: var(--surface); border-radius: var(--radius); border: 1px solid var(--border); transition: all 0.1s ease; }
     .monthly-detail-item:hover { border-color: var(--primary); box-shadow: var(--shadow-sm); }
     .monthly-detail-item-info { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
     .monthly-detail-item-name { font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -171,7 +171,6 @@
     .monthly-detail-item-amount { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text); white-space: nowrap; }
     .monthly-detail-empty { text-align: center; padding: 20px; color: var(--muted); font-style: italic; }
 
-    /* Søyle-klikk */
     .bar-col { cursor: pointer; }
     .bar-col.selected .bar-stack { outline: 2px solid var(--primary); outline-offset: 2px; }
     .bar-col:hover .bar-total { color: var(--primary); font-weight: 700; }
@@ -195,14 +194,7 @@
     .bar-label { font-size: 0.75rem; color: var(--muted); margin-top: 8px; font-weight: 600; }
     .legend { display: flex; gap: 20px; font-size: 0.85rem; margin-top: 16px; flex-wrap: wrap; justify-content: center; }
     .dot { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: middle; }
-    .perf-rows { display: flex; flex-direction: column; gap: 16px; margin-bottom: 16px; }
-    .perf-row-section { display: flex; flex-direction: column; gap: 10px; }
-    .perf-row-label { font-size: 0.8rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
-    .perf-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
-    .perf-box { background: var(--surface-alt); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; transition: all 0.15s ease; }
-    .perf-box:hover { border-color: var(--primary); box-shadow: var(--shadow-sm); }
-    .perf-title { font-size: 0.85rem; color: var(--muted); font-weight: 600; margin-bottom: 8px; }
-    .perf-row { display: flex; justify-content: space-between; font-size: 0.875rem; padding: 3px 0; }
+    .perf-row-label { font-size: 0.8rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
     .perf-cell { white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 500; }
     .perf-sub { display: block; font-size: 0.75rem; color: var(--muted); font-weight: 400; }
     .pos { color: var(--ok); }
@@ -256,7 +248,6 @@
       .chart { gap: 4px; height: 200px; }
       .bar-label { font-size: 0.7rem; }
       .bar-total { font-size: 0.65rem; }
-      .perf-grid { grid-template-columns: 1fr; }
       th, td { padding: 10px 8px; font-size: 0.85rem; }
       .controls-row { flex-direction: column; align-items: stretch; }
       .slider-box { width: 100%; }
@@ -302,7 +293,7 @@
       <button class="sm" onclick="setOwnerFilter('Ufordelt')">Vis ufordelte</button>
     </div>
 
-    <!-- KPI-kort (ny rekkefølge: Endring → Verdi → Utbytte) -->
+    <!-- KPI-kort -->
     <div class="grid-kpi">
       <div class="card kpi-card">
         <span class="kpi-icon">📈</span>
@@ -324,13 +315,26 @@
       </div>
     </div>
 
-    <!-- Porteføljeutvikling -->
+    <!-- Porteføljeutvikling med Quick Stats -->
     <div class="card">
       <div class="section-header">
         <h2>📈 Porteføljeutvikling</h2>
         <span class="subtitle">Dag, uke, måned, 3 mnd, 6 mnd og 1 år</span>
       </div>
-      <div id="perfSummaryGrid" class="perf-rows"></div>
+      <div class="quick-stats-filters">
+        <select id="qsType" class="quick-stats-select" onchange="renderQuickStats()">
+          <option value="total">Totalt (aksjer + fond)</option>
+          <option value="stocks">Aksjer</option>
+          <option value="funds">Fond</option>
+        </select>
+        <select id="qsOwner" class="quick-stats-select" onchange="renderQuickStats()">
+          <option value="Alle">Alle eiere</option>
+          <option value="Kenneth">Kenneth</option>
+          <option value="Marielle">Marielle</option>
+          <option value="Ufordelt">Ufordelt</option>
+        </select>
+      </div>
+      <div id="quickStatsRow" class="quick-stats-row"></div>
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
         <div id="perfToolbar" class="table-toolbar"></div>
       </div>
@@ -364,7 +368,7 @@
       </div>
     </div>
 
-    <!-- Utbytte-scenario + filter (flyttet hit) -->
+    <!-- Utbytte-scenario + filter -->
     <div class="card">
       <div class="controls-row">
         <div class="slider-box">
@@ -383,7 +387,7 @@
       <div class="error-list" id="quoteErrors"></div>
     </div>
 
-    <!-- Forventet utbytte per måned (flyttet hit) -->
+    <!-- Forventet utbytte per måned -->
     <div class="card">
       <div class="section-header">
         <h2>📅 Forventet samlet utbytte per måned i 2027</h2>
@@ -947,14 +951,17 @@
       renderDepositHistory();
     }
 
-    function renderPerformance() {
-      const grid = document.getElementById("perfSummaryGrid");
-      const tbody = document.getElementById("perfTableBody");
-      if (!grid || !tbody) return;
+    // Quick Stats – erstatter de 12 store kortene
+    function renderQuickStats() {
+      const row = document.getElementById("quickStatsRow");
+      if (!row) return;
+
+      const type = document.getElementById("qsType")?.value || "total";
+      const owner = document.getElementById("qsOwner")?.value || "Alle";
 
       const owners = ["Totalt", "Kenneth", "Marielle", "Ufordelt"];
       const periods = ["day", "week", "month", "m3", "m6", "year"];
-      const periodLabels = { day: "1 dag", week: "1 uke", month: "1 måned", m3: "3 mnd", m6: "6 mnd", year: "1 år" };
+      const periodLabels = { day: "1 dag", week: "1 uke", month: "1 mnd", m3: "3 mnd", m6: "6 mnd", year: "1 år" };
 
       const makeBucketMap = () => {
         const m = {};
@@ -1018,56 +1025,39 @@
         });
       });
 
-      const totDay = totalAgg["Totalt"].day;
-      const dayPct = totDay.ref > 0 ? (totDay.diff / totDay.ref) * 100 : null;
-      const kpiDay = document.getElementById("kpiDayChange");
-      const kpiPeriod = document.getElementById("kpiPeriodChange");
-      if (kpiDay) {
-        if (dayPct !== null) {
-          kpiDay.textContent = `${fmtChangePct(dayPct)} (${fmtChangeNOK(totDay.diff)})`;
-          kpiDay.className = `kpi-value ${totDay.diff >= 0 ? "pos" : "neg"}`;
-        } else { kpiDay.textContent = "–"; kpiDay.className = "kpi-value"; }
-      }
-      if (kpiPeriod) {
-        const w = totalAgg["Totalt"].week;
-        const m = totalAgg["Totalt"].month;
-        const wStr = w.ref > 0 ? `${fmtChangePct((w.diff / w.ref) * 100)} (${fmtChangeNOK(w.diff)})` : "–";
-        const mStr = m.ref > 0 ? `${fmtChangePct((m.diff / m.ref) * 100)} (${fmtChangeNOK(m.diff)})` : "–";
-        kpiPeriod.textContent = `1 uke: ${wStr} · 1 mnd: ${mStr}`;
-      }
+      const map = type === "stocks" ? stocksAgg : type === "funds" ? fundsAgg : totalAgg;
+      const ownerKey = owner === "Alle" ? "Totalt" : owner;
+      const data = map[ownerKey];
+      if (!data) { row.innerHTML = ""; return; }
 
-      const buildRowSection = (label, map, titlePrefix) => {
-        const section = document.createElement("div");
-        section.className = "perf-row-section";
-        const heading = document.createElement("div");
-        heading.className = "perf-row-label";
-        heading.textContent = label;
-        section.appendChild(heading);
-        const rowGrid = document.createElement("div");
-        rowGrid.className = "perf-grid";
-        owners.forEach(o => {
-          if (o === "Ufordelt" && map[o].value === 0) return;
-          const box = document.createElement("div");
-          box.className = "perf-box";
-          const cardTitle = o === "Totalt" ? `${titlePrefix} · ${fmtNOK(map[o].value)}` : `${o} · ${fmtNOK(map[o].value)}`;
-          const rowsHtml = periods.map(p => {
-            const ref = map[o][p].ref;
-            const diff = map[o][p].diff;
-            const pct = ref > 0 ? (diff / ref) * 100 : null;
-            const cls = pct === null ? "" : (diff >= 0 ? "pos" : "neg");
-            return `<div class="perf-row"><span>${periodLabels[p]}</span><span class="${cls}"><strong>${pct !== null ? fmtChangePct(pct) : "–"}</strong> (${ref > 0 ? fmtChangeNOK(diff) : "–"})</span></div>`;
-          }).join("");
-          box.innerHTML = `<div class="perf-title">${cardTitle}</div>${rowsHtml}`;
-          rowGrid.appendChild(box);
-        });
-        section.appendChild(rowGrid);
-        return section;
+      row.innerHTML = periods.map(p => {
+        const ref = data[p].ref;
+        const diff = data[p].diff;
+        const pct = ref > 0 ? (diff / ref) * 100 : null;
+        const cls = pct === null ? "neutral" : (diff >= 0 ? "pos" : "neg");
+        const pctStr = pct !== null ? fmtChangePct(pct) : "–";
+        const krStr = ref > 0 ? fmtChangeNOK(diff) : "–";
+        return `
+          <div class="quick-stat-box ${cls}">
+            <div class="quick-stat-period">${periodLabels[p]}</div>
+            <div class="quick-stat-pct">${pctStr}</div>
+            <div class="quick-stat-kr">${krStr}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // Forenklet – bygger kun tabellen (quick-stats tar oversikten)
+    function renderPerformance() {
+      const tbody = document.getElementById("perfTableBody");
+      if (!tbody) return;
+
+      const getRef = (q, p) => {
+        const r = q?.perf?.[p]?.refPrice;
+        if (typeof r === "number" && r > 0) return r;
+        if (p === "day" && typeof q?.previousClose === "number" && q.previousClose > 0) return q.previousClose;
+        return null;
       };
-
-      grid.innerHTML = "";
-      grid.appendChild(buildRowSection("Aksjer", stocksAgg, "Totalt aksjer"));
-      grid.appendChild(buildRowSection("Fond", fundsAgg, "Totalt fond"));
-      grid.appendChild(buildRowSection("Totalt (aksjer + fond)", totalAgg, "Totalt begge"));
 
       const filtered = state.ownerFilter === "Alle" ? state.holdings : state.holdings.filter(h => h.owner === state.ownerFilter);
       tbody.innerHTML = "";
@@ -1206,6 +1196,7 @@
       });
 
       renderMonthlyDetail();
+      renderQuickStats();
       renderFunds();
       renderPerformance();
       if (state.quotesUpdatedAt) {

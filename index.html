@@ -408,6 +408,11 @@
         <div class="kpi-sub" id="kpiYield">Direkteavkastning: –</div>
       </div>
       <div class="card">
+        <div class="kpi-label">Endring i dag (aksjer + fond)</div>
+        <div class="kpi-value" id="kpiDayChange">–</div>
+        <div class="kpi-sub" id="kpiPeriodChange">1 uke: – · 1 mnd: –</div>
+      </div>
+      <div class="card">
         <div class="kpi-label">Antall aksjer / poster</div>
         <div class="kpi-value" id="kpiShares">–</div>
         <div class="kpi-sub" id="kpiSplit">Kenneth / Marielle</div>
@@ -1094,7 +1099,7 @@
       const tbody = document.getElementById("perfTableBody");
       if (!grid || !tbody) return;
 
-      const buckets = ["Totalt", "Kenneth", "Marielle", "Ufordelt"];
+      const buckets = ["Totalt (aksjer + fond)", "Totalt aksjer", "Totalt fond", "Kenneth", "Marielle", "Ufordelt"];
       const periods = ["day", "week", "month", "m3", "m6", "year"];
       const periodLabels = { day: "1 dag", week: "1 uke", month: "1 måned", m3: "3 mnd", m6: "6 mnd", year: "1 år" };
 
@@ -1111,12 +1116,12 @@
         const q = state.quotes[h.symbol];
         if (!q || typeof q.price !== "number") return;
         const val = h.shares * q.price;
-        const owners = ["Totalt", h.owner];
+        const owners = ["Totalt (aksjer + fond)", "Totalt aksjer", h.owner];
         owners.forEach(o => {
           if (!agg[o]) return;
           agg[o].value += val;
           periods.forEach(p => {
-            const ref = q.perf?.[p]?.refPrice;
+            const ref = (typeof q?.perf?.[p]?.refPrice === 'number' && q.perf[p].refPrice > 0) ? q.perf[p].refPrice : ((p === 'day' && typeof q?.previousClose === 'number' && q.previousClose > 0) ? q.previousClose : null);
             if (typeof ref === "number" && ref > 0) {
               const refVal = h.shares * ref;
               agg[o][p].ref += refVal;
@@ -1130,7 +1135,7 @@
         const val = Number(f.amount) || 0;
         const q = f.symbol ? state.quotes[f.symbol] : null;
         const price = q && typeof q.price === "number" ? q.price : null;
-        const owners = ["Totalt", f.owner];
+        const owners = ["Totalt (aksjer + fond)", "Totalt fond", f.owner];
         owners.forEach(o => {
           if (!agg[o]) return;
           agg[o].value += val;
@@ -1147,6 +1152,29 @@
           }
         });
       });
+
+      const tot = agg["Totalt (aksjer + fond)"];
+      const dayRef = tot.day.ref;
+      const dayDiff = tot.day.diff;
+      const dayPct = dayRef > 0 ? (dayDiff / dayRef) * 100 : null;
+      const kpiDay = document.getElementById("kpiDayChange");
+      const kpiPeriod = document.getElementById("kpiPeriodChange");
+      if (kpiDay) {
+        if (dayPct !== null) {
+          kpiDay.textContent = `${fmtChangePct(dayPct)} (${fmtChangeNOK(dayDiff)})`;
+          kpiDay.className = `kpi-value ${dayDiff >= 0 ? "pos" : "neg"}`;
+        } else {
+          kpiDay.textContent = "–";
+          kpiDay.className = "kpi-value";
+        }
+      }
+      if (kpiPeriod) {
+        const wRef = tot.week.ref, wDiff = tot.week.diff;
+        const mRef = tot.month.ref, mDiff = tot.month.diff;
+        const wStr = wRef > 0 ? `${fmtChangePct((wDiff / wRef) * 100)} (${fmtChangeNOK(wDiff)})` : "–";
+        const mStr = mRef > 0 ? `${fmtChangePct((mDiff / mRef) * 100)} (${fmtChangeNOK(mDiff)})` : "–";
+        kpiPeriod.textContent = `1 uke: ${wStr} · 1 mnd: ${mStr}`;
+      }
 
       grid.innerHTML = "";
       buckets.forEach(b => {

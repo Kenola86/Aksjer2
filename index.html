@@ -187,7 +187,6 @@
     tbody tr:hover { background: var(--surface-alt); }
     tbody tr:last-child td { border-bottom: none; }
 
-    /* Kompakt første kolonne */
     .sticky-col {
       position: sticky !important;
       left: 0;
@@ -201,188 +200,121 @@
     thead .sticky-col { z-index: 4; background: var(--surface-alt); }
     [data-theme="dark"] .sticky-col { background: var(--surface); }
     [data-theme="dark"] thead .sticky-col { background: var(--surface-alt); }
+    .sticky-col strong { font-size: 0.82rem; display: inline; line-height: 1.2; }
+    .sticky-col .ticker-text { font-size: 0.68rem; color: var(--muted); opacity: 0.8; }
 
-    .sticky-col strong {
-      font-size: 0.82rem;
-      display: inline;
-      line-height: 1.2;
-    }
-    .sticky-col .ticker-text {
-      font-size: 0.68rem;
-      color: var(--muted);
-      opacity: 0.8;
-    }
-
-    .drag-handle {
-      cursor: grab;
-      user-select: none;
-      color: var(--muted);
-      margin-right: 4px;
-      font-size: 0.8rem;
-      opacity: 0.4;
-      transition: opacity 0.15s ease;
-    }
+    .drag-handle { cursor: grab; user-select: none; color: var(--muted); margin-right: 4px; font-size: 0.8rem; opacity: 0.4; transition: opacity 0.15s ease; }
     .drag-handle:hover { opacity: 1; }
     .drag-handle:active { cursor: grabbing; }
     tr.drag-over { outline: 2px solid var(--primary); outline-offset: -2px; }
-
-    .row-move-btns {
-      display: inline-flex;
-      flex-direction: column;
-      gap: 1px;
-      margin-right: 4px;
-      vertical-align: middle;
-    }
-    .row-move-btns button {
-      padding: 0 2px;
-      min-height: 16px;
-      line-height: 1;
-      font-size: 0.65rem;
-      border-radius: 3px;
-    }
+    .row-move-btns { display: inline-flex; flex-direction: column; gap: 1px; margin-right: 4px; vertical-align: middle; }
+    .row-move-btns button { padding: 0 2px; min-height: 16px; line-height: 1; font-size: 0.65rem; border-radius: 3px; }
 
     /* Asset-type ikon (aksje vs fond) */
     .asset-icon {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 16px;
-      height: 16px;
-      margin-left: 2px;
-      margin-right: 4px;
-      vertical-align: middle;
-      border-radius: 3px;
-      cursor: help;
-      transition: transform 0.15s ease;
-      position: relative;
-      flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 16px; height: 16px; margin-left: 2px; margin-right: 4px;
+      vertical-align: middle; border-radius: 3px; cursor: help;
+      transition: transform 0.15s ease; position: relative; flex-shrink: 0;
     }
     .asset-icon:hover { transform: scale(1.3); }
-    .asset-icon.stock {
-      background: rgba(16, 185, 129, 0.15);
-      color: var(--ok);
-    }
-    .asset-icon.fund {
-      background: var(--fund-light);
-      color: var(--fund-color);
-    }
-    .asset-icon svg {
-      width: 11px;
-      height: 11px;
-      stroke-width: 2.5;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      fill: none;
-      stroke: currentColor;
-    }
+    .asset-icon.stock { background: rgba(16, 185, 129, 0.15); color: var(--ok); }
+    .asset-icon.fund { background: var(--fund-light); color: var(--fund-color); }
+    .asset-icon svg { width: 11px; height: 11px; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; fill: none; stroke: currentColor; }
     .asset-icon[data-tip]:hover::after {
-      content: attr(data-tip);
-      position: absolute;
-      bottom: calc(100% + 6px);
-      left: 50%;
-      transform: translateX(-50%);
-      background: var(--text);
-      color: var(--surface);
-      padding: 4px 8px;
-      border-radius: 4px;
-      font-size: 0.7rem;
-      font-weight: 500;
-      white-space: nowrap;
-      z-index: 10;
-      pointer-events: none;
+      content: attr(data-tip); position: absolute; bottom: calc(100% + 6px); left: 50%;
+      transform: translateX(-50%); background: var(--text); color: var(--surface);
+      padding: 4px 8px; border-radius: 4px; font-size: 0.7rem; font-weight: 500;
+      white-space: nowrap; z-index: 10; pointer-events: none;
     }
     .asset-icon[data-tip]:hover::before {
-      content: '';
-      position: absolute;
-      bottom: calc(100% + 2px);
-      left: 50%;
-      transform: translateX(-50%);
-      border: 4px solid transparent;
-      border-top-color: var(--text);
-      z-index: 10;
-      pointer-events: none;
+      content: ''; position: absolute; bottom: calc(100% + 2px); left: 50%;
+      transform: translateX(-50%); border: 4px solid transparent; border-top-color: var(--text);
+      z-index: 10; pointer-events: none;
     }
 
     /* Anbefalings-indikator (farget prikk) */
     .rec-dot {
-      display: inline-block;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      margin-left: 5px;
-      vertical-align: middle;
-      position: relative;
-      cursor: help;
+      display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+      margin-left: 5px; vertical-align: middle; position: relative; cursor: help;
       transition: transform 0.15s ease;
     }
     .rec-dot:hover { transform: scale(1.4); }
-    .rec-dot.strong-buy,
-    .rec-dot.buy {
-      background: var(--ok);
-      box-shadow: 0 0 0 2px var(--ok-light);
-    }
-    .rec-dot.hold {
-      background: var(--hold);
-      box-shadow: 0 0 0 2px var(--warn-bg);
-    }
-    .rec-dot.sell {
-      background: var(--danger);
-      box-shadow: 0 0 0 2px var(--danger-light);
-    }
+    .rec-dot.strong-buy, .rec-dot.buy { background: var(--ok); box-shadow: 0 0 0 2px var(--ok-light); }
+    .rec-dot.hold { background: var(--hold); box-shadow: 0 0 0 2px var(--warn-bg); }
+    .rec-dot.sell { background: var(--danger); box-shadow: 0 0 0 2px var(--danger-light); }
     .rec-dot[data-tip]:hover::after {
-      content: attr(data-tip);
-      position: absolute;
-      bottom: calc(100% + 6px);
-      left: 50%;
-      transform: translateX(-50%);
-      background: var(--text);
-      color: var(--surface);
-      padding: 4px 8px;
-      border-radius: 4px;
-      font-size: 0.7rem;
-      font-weight: 500;
-      white-space: nowrap;
-      z-index: 10;
-      pointer-events: none;
+      content: attr(data-tip); position: absolute; bottom: calc(100% + 6px); left: 50%;
+      transform: translateX(-50%); background: var(--text); color: var(--surface);
+      padding: 4px 8px; border-radius: 4px; font-size: 0.7rem; font-weight: 500;
+      white-space: nowrap; z-index: 10; pointer-events: none;
     }
     .rec-dot[data-tip]:hover::before {
-      content: '';
-      position: absolute;
-      bottom: calc(100% + 2px);
-      left: 50%;
-      transform: translateX(-50%);
-      border: 4px solid transparent;
-      border-top-color: var(--text);
-      z-index: 10;
-      pointer-events: none;
+      content: ''; position: absolute; bottom: calc(100% + 2px); left: 50%;
+      transform: translateX(-50%); border: 4px solid transparent; border-top-color: var(--text);
+      z-index: 10; pointer-events: none;
     }
 
     /* Legend under tabell */
     .rec-legend {
-      display: flex;
-      gap: 16px;
-      padding: 10px 12px;
-      font-size: 0.75rem;
-      color: var(--muted);
-      background: var(--surface-alt);
-      border-radius: var(--radius);
-      margin-top: 10px;
-      flex-wrap: wrap;
-      align-items: center;
+      display: flex; gap: 16px; padding: 10px 12px; font-size: 0.75rem;
+      color: var(--muted); background: var(--surface-alt); border-radius: var(--radius);
+      margin-top: 10px; flex-wrap: wrap; align-items: center;
     }
-    .rec-legend-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .rec-legend-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-    }
+    .rec-legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .rec-legend-dot { width: 8px; height: 8px; border-radius: 50%; }
     .rec-legend-dot.buy { background: var(--ok); box-shadow: 0 0 0 2px var(--ok-light); }
     .rec-legend-dot.hold { background: var(--hold); box-shadow: 0 0 0 2px var(--warn-bg); }
     .rec-legend-dot.sell { background: var(--danger); box-shadow: 0 0 0 2px var(--danger-light); }
+
+    /* Månedlig utbytte-detalj grid */
+    .monthly-detail-grid {
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px;
+      margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border);
+    }
+    .month-card {
+      background: var(--surface-alt); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 10px; transition: all 0.15s ease;
+      min-height: 80px;
+    }
+    .month-card:hover { border-color: var(--primary); box-shadow: var(--shadow-sm); }
+    .month-card.has-dividend { border-left: 3px solid var(--primary); }
+    .month-card-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 6px; padding-bottom: 6px; border-bottom: 1px solid var(--border);
+    }
+    .month-card-name {
+      font-size: 0.78rem; font-weight: 700; color: var(--text);
+      text-transform: uppercase; letter-spacing: 0.05em;
+    }
+    .month-card-total {
+      font-size: 0.72rem; font-weight: 600; color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+    .month-card-list { display: flex; flex-direction: column; gap: 3px; }
+    .month-item {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 4px; font-size: 0.7rem; padding: 2px 4px; border-radius: 4px;
+      transition: background 0.1s ease; cursor: default;
+    }
+    .month-item:hover { background: var(--surface); }
+    .month-item-info { display: flex; align-items: center; gap: 4px; flex: 1; min-width: 0; }
+    .month-item-name {
+      font-weight: 500; color: var(--text); white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis;
+    }
+    .month-item-amount {
+      font-variant-numeric: tabular-nums; color: var(--muted);
+      font-weight: 600; white-space: nowrap; font-size: 0.68rem;
+    }
+    .month-item-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+    .month-item-dot.kenneth { background: var(--kenneth); }
+    .month-item-dot.marielle { background: var(--marielle); }
+    .month-item-dot.ufordelt { background: var(--ufordelt); }
+    .month-empty {
+      font-size: 0.68rem; color: var(--muted); font-style: italic;
+      text-align: center; padding: 8px 0; opacity: 0.6;
+    }
 
     .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
     .badge-kenneth { background: var(--kenneth-light); color: var(--kenneth); }
@@ -422,27 +354,21 @@
     .links-list a { color: var(--primary); text-decoration: none; font-weight: 500; transition: color 0.15s ease; }
     .links-list a:hover { color: var(--primary-hover); text-decoration: underline; }
 
-    .table-toolbar {
-      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
-      margin-bottom: 10px; padding: 0; background: transparent; border: none;
-      font-size: 0.85rem;
-    }
+    .table-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; padding: 0; background: transparent; border: none; font-size: 0.85rem; }
 
     .settings-btn {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 6px 12px; border-radius: var(--radius);
-      border: 1px solid var(--border); background: var(--surface);
-      color: var(--text); font-size: 0.82rem; font-weight: 500;
-      cursor: pointer; transition: all 0.15s ease;
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
+      border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface);
+      color: var(--text); font-size: 0.82rem; font-weight: 500; cursor: pointer;
+      transition: all 0.15s ease;
     }
     .settings-btn:hover { background: var(--surface-alt); border-color: var(--primary); }
     .settings-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
     .settings-panel {
-      display: none; position: absolute; z-index: 100;
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius-lg); box-shadow: var(--shadow-md);
-      padding: 14px; min-width: 280px; max-width: 420px;
+      display: none; position: absolute; z-index: 100; background: var(--surface);
+      border: 1px solid var(--border); border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md); padding: 14px; min-width: 280px; max-width: 420px;
       animation: panelIn 0.15s ease;
     }
     .settings-panel.open { display: block; }
@@ -453,40 +379,25 @@
       margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border);
     }
     .settings-panel-header strong { font-size: 0.88rem; font-weight: 700; }
-    .settings-panel-close {
-      background: none; border: none; padding: 2px 6px;
-      font-size: 1.1rem; cursor: pointer; color: var(--muted); line-height: 1;
-    }
+    .settings-panel-close { background: none; border: none; padding: 2px 6px; font-size: 1.1rem; cursor: pointer; color: var(--muted); line-height: 1; }
     .settings-panel-close:hover { color: var(--text); }
 
     .settings-row { margin-bottom: 12px; }
     .settings-row:last-child { margin-bottom: 0; }
-    .settings-row-label {
-      font-size: 0.75rem; color: var(--muted); font-weight: 600;
-      text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px;
-    }
-    .settings-select {
-      width: 100%; padding: 7px 9px; border: 1px solid var(--border);
-      border-radius: var(--radius); background: var(--surface-alt);
-      color: var(--text); font-size: 0.85rem;
-    }
+    .settings-row-label { font-size: 0.75rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
+    .settings-select { width: 100%; padding: 7px 9px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-alt); color: var(--text); font-size: 0.85rem; }
 
     .col-chips { display: flex; flex-wrap: wrap; gap: 4px; }
     .col-chip {
-      display: inline-flex; align-items: center; gap: 4px;
-      padding: 3px 6px; border-radius: 6px; border: 1px solid var(--border);
-      background: var(--surface-alt); font-size: 0.72rem;
-      cursor: pointer; transition: all 0.1s ease; user-select: none;
+      display: inline-flex; align-items: center; gap: 4px; padding: 3px 6px;
+      border-radius: 6px; border: 1px solid var(--border); background: var(--surface-alt);
+      font-size: 0.72rem; cursor: pointer; transition: all 0.1s ease; user-select: none;
     }
     .col-chip:hover { border-color: var(--primary); }
     .col-chip.hidden { opacity: 0.45; background: var(--surface); }
     .col-chip input[type="checkbox"] { width: 12px; height: 12px; margin: 0; cursor: pointer; accent-color: var(--primary); }
     .col-chip .chip-label { flex: 1; white-space: nowrap; }
-    .col-chip .chip-move {
-      padding: 0 3px; min-height: 16px; font-size: 0.7rem;
-      border: none; background: transparent; color: var(--muted);
-      cursor: pointer; border-radius: 3px;
-    }
+    .col-chip .chip-move { padding: 0 3px; min-height: 16px; font-size: 0.7rem; border: none; background: transparent; color: var(--muted); cursor: pointer; border-radius: 3px; }
     .col-chip .chip-move:hover:not(:disabled) { background: var(--primary-light); color: var(--primary); }
     .col-chip .chip-move:disabled { opacity: 0.3; cursor: not-allowed; }
 
@@ -502,6 +413,9 @@
 
     footer { text-align: center; font-size: 0.85rem; color: var(--muted); margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--border); }
 
+    @media (max-width: 1100px) {
+      .monthly-detail-grid { grid-template-columns: repeat(4, 1fr); }
+    }
     @media (max-width: 768px) {
       .container { padding: 16px 12px 60px; }
       header { gap: 12px; margin-bottom: 24px; }
@@ -523,22 +437,22 @@
       .filter-pills { width: 100%; }
       .filter-pills .pill { flex: 1; }
       .settings-panel { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); min-width: 300px; max-width: 90vw; z-index: 1000; }
-
-      .sticky-col {
-        min-width: 110px !important;
-        max-width: 150px !important;
-        padding: 6px 4px !important;
-      }
+      .sticky-col { min-width: 110px !important; max-width: 150px !important; padding: 6px 4px !important; }
       .drag-handle { font-size: 0.75rem !important; }
       .sticky-col strong { font-size: 0.78rem !important; }
       .sticky-col .ticker-text { font-size: 0.65rem !important; }
       .row-move-btns { display: none !important; }
       .rec-legend { gap: 10px; font-size: 0.7rem; padding: 8px 10px; }
+      .monthly-detail-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+      .month-card { padding: 8px; min-height: 70px; }
+      .month-card-name { font-size: 0.72rem; }
+      .month-item { font-size: 0.65rem; }
     }
     @media (max-width: 480px) {
       .grid-kpi { grid-template-columns: 1fr; }
       .header-actions { grid-template-columns: 1fr; }
       .header-actions #refreshQuotesBtn { grid-column: span 1; }
+      .monthly-detail-grid { grid-template-columns: repeat(2, 1fr); }
     }
 
     @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
@@ -624,6 +538,7 @@
         <span><span class="dot seg-m"></span>Marielle</span>
         <span><span class="dot seg-u"></span>Ufordelt</span>
       </div>
+      <div id="monthlyDetailGrid" class="monthly-detail-grid"></div>
     </div>
 
     <div class="card">
@@ -654,8 +569,8 @@
         </table>
       </div>
       <div class="rec-legend">
-        <span class="rec-legend-item"><span class="asset-icon stock" style="margin:0;"></span>Aksje</span>
-        <span class="rec-legend-item"><span class="asset-icon fund" style="margin:0;"></span>Fond</span>
+        <span class="rec-legend-item"><span class="asset-icon stock" style="margin:0;">${''}</span>Aksje</span>
+        <span class="rec-legend-item"><span class="asset-icon fund" style="margin:0;">${''}</span>Fond</span>
         <span class="rec-legend-item"><span class="rec-legend-dot buy"></span>Kjøp</span>
         <span class="rec-legend-item"><span class="rec-legend-dot hold"></span>Hold</span>
         <span class="rec-legend-item"><span class="rec-legend-dot sell"></span>Selg</span>
@@ -782,7 +697,6 @@
       "PROT.OL": { "symbol": "PROT.OL", "price": 524.5, "currency": "NOK" }
     };
 
-    // SVG-ikoner for aksje og fond
     const ASSET_ICONS = {
       stock: `<svg viewBox="0 0 24 24"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="17 7 21 7 21 11"/></svg>`,
       fund: `<svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>`
@@ -801,7 +715,6 @@
     function fmtChangeNOK(n) { if (n === null || n === undefined || Number.isNaN(n)) return "–"; const sign = n > 0 ? "+" : ""; return sign + new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(n) + " kr"; }
     function fmtChangePct(n) { if (n === null || n === undefined || Number.isNaN(n)) return "–"; const sign = n > 0 ? "+" : ""; return sign + new Intl.NumberFormat("nb-NO", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n) + " %"; }
 
-    // Hjelpefunksjon: farget prikk for anbefaling
     function getRecDot(rec) {
       if (!rec || rec === "Ingen") return "";
       const map = {
@@ -815,7 +728,6 @@
       return `<span class="rec-dot ${info.cls}" data-tip="${info.tip}" aria-label="${rec}"></span>`;
     }
 
-    // Hjelpefunksjon: ikon for aksje/fond
     function getAssetIcon(type) {
       if (type === "fund") {
         return `<span class="asset-icon fund" data-tip="Fond" aria-label="Fond">${ASSET_ICONS.fund}</span>`;
@@ -945,6 +857,67 @@
           renderNewMonthChips();
         };
         wrap.appendChild(el);
+      });
+    }
+
+    // NYTT: Render månedlig utbytte-detalj grid
+    function renderMonthlyDetail() {
+      const grid = document.getElementById("monthlyDetailGrid");
+      if (!grid) return;
+      grid.innerHTML = "";
+
+      const monthData = Array.from({ length: 12 }, () => []);
+
+      state.holdings.forEach(h => {
+        if (h.months.length === 0) return;
+        const gross = h.shares * h.dividendPerShare * state.scenario;
+        if (gross <= 0) return;
+        const perMonth = gross / h.months.length;
+        h.months.forEach(m => {
+          monthData[m - 1].push({
+            name: h.name,
+            symbol: h.symbol,
+            amount: perMonth,
+            owner: h.owner,
+            id: h.id
+          });
+        });
+      });
+
+      monthData.forEach(list => list.sort((a, b) => b.amount - a.amount));
+
+      const ownerColors = { Kenneth: "kenneth", Marielle: "marielle", Ufordelt: "ufordelt" };
+
+      MONTHS.forEach((monthName, idx) => {
+        const items = monthData[idx];
+        const total = items.reduce((s, i) => s + i.amount, 0);
+
+        const card = document.createElement("div");
+        card.className = "month-card" + (items.length > 0 ? " has-dividend" : "");
+
+        let listHtml = "";
+        if (items.length === 0) {
+          listHtml = `<div class="month-empty">Ingen utbytte</div>`;
+        } else {
+          listHtml = `<div class="month-card-list">` + items.map(item => `
+            <div class="month-item" title="${item.name} (${item.symbol}) – ${item.owner}">
+              <div class="month-item-info">
+                <span class="month-item-dot ${ownerColors[item.owner] || 'ufordelt'}"></span>
+                <span class="month-item-name">${item.name}</span>
+              </div>
+              <span class="month-item-amount">${fmtNOK(item.amount)}</span>
+            </div>
+          `).join("") + `</div>`;
+        }
+
+        card.innerHTML = `
+          <div class="month-card-header">
+            <span class="month-card-name">${monthName}</span>
+            <span class="month-card-total">${total > 0 ? fmtNOK(total) : "–"}</span>
+          </div>
+          ${listHtml}
+        `;
+        grid.appendChild(card);
       });
     }
 
@@ -1246,68 +1219,6 @@
       grid.appendChild(buildRowSection("Aksjer", stocksAgg, "Totalt aksjer"));
       grid.appendChild(buildRowSection("Fond", fundsAgg, "Totalt fond"));
       grid.appendChild(buildRowSection("Totalt (aksjer + fond)", totalAgg, "Totalt begge"));
-
-      const filtered = state.ownerFilter === "Alle" ? state.holdings : state.holdings.filter(h => h.owner === state.ownerFilter);
-      tbody.innerHTML = "";
-      filtered.forEach(h => {
-        const q = state.quotes[h.symbol];
-        const price = q && typeof q.price === "number" ? q.price : null;
-        const val = price !== null ? h.shares * price : null;
-        const cellHtml = (p) => {
-          const ref = getRef(q, p);
-          if (price === null || ref === null) return `<td class="num perf-cell">–</td>`;
-          const diff = h.shares * (price - ref);
-          const pct = ((price - ref) / ref) * 100;
-          const cls = diff >= 0 ? "pos" : "neg";
-          return `<td class="num perf-cell ${cls}"><strong>${fmtChangePct(pct)}</strong><span class="perf-sub">${fmtChangeNOK(diff)}</span></td>`;
-        };
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td><div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;"><strong>${getAssetIcon("stock")}${h.name}${getRecDot(h.recommendation)}</strong><span style="font-size:0.8rem;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;">${price !== null ? fmtPrice(price) : "–"}</span></div><div style="font-size:0.75rem;color:var(--muted);">${h.symbol}</div></td>
-          <td><span class="badge badge-${h.owner.toLowerCase()}">${h.owner}</span></td>
-          <td class="num">${val !== null ? fmtNOK(val) : "–"}</td>
-          ${cellHtml("day")}${cellHtml("week")}${cellHtml("month")}${cellHtml("m3")}${cellHtml("m6")}${cellHtml("year")}
-        `;
-        tbody.appendChild(tr);
-      });
-
-      const filteredFunds = state.ownerFilter === "Alle" ? state.funds : state.funds.filter(f => f.owner === state.ownerFilter);
-      const fundGroups = [];
-      const fundGroupMap = {};
-      filteredFunds.forEach(f => {
-        const key = (f.symbol ? f.symbol.trim().toUpperCase() : f.name.trim().toLowerCase());
-        if (!fundGroupMap[key]) { fundGroupMap[key] = { name: f.name, symbol: f.symbol || "", entries: [] }; fundGroups.push(fundGroupMap[key]); }
-        fundGroupMap[key].entries.push(f);
-      });
-      fundGroups.forEach(g => {
-        const ownerOrder = { "Kenneth": 0, "Marielle": 1, "Ufordelt": 2 };
-        g.entries.sort((a, b) => (ownerOrder[a.owner] ?? 9) - (ownerOrder[b.owner] ?? 9));
-        const q = g.symbol ? state.quotes[g.symbol] : null;
-        const totalVal = g.entries.reduce((s, f) => s + (Number(f.amount) || 0), 0);
-        const price = q && typeof q.price === "number" ? q.price : null;
-        const ownersHtml = g.entries.length > 1
-          ? `<div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start;">` + g.entries.map(f => `<span class="badge badge-${f.owner.toLowerCase()}">${f.owner}</span>`).join("") + `</div>`
-          : `<span class="badge badge-${g.entries[0].owner.toLowerCase()}">${g.entries[0].owner}</span>`;
-        const valuesHtml = g.entries.length > 1
-          ? `<div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end;">` + g.entries.map(f => `<span style="font-variant-numeric:tabular-nums;">${fmtNOK(Number(f.amount) || 0)}</span>`).join("") + `</div>`
-          : fmtNOK(totalVal);
-        const fundCellHtml = (p) => {
-          const ref = getRef(q, p);
-          if (price === null || ref === null || totalVal <= 0) return `<td class="num perf-cell">–</td>`;
-          const pct = ((price - ref) / ref) * 100;
-          const diff = totalVal - (totalVal / (1 + pct / 100));
-          const cls = diff >= 0 ? "pos" : "neg";
-          return `<td class="num perf-cell ${cls}"><strong>${fmtChangePct(pct)}</strong><span class="perf-sub">${fmtChangeNOK(diff)}</span></td>`;
-        };
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td><div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;"><strong>${getAssetIcon("fund")}${g.name}</strong><span style="font-size:0.8rem;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;">${price !== null ? fmtPrice(price) : "–"}</span></div><div style="font-size:0.75rem;color:var(--muted);">Fond${g.symbol ? " · " + g.symbol : ""}</div></td>
-          <td>${ownersHtml}</td>
-          <td class="num">${valuesHtml}</td>
-          ${fundCellHtml("day")}${fundCellHtml("week")}${fundCellHtml("month")}${fundCellHtml("m3")}${fundCellHtml("m6")}${fundCellHtml("year")}
-        `;
-        tbody.appendChild(tr);
-      });
     }
 
     function render() {
@@ -1349,40 +1260,6 @@
         document.getElementById("unassignedText").textContent = `Du har ${fmtNOK(unassignedGross)} i estimert utbytte som er satt til «Ufordelt».`;
       } else { banner.classList.remove("visible"); }
 
-      const body = document.getElementById("holdingsBody");
-      body.innerHTML = "";
-      filtered.forEach(h => {
-        const q = state.quotes[h.symbol];
-        const price = q && typeof q.price === "number" ? q.price : null;
-        const gross = h.shares * h.dividendPerShare * state.scenario;
-        const yieldPct = price && price > 0 ? ((h.dividendPerShare * state.scenario) / price) * 100 : null;
-        const target = (h.targetPrice !== null && h.targetPrice !== undefined && !Number.isNaN(h.targetPrice)) ? Number(h.targetPrice) : null;
-        const upsidePct = (price && price > 0 && target && target > 0) ? ((target - price) / price) * 100 : null;
-        const rec = h.recommendation || "Ingen";
-        const recClass = (rec === "Sterk kjøp" || rec === "Kjøp") ? "badge-buy" : (rec === "Hold" ? "badge-hold" : (rec === "Selg" ? "badge-sell" : "badge-none"));
-        const tr = document.createElement("tr");
-        const chipsHtml = MONTHS.map((label, idx) => {
-          const m = idx + 1;
-          const cls = h.months.includes(m) ? "chip selected" : "chip";
-          return `<span class="${cls}" onclick="toggleMonth('${h.id}', ${m})">${label}</span>`;
-        }).join("");
-        tr.innerHTML = `
-          <td><strong>${getAssetIcon("stock")}${h.name}${getRecDot(h.recommendation)}</strong><div class="ticker-text">${h.symbol}</div></td>
-          <td><select onchange="updateField('${h.id}', 'owner', this.value)" style="min-width:100px;"><option value="Kenneth" ${h.owner === "Kenneth" ? "selected" : ""}>Kenneth</option><option value="Marielle" ${h.owner === "Marielle" ? "selected" : ""}>Marielle</option><option value="Ufordelt" ${h.owner === "Ufordelt" ? "selected" : ""}>Ufordelt</option></select></td>
-          <td class="num"><input type="number" min="0" step="1" value="${h.shares}" style="width:76px;text-align:right;" onchange="updateField('${h.id}', 'shares', this.value)" /></td>
-          <td class="num"><input type="number" min="0" step="0.01" value="${h.dividendPerShare}" style="width:82px;text-align:right;" onchange="updateField('${h.id}', 'dividendPerShare', this.value)" /></td>
-          <td class="num">${price !== null ? fmtPrice(price) : "–"}</td>
-          <td><div style="display:flex;flex-direction:column;gap:4px;min-width:108px;"><span class="badge ${recClass}" style="text-align:center;">${rec}${q && q.analystCount ? ` (${q.analystCount})` : ""}</span><select onchange="updateField('${h.id}', 'recommendation', this.value)" style="padding:3px 6px;font-size:0.76rem;"><option value="Sterk kjøp" ${rec === "Sterk kjøp" ? "selected" : ""}>Sterk kjøp</option><option value="Kjøp" ${rec === "Kjøp" ? "selected" : ""}>Kjøp</option><option value="Hold" ${rec === "Hold" ? "selected" : ""}>Hold</option><option value="Selg" ${rec === "Selg" ? "selected" : ""}>Selg</option><option value="Ingen" ${rec === "Ingen" ? "selected" : ""}>Ingen</option></select></div></td>
-          <td class="num"><input type="number" min="0" step="0.01" value="${target !== null ? target : ""}" placeholder="–" style="width:78px;text-align:right;" onchange="updateField('${h.id}', 'targetPrice', this.value)" /></td>
-          <td class="num ${upsidePct !== null ? (upsidePct >= 0 ? "pos" : "neg") : ""}"><strong>${upsidePct !== null ? ((upsidePct > 0 ? "+" : "") + fmtPct(upsidePct)) : "–"}</strong></td>
-          <td class="num">${yieldPct !== null ? fmtPct(yieldPct) : "–"}</td>
-          <td class="num"><strong>${fmtNOK(gross)}</strong></td>
-          <td><div class="month-chips" style="min-width:220px;">${chipsHtml}</div></td>
-          <td><button class="sm danger" onclick="deleteHolding('${h.id}')">Slett</button></td>
-        `;
-        body.appendChild(tr);
-      });
-
       const maxMonth = Math.max(1, ...monthly.map(m => m.Kenneth + m.Marielle + m.Ufordelt));
       const chart = document.getElementById("monthlyChart");
       chart.innerHTML = "";
@@ -1403,6 +1280,7 @@
         chart.appendChild(col);
       });
 
+      renderMonthlyDetail();
       renderFunds();
       renderPerformance();
       if (state.quotesUpdatedAt) {

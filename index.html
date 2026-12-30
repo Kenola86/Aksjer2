@@ -54,7 +54,12 @@
     .banner { display: none; background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-border); border-radius: var(--radius-lg); padding: 14px 18px; margin-bottom: 20px; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; box-shadow: var(--shadow-sm); }
     .banner.visible { display: flex; animation: slideDown 0.3s ease; }
     @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
-    .grid-kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 24px; }
+
+    /* 3 KPI-kort layout */
+    .grid-kpi { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+    @media (max-width: 900px) { .grid-kpi { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 480px) { .grid-kpi { grid-template-columns: 1fr; } }
+
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px; box-shadow: var(--shadow); margin-bottom: 16px; transition: box-shadow 0.2s ease; }
     .card:hover { box-shadow: var(--shadow-md); }
     .kpi-card { position: relative; overflow: hidden; }
@@ -65,6 +70,7 @@
     .kpi-sub { font-size: 0.85rem; color: var(--muted); margin-top: 6px; font-weight: 500; }
     .kpi-sub.positive { color: var(--ok); }
     .kpi-sub.negative { color: var(--danger); }
+
     .controls-row { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
     .slider-box { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; background: var(--surface-alt); padding: 12px 16px; border-radius: var(--radius); border: 1px solid var(--border); }
     .slider-box label { margin: 0; font-weight: 600; color: var(--text); }
@@ -245,7 +251,6 @@
       .header-actions #refreshQuotesBtn { grid-column: span 2; }
       button, .btn, select, input { min-height: 44px; }
       .pill { min-height: 40px; flex: 1 1 auto; text-align: center; }
-      .grid-kpi { grid-template-columns: repeat(2, 1fr); gap: 12px; }
       .kpi-value { font-size: 1.4rem; }
       .card { padding: 16px; border-radius: 14px; }
       .chart { gap: 4px; height: 200px; }
@@ -266,7 +271,6 @@
       .rec-legend { gap: 10px; font-size: 0.7rem; padding: 8px 10px; }
     }
     @media (max-width: 480px) {
-      .grid-kpi { grid-template-columns: 1fr; }
       .header-actions { grid-template-columns: 1fr; }
       .header-actions #refreshQuotesBtn { grid-column: span 1; }
     }
@@ -298,12 +302,13 @@
       <button class="sm" onclick="setOwnerFilter('Ufordelt')">Vis ufordelte</button>
     </div>
 
+    <!-- KPI-kort (ny rekkefølge: Endring → Verdi → Utbytte) -->
     <div class="grid-kpi">
       <div class="card kpi-card">
-        <span class="kpi-icon">💰</span>
-        <div class="kpi-label">Estimert utbytte 2027 (før skatt)</div>
-        <div class="kpi-value" id="kpiGross">–</div>
-        <div class="kpi-sub" id="kpiGrossSub">Scenario 1,0× (basert på 2026)</div>
+        <span class="kpi-icon">📈</span>
+        <div class="kpi-label">Endring i dag (aksjer + fond)</div>
+        <div class="kpi-value" id="kpiDayChange">–</div>
+        <div class="kpi-sub" id="kpiPeriodChange">1 uke: – · 1 mnd: –</div>
       </div>
       <div class="card kpi-card">
         <span class="kpi-icon">📊</span>
@@ -312,58 +317,14 @@
         <div class="kpi-sub" id="kpiYield">Direkteavkastning: –</div>
       </div>
       <div class="card kpi-card">
-        <span class="kpi-icon">📈</span>
-        <div class="kpi-label">Endring i dag (aksjer + fond)</div>
-        <div class="kpi-value" id="kpiDayChange">–</div>
-        <div class="kpi-sub" id="kpiPeriodChange">1 uke: – · 1 mnd: –</div>
-      </div>
-      <div class="card kpi-card">
-        <span class="kpi-icon">🎯</span>
-        <div class="kpi-label">Antall aksjer / poster</div>
-        <div class="kpi-value" id="kpiShares">–</div>
-        <div class="kpi-sub" id="kpiSplit">Kenneth / Marielle</div>
+        <span class="kpi-icon">💰</span>
+        <div class="kpi-label">Estimert utbytte 2027 (før skatt)</div>
+        <div class="kpi-value" id="kpiGross">–</div>
+        <div class="kpi-sub" id="kpiGrossSub">Scenario 1,0× (basert på 2026)</div>
       </div>
     </div>
 
-    <div class="card">
-      <div class="controls-row">
-        <div class="slider-box">
-          <label for="scenarioSlider">Utbytte-scenario:</label>
-          <input id="scenarioSlider" type="range" min="0.5" max="1.5" step="0.05" value="1" />
-          <strong id="scenarioLabel">1,00×</strong>
-        </div>
-        <div class="filter-pills">
-          <button class="pill active" data-owner="Alle" onclick="setOwnerFilter('Alle')">Alle</button>
-          <button class="pill" data-owner="Kenneth" onclick="setOwnerFilter('Kenneth')">Kenneth</button>
-          <button class="pill" data-owner="Marielle" onclick="setOwnerFilter('Marielle')">Marielle</button>
-          <button class="pill" data-owner="Ufordelt" onclick="setOwnerFilter('Ufordelt')">Ufordelt</button>
-        </div>
-      </div>
-      <div class="status-line" id="quoteStatus">Venter på kursoppdatering…</div>
-      <div class="error-list" id="quoteErrors"></div>
-    </div>
-
-    <div class="card">
-      <div class="section-header">
-        <h2>📅 Forventet samlet utbytte per måned i 2027</h2>
-        <span class="subtitle">Klikk på en søyle for detaljer</span>
-      </div>
-      <div id="monthlyChart" class="chart"></div>
-      <div class="legend">
-        <span><span class="dot seg-k"></span>Kenneth</span>
-        <span><span class="dot seg-m"></span>Marielle</span>
-        <span><span class="dot seg-u"></span>Ufordelt</span>
-      </div>
-      <div id="monthlyDetailPanel" class="monthly-detail-panel">
-        <div class="monthly-detail-panel-header">
-          <span class="monthly-detail-panel-title" id="monthlyDetailTitle">–</span>
-          <span class="monthly-detail-panel-total" id="monthlyDetailTotal">–</span>
-          <button class="monthly-detail-panel-close" onclick="closeMonthlyDetail()">✕ Lukk</button>
-        </div>
-        <div class="monthly-detail-list" id="monthlyDetailList"></div>
-      </div>
-    </div>
-
+    <!-- Porteføljeutvikling -->
     <div class="card">
       <div class="section-header">
         <h2>📈 Porteføljeutvikling</h2>
@@ -403,6 +364,48 @@
       </div>
     </div>
 
+    <!-- Utbytte-scenario + filter (flyttet hit) -->
+    <div class="card">
+      <div class="controls-row">
+        <div class="slider-box">
+          <label for="scenarioSlider">Utbytte-scenario:</label>
+          <input id="scenarioSlider" type="range" min="0.5" max="1.5" step="0.05" value="1" />
+          <strong id="scenarioLabel">1,00×</strong>
+        </div>
+        <div class="filter-pills">
+          <button class="pill active" data-owner="Alle" onclick="setOwnerFilter('Alle')">Alle</button>
+          <button class="pill" data-owner="Kenneth" onclick="setOwnerFilter('Kenneth')">Kenneth</button>
+          <button class="pill" data-owner="Marielle" onclick="setOwnerFilter('Marielle')">Marielle</button>
+          <button class="pill" data-owner="Ufordelt" onclick="setOwnerFilter('Ufordelt')">Ufordelt</button>
+        </div>
+      </div>
+      <div class="status-line" id="quoteStatus">Venter på kursoppdatering…</div>
+      <div class="error-list" id="quoteErrors"></div>
+    </div>
+
+    <!-- Forventet utbytte per måned (flyttet hit) -->
+    <div class="card">
+      <div class="section-header">
+        <h2>📅 Forventet samlet utbytte per måned i 2027</h2>
+        <span class="subtitle">Klikk på en søyle for detaljer</span>
+      </div>
+      <div id="monthlyChart" class="chart"></div>
+      <div class="legend">
+        <span><span class="dot seg-k"></span>Kenneth</span>
+        <span><span class="dot seg-m"></span>Marielle</span>
+        <span><span class="dot seg-u"></span>Ufordelt</span>
+      </div>
+      <div id="monthlyDetailPanel" class="monthly-detail-panel">
+        <div class="monthly-detail-panel-header">
+          <span class="monthly-detail-panel-title" id="monthlyDetailTitle">–</span>
+          <span class="monthly-detail-panel-total" id="monthlyDetailTotal">–</span>
+          <button class="monthly-detail-panel-close" onclick="closeMonthlyDetail()">✕ Lukk</button>
+        </div>
+        <div class="monthly-detail-list" id="monthlyDetailList"></div>
+      </div>
+    </div>
+
+    <!-- Fond -->
     <div class="card">
       <div class="section-header">
         <h2>💼 Fond (beløp nå & fremtidig innskudd)</h2>
@@ -440,6 +443,7 @@
       </div>
     </div>
 
+    <!-- Legg til aksje -->
     <div class="card">
       <details class="section-collapse" open>
         <summary><h2 style="margin:0;font-size:1.1rem;">➕ Legg til aksje</h2></summary>
@@ -460,6 +464,7 @@
       </details>
     </div>
 
+    <!-- Mine aksjer -->
     <div class="card">
       <div class="section-header">
         <h2>📋 Mine aksjer</h2>
@@ -533,7 +538,7 @@
       quotesUpdatedAt: null, cloudUpdatedAt: null
     };
     let newSelectedMonths = [4];
-    let selectedMonth = null; // Valgt måned (1-12) eller null
+    let selectedMonth = null;
 
     function fmtNOK(n) { if (n === null || n === undefined || Number.isNaN(n)) return "–"; return new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(n) + " kr"; }
     function fmtPct(n) { if (n === null || n === undefined || Number.isNaN(n)) return "–"; return new Intl.NumberFormat("nb-NO", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n) + " %"; }
@@ -555,9 +560,7 @@
     }
 
     function getAssetIcon(type) {
-      if (type === "fund") {
-        return `<span class="asset-icon fund" data-tip="Fond" aria-label="Fond">${ASSET_ICONS.fund}</span>`;
-      }
+      if (type === "fund") return `<span class="asset-icon fund" data-tip="Fond" aria-label="Fond">${ASSET_ICONS.fund}</span>`;
       return `<span class="asset-icon stock" data-tip="Aksje" aria-label="Aksje">${ASSET_ICONS.stock}</span>`;
     }
 
@@ -672,7 +675,7 @@
 
     function setOwnerFilter(owner) {
       state.ownerFilter = owner;
-      selectedMonth = null; // Nullstill valgt måned ved filter-endring
+      selectedMonth = null;
       document.querySelectorAll(".pill").forEach(btn => btn.classList.toggle("active", btn.dataset.owner === owner));
       render();
     }
@@ -700,7 +703,6 @@
       });
     }
 
-    // NYTT: Interaktiv måned-detalj
     function renderMonthlyDetail() {
       const panel = document.getElementById("monthlyDetailPanel");
       const titleEl = document.getElementById("monthlyDetailTitle");
@@ -751,15 +753,8 @@
       });
     }
 
-    function closeMonthlyDetail() {
-      selectedMonth = null;
-      renderMonthlyDetail();
-    }
-
-    function toggleMonthSelection(month) {
-      selectedMonth = selectedMonth === month ? null : month;
-      renderMonthlyDetail();
-    }
+    function closeMonthlyDetail() { selectedMonth = null; renderMonthlyDetail(); }
+    function toggleMonthSelection(month) { selectedMonth = selectedMonth === month ? null : month; renderMonthlyDetail(); }
 
     function addHolding() {
       const symbol = document.getElementById("newSymbol").value.trim().toUpperCase();
@@ -1155,16 +1150,13 @@
 
     function render() {
       const filtered = state.ownerFilter === "Alle" ? state.holdings : state.holdings.filter(h => h.owner === state.ownerFilter);
-      let totalGross = 0, totalNet = 0, totalValue = 0, totalShares = 0, hasQuotes = false;
-      let unassignedGross = 0, kGross = 0, mGross = 0;
+      let totalGross = 0, totalNet = 0, totalValue = 0, hasQuotes = false;
+      let unassignedGross = 0;
       const monthly = Array.from({ length: 12 }, () => ({ Kenneth: 0, Marielle: 0, Ufordelt: 0 }));
 
       state.holdings.forEach(h => {
         const gross = h.shares * h.dividendPerShare * state.scenario;
         if (h.owner === "Ufordelt") unassignedGross += gross;
-        if (h.owner === "Kenneth") kGross += gross;
-        if (h.owner === "Marielle") mGross += gross;
-        // Filter: tell kun med i grafen hvis eier matcher filteret
         const includeInChart = state.ownerFilter === "Alle" || h.owner === state.ownerFilter;
         if (h.months.length > 0 && includeInChart) {
           const perMonth = gross / h.months.length;
@@ -1174,7 +1166,7 @@
 
       filtered.forEach(h => {
         const gross = h.shares * h.dividendPerShare * state.scenario;
-        totalGross += gross; totalNet += calcNetDividend(h, gross); totalShares += h.shares;
+        totalGross += gross; totalNet += calcNetDividend(h, gross);
         const q = state.quotes[h.symbol];
         if (q && typeof q.price === "number") { totalValue += h.shares * q.price; hasQuotes = true; }
       });
@@ -1183,8 +1175,6 @@
       document.getElementById("kpiGrossSub").textContent = `Scenario ${state.scenario.toFixed(2).replace(".", ",")}× (basert på 2026)`;
       document.getElementById("kpiValue").textContent = hasQuotes ? fmtNOK(totalValue) : "Ikke hentet";
       document.getElementById("kpiYield").textContent = hasQuotes && totalValue > 0 ? `Direkteavkastning: ${fmtPct((totalGross / totalValue) * 100)}` : "Direkteavkastning: –";
-      document.getElementById("kpiShares").textContent = new Intl.NumberFormat("nb-NO").format(totalShares);
-      document.getElementById("kpiSplit").textContent = `K: ${fmtNOK(kGross)} · M: ${fmtNOK(mGross)}`;
       document.getElementById("scenarioLabel").textContent = `${state.scenario.toFixed(2).replace(".", ",")}×`;
       document.getElementById("scenarioSlider").value = state.scenario;
 
@@ -1351,7 +1341,6 @@
     loadFromCloud().then(() => fetchQuotes());
     setInterval(fetchQuotes, 15 * 60 * 1000);
 
-    // Lukk måned-panelet ved klikk utenfor
     document.addEventListener("click", (e) => {
       if (!e.target.closest(".bar-col") && !e.target.closest(".monthly-detail-panel") && selectedMonth !== null) {
         selectedMonth = null;

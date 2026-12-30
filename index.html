@@ -483,6 +483,79 @@
       color: var(--muted);
       margin-top: 24px;
     }
+  
+    .sticky-col {
+      position: sticky !important;
+      left: 0;
+      z-index: 2;
+      background: var(--surface);
+      box-shadow: 2px 0 6px rgba(15, 23, 42, 0.06);
+    }
+    thead .sticky-col {
+      z-index: 4;
+      background: var(--surface-alt);
+    }
+    [data-theme="dark"] .sticky-col { background: var(--surface); }
+    [data-theme="dark"] thead .sticky-col { background: var(--surface-alt); }
+    .drag-handle {
+      cursor: grab;
+      user-select: none;
+      color: var(--muted);
+      margin-right: 6px;
+      font-size: 0.9rem;
+    }
+    .drag-handle:active { cursor: grabbing; }
+    tr.drag-over { outline: 2px solid var(--primary); }
+    .row-move-btns {
+      display: inline-flex;
+      flex-direction: column;
+      gap: 2px;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+    .row-move-btns button {
+      padding: 0 4px;
+      min-height: 18px;
+      line-height: 1.1;
+      font-size: 0.68rem;
+      border-radius: 4px;
+    }
+    .table-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      align-items: center;
+      margin-bottom: 10px;
+      padding: 8px 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.82rem;
+    }
+    .col-manager {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .col-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.74rem;
+    }
+    .col-pill.is-hidden { opacity: 0.5; }
+    .col-pill button {
+      padding: 0 4px;
+      min-height: 18px;
+      font-size: 0.68rem;
+      border-radius: 4px;
+    }
+
   </style>
 </head>
 <body>
@@ -562,6 +635,7 @@
         <span style="font-size:0.78rem;color:var(--muted);">Inkluderer både aksjer og fond · Siste kurs vs. historisk sluttkurs</span>
       </div>
       <div id="perfSummaryGrid" class="perf-rows"></div>
+      <div id="perfToolbar" class="table-toolbar"></div>
       <div class="table-wrap">
         <table style="min-width:940px;">
           <thead>
@@ -738,6 +812,7 @@
           <button class="danger" onclick="resetDefaults()">Tilbakestill tall</button>
         </div>
       </div>
+      <div id="holdingsToolbar" class="table-toolbar"></div>
       <div class="table-wrap">
         <table>
           <thead>
@@ -1927,6 +2002,376 @@
     render();
     loadFromCloud().then(() => fetchQuotes());
     setInterval(fetchQuotes, 15 * 60 * 1000);
+  
+    const TABLE_COL_DEFS = {
+      holdings: [
+        { id: "owner", label: "Eier" },
+        { id: "shares", label: "Antall" },
+        { id: "div", label: "Kr/aksje" },
+        { id: "price", label: "Siste kurs" },
+        { id: "rec", label: "Anbefaling" },
+        { id: "target", label: "Kursmål" },
+        { id: "upside", label: "Oppside" },
+        { id: "yield", label: "Yield" },
+        { id: "gross", label: "Estimert (brutto)" },
+        { id: "months", label: "Utbyttemåneder" },
+        { id: "actions", label: "Handling" }
+      ],
+      perf: [
+        { id: "owner", label: "Eier" },
+        { id: "value", label: "Verdi nå" },
+        { id: "day", label: "1 dag" },
+        { id: "week", label: "1 uke" },
+        { id: "month", label: "1 måned" },
+        { id: "m3", label: "3 mnd" },
+        { id: "m6", label: "6 mnd" },
+        { id: "year", label: "1 år" }
+      ]
+    };
+
+    function ensureTableCustomizationState() {
+      if (!state.holdingsOrder) state.holdingsOrder = [];
+      if (!state.perfOrder) state.perfOrder = [];
+      if (!state.sortMode) state.sortMode = { holdings: "manual", perf: "manual" };
+      if (!state.columns) {
+        state.columns = {
+          holdings: TABLE_COL_DEFS.holdings.map(c => c.id),
+          perf: TABLE_COL_DEFS.perf.map(c => c.id),
+          hiddenHoldings: [],
+          hiddenPerf: []
+        };
+      }
+      if (!Array.isArray(state.columns.holdings)) state.columns.holdings = TABLE_COL_DEFS.holdings.map(c => c.id);
+      if (!Array.isArray(state.columns.perf)) state.columns.perf = TABLE_COL_DEFS.perf.map(c => c.id);
+      if (!Array.isArray(state.columns.hiddenHoldings)) state.columns.hiddenHoldings = [];
+      if (!Array.isArray(state.columns.hiddenPerf)) state.columns.hiddenPerf = [];
+
+      const hIds = state.holdings.map(h => h.id);
+      state.holdingsOrder = [
+        ...state.holdingsOrder.filter(id => hIds.includes(id)),
+        ...hIds.filter(id => !state.holdingsOrder.includes(id))
+      ];
+    }
+
+    function setTableSort(tableKey, mode) {
+      ensureTableCustomizationState();
+      state.sortMode[tableKey] = mode;
+      saveState();
+      render();
+    }
+
+    function moveTableRow(tableKey, fromIdx, toIdx) {
+      ensureTableCustomizationState();
+      const orderKey = tableKey === "holdings" ? "holdingsOrder" : "perfOrder";
+      const arr = state[orderKey];
+      if (fromIdx < 0 || toIdx < 0 || fromIdx >= arr.length || toIdx >= arr.length || fromIdx === toIdx) return;
+      const [moved] = arr.splice(fromIdx, 1);
+      arr.splice(toIdx, 0, moved);
+      state.sortMode[tableKey] = "manual";
+      saveState();
+      render();
+    }
+
+    function moveTableColumn(tableKey, colId, dir) {
+      ensureTableCustomizationState();
+      const cols = state.columns[tableKey];
+      const idx = cols.indexOf(colId);
+      const next = idx + dir;
+      if (idx === -1 || next < 0 || next >= cols.length) return;
+      [cols[idx], cols[next]] = [cols[next], cols[idx]];
+      saveState();
+      render();
+    }
+
+    function toggleTableColumn(tableKey, colId) {
+      ensureTableCustomizationState();
+      const hiddenKey = tableKey === "holdings" ? "hiddenHoldings" : "hiddenPerf";
+      const hidden = state.columns[hiddenKey];
+      const idx = hidden.indexOf(colId);
+      if (idx >= 0) hidden.splice(idx, 1);
+      else hidden.push(colId);
+      saveState();
+      render();
+    }
+
+    function resetTableLayout(tableKey) {
+      ensureTableCustomizationState();
+      if (tableKey === "holdings") {
+        state.holdingsOrder = state.holdings.map(h => h.id);
+        state.columns.holdings = TABLE_COL_DEFS.holdings.map(c => c.id);
+        state.columns.hiddenHoldings = [];
+        state.sortMode.holdings = "manual";
+      } else {
+        state.perfOrder = [];
+        state.columns.perf = TABLE_COL_DEFS.perf.map(c => c.id);
+        state.columns.hiddenPerf = [];
+        state.sortMode.perf = "manual";
+      }
+      saveState();
+      render();
+    }
+
+    function renderTableToolbar(tableKey, containerId) {
+      ensureTableCustomizationState();
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      const defs = TABLE_COL_DEFS[tableKey];
+      const order = state.columns[tableKey];
+      const hiddenKey = tableKey === "holdings" ? "hiddenHoldings" : "hiddenPerf";
+      const hidden = state.columns[hiddenKey];
+      const sortVal = state.sortMode[tableKey] || "manual";
+
+      const pillsHtml = order.map((colId, i) => {
+        const def = defs.find(d => d.id === colId);
+        if (!def) return "";
+        const isHidden = hidden.includes(colId);
+        return `
+          <span class="col-pill ${isHidden ? "is-hidden" : ""}">
+            <button type="button" title="Flytt venstre" ${i === 0 ? "disabled" : ""} onclick="moveTableColumn('${tableKey}','${colId}',-1)">←</button>
+            <label style="display:inline;margin:0;cursor:pointer;color:var(--text);">
+              <input type="checkbox" ${!isHidden ? "checked" : ""} onchange="toggleTableColumn('${tableKey}','${colId}')" style="width:auto;margin-right:2px;" />
+              ${def.label}
+            </label>
+            <button type="button" title="Flytt høyre" ${i === order.length - 1 ? "disabled" : ""} onclick="moveTableColumn('${tableKey}','${colId}',1)">→</button>
+          </span>
+        `;
+      }).join("");
+
+      el.innerHTML = `
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <strong>Sortering:</strong>
+          <select onchange="setTableSort('${tableKey}', this.value)" style="width:auto;padding:4px 8px;font-size:0.8rem;">
+            <option value="manual" ${sortVal === "manual" ? "selected" : ""}>Manuell rekkefølge</option>
+            <option value="alpha-asc" ${sortVal === "alpha-asc" ? "selected" : ""}>Navn (A → Å)</option>
+            <option value="alpha-desc" ${sortVal === "alpha-desc" ? "selected" : ""}>Navn (Å → A)</option>
+          </select>
+          <button type="button" class="sm" onclick="resetTableLayout('${tableKey}')">Tilbakestill layout</button>
+        </div>
+        <div class="col-manager">
+          <span style="color:var(--muted);">Kolonne 1 er låst · Kolonner:</span>
+          ${pillsHtml}
+        </div>
+      `;
+    }
+
+    function attachDragHandlers(tbody, tableKey, rowKeys) {
+      let dragIdx = null;
+      const rows = [...tbody.querySelectorAll("tr[data-row-idx]")];
+      rows.forEach((tr) => {
+        const idx = Number(tr.dataset.rowIdx);
+        tr.draggable = true;
+        tr.addEventListener("dragstart", (e) => {
+          dragIdx = idx;
+          e.dataTransfer.effectAllowed = "move";
+          e.dataTransfer.setData("text/plain", String(idx));
+        });
+        tr.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          tr.classList.add("drag-over");
+        });
+        tr.addEventListener("dragleave", () => tr.classList.remove("drag-over"));
+        tr.addEventListener("drop", (e) => {
+          e.preventDefault();
+          tr.classList.remove("drag-over");
+          const from = dragIdx !== null ? dragIdx : Number(e.dataTransfer.getData("text/plain"));
+          if (!Number.isNaN(from) && from !== idx) {
+            const orderKey = tableKey === "holdings" ? "holdingsOrder" : "perfOrder";
+            if (tableKey === "perf" && (!state.perfOrder || !state.perfOrder.length)) {
+              state.perfOrder = [...rowKeys];
+            }
+            const keyArr = tableKey === "holdings" ? state.holdingsOrder : state.perfOrder;
+            const fromKey = rowKeys[from];
+            const toKey = rowKeys[idx];
+            const fromPos = keyArr.indexOf(fromKey);
+            const toPos = keyArr.indexOf(toKey);
+            if (fromPos !== -1 && toPos !== -1) {
+              moveTableRow(tableKey, fromPos, toPos);
+            }
+          }
+          dragIdx = null;
+        });
+      });
+    }
+
+    // Wrap render() and renderPerformance() to enforce locked col 1, sorting, custom columns & row moves
+    const _origRender = render;
+    render = function() {
+      ensureTableCustomizationState();
+      _origRender();
+
+      // Re-render holdings table with locked col 1 + custom columns + sorting
+      renderTableToolbar("holdings", "holdingsToolbar");
+      const hTable = document.getElementById("holdingsBody")?.closest("table");
+      if (hTable) {
+        const hCols = state.columns.holdings.filter(c => !state.columns.hiddenHoldings.includes(c));
+        const hDefs = Object.fromEntries(TABLE_COL_DEFS.holdings.map(d => [d.id, d]));
+        const hHead = hTable.querySelector("thead tr");
+        hHead.innerHTML = `<th class="sticky-col">Aksje</th>` + hCols.map(c => `<th class="${c === "actions" ? "" : (c === "owner" || c === "rec" || c === "months" ? "" : "num")}">${hDefs[c]?.label || c}</th>`).join("");
+
+        let list = state.ownerFilter === "Alle" ? [...state.holdings] : state.holdings.filter(h => h.owner === state.ownerFilter);
+        const sortMode = state.sortMode.holdings || "manual";
+        if (sortMode === "alpha-asc") {
+          list.sort((a, b) => (a.name || a.symbol).localeCompare(b.name || b.symbol, "nb-NO", { sensitivity: "base" }));
+        } else if (sortMode === "alpha-desc") {
+          list.sort((a, b) => (b.name || b.symbol).localeCompare(a.name || a.symbol, "nb-NO", { sensitivity: "base" }));
+        } else {
+          const order = state.holdingsOrder;
+          list.sort((a, b) => (order.indexOf(a.id) === -1 ? 9999 : order.indexOf(a.id)) - (order.indexOf(b.id) === -1 ? 9999 : order.indexOf(b.id)));
+        }
+
+        const hBody = document.getElementById("holdingsBody");
+        hBody.innerHTML = "";
+        const rowKeys = list.map(h => h.id);
+        list.forEach((h, idx) => {
+          const q = state.quotes[h.symbol];
+          const price = q && typeof q.price === "number" ? q.price : null;
+          const gross = h.shares * h.dividendPerShare * state.scenario;
+          const yieldPct = price && price > 0 ? ((h.dividendPerShare * state.scenario) / price) * 100 : null;
+          const target = (h.targetPrice !== null && h.targetPrice !== undefined && !Number.isNaN(h.targetPrice)) ? Number(h.targetPrice) : null;
+          const upsidePct = (price && price > 0 && target && target > 0) ? ((target - price) / price) * 100 : null;
+          const rec = h.recommendation || "Ingen";
+          const recClass = (rec === "Sterk kjøp" || rec === "Kjøp") ? "badge-buy" : (rec === "Hold" ? "badge-hold" : (rec === "Selg" ? "badge-sell" : "badge-none"));
+          const chipsHtml = MONTHS.map((label, mIdx) => {
+            const m = mIdx + 1;
+            const cls = h.months.includes(m) ? "chip selected" : "chip";
+            return `<span class="${cls}" onclick="toggleMonth('${h.id}', ${m})">${label}</span>`;
+          }).join("");
+
+          const cells = {
+            owner: `<td><select onchange="updateField('${h.id}', 'owner', this.value)" style="min-width:100px;"><option value="Kenneth" ${h.owner === "Kenneth" ? "selected" : ""}>Kenneth</option><option value="Marielle" ${h.owner === "Marielle" ? "selected" : ""}>Marielle</option><option value="Ufordelt" ${h.owner === "Ufordelt" ? "selected" : ""}>Ufordelt</option></select></td>`,
+            shares: `<td class="num"><input type="number" min="0" step="1" value="${h.shares}" style="width:76px;text-align:right;" onchange="updateField('${h.id}', 'shares', this.value)" /></td>`,
+            div: `<td class="num"><input type="number" min="0" step="0.01" value="${h.dividendPerShare}" style="width:82px;text-align:right;" onchange="updateField('${h.id}', 'dividendPerShare', this.value)" /></td>`,
+            price: `<td class="num">${price !== null ? fmtPrice(price) : "–"}</td>`,
+            rec: `<td><div style="display:flex;flex-direction:column;gap:4px;min-width:108px;"><span class="badge ${recClass}" style="text-align:center;">${rec}${q && q.analystCount ? ` (${q.analystCount})` : ""}</span><select onchange="updateField('${h.id}', 'recommendation', this.value)" style="padding:3px 6px;font-size:0.76rem;"><option value="Sterk kjøp" ${rec === "Sterk kjøp" ? "selected" : ""}>Sterk kjøp</option><option value="Kjøp" ${rec === "Kjøp" ? "selected" : ""}>Kjøp</option><option value="Hold" ${rec === "Hold" ? "selected" : ""}>Hold</option><option value="Selg" ${rec === "Selg" ? "selected" : ""}>Selg</option><option value="Ingen" ${rec === "Ingen" ? "selected" : ""}>Ingen</option></select></div></td>`,
+            target: `<td class="num"><input type="number" min="0" step="0.01" value="${target !== null ? target : ""}" placeholder="–" style="width:78px;text-align:right;" onchange="updateField('${h.id}', 'targetPrice', this.value)" /></td>`,
+            upside: `<td class="num ${upsidePct !== null ? (upsidePct >= 0 ? "pos" : "neg") : ""}"><strong>${upsidePct !== null ? ((upsidePct > 0 ? "+" : "") + fmtPct(upsidePct)) : "–"}</strong></td>`,
+            yield: `<td class="num">${yieldPct !== null ? fmtPct(yieldPct) : "–"}</td>`,
+            gross: `<td class="num"><strong>${fmtNOK(gross)}</strong></td>`,
+            months: `<td><div class="month-chips" style="min-width:220px;">${chipsHtml}</div></td>`,
+            actions: `<td><button class="sm danger" onclick="deleteHolding('${h.id}')">Slett</button></td>`
+          };
+
+          const tr = document.createElement("tr");
+          tr.dataset.rowIdx = String(idx);
+          const moveBtns = `<span class="row-move-btns"><button type="button" ${idx === 0 ? "disabled" : ""} onclick="moveTableRow('holdings', state.holdingsOrder.indexOf('${h.id}'), state.holdingsOrder.indexOf('${h.id}')-1)">↑</button><button type="button" ${idx === list.length - 1 ? "disabled" : ""} onclick="moveTableRow('holdings', state.holdingsOrder.indexOf('${h.id}'), state.holdingsOrder.indexOf('${h.id}')+1)">↓</button></span>`;
+          tr.innerHTML = `<td class="sticky-col"><span class="drag-handle" title="Dra for å flytte">⋮⋮</span>${moveBtns}<strong>${h.name}</strong><div style="font-size:0.75rem;color:var(--muted);">${h.symbol}</div></td>` + hCols.map(c => cells[c] || "").join("");
+          hBody.appendChild(tr);
+        });
+        attachDragHandlers(hBody, "holdings", rowKeys);
+      }
+
+      // Re-render perf table with locked col 1 + custom columns + sorting + row moves
+      renderTableToolbar("perf", "perfToolbar");
+      const pTable = document.getElementById("perfTableBody")?.closest("table");
+      if (pTable) {
+        const pCols = state.columns.perf.filter(c => !state.columns.hiddenPerf.includes(c));
+        const pDefs = Object.fromEntries(TABLE_COL_DEFS.perf.map(d => [d.id, d]));
+        const pHead = pTable.querySelector("thead tr");
+        pHead.innerHTML = `<th class="sticky-col">Aksje / Fond</th>` + pCols.map(c => `<th class="${c === "owner" ? "" : "num"}">${pDefs[c]?.label || c}</th>`).join("");
+
+        const getRef = (q, p) => {
+          const r = q?.perf?.[p]?.refPrice;
+          if (typeof r === "number" && r > 0) return r;
+          if (p === "day" && typeof q?.previousClose === "number" && q.previousClose > 0) return q.previousClose;
+          return null;
+        };
+
+        const perfRows = [];
+        const filteredHoldings = state.ownerFilter === "Alle" ? state.holdings : state.holdings.filter(h => h.owner === state.ownerFilter);
+        filteredHoldings.forEach(h => {
+          const q = state.quotes[h.symbol];
+          const price = q && typeof q.price === "number" ? q.price : null;
+          const val = price !== null ? h.shares * price : null;
+          const cellHtml = (p) => {
+            const ref = getRef(q, p);
+            if (price === null || ref === null) return `<td class="num perf-cell">–</td>`;
+            const diff = h.shares * (price - ref);
+            const pct = ((price - ref) / ref) * 100;
+            const cls = diff >= 0 ? "pos" : "neg";
+            return `<td class="num perf-cell ${cls}"><strong>${fmtChangePct(pct)}</strong><span class="perf-sub">${fmtChangeNOK(diff)}</span></td>`;
+          };
+          perfRows.push({
+            key: `stock:${h.id}`,
+            name: h.name,
+            sub: h.symbol,
+            price,
+            ownerHtml: `<span class="badge badge-${h.owner.toLowerCase()}">${h.owner}</span>`,
+            valHtml: val !== null ? fmtNOK(val) : "–",
+            cells: {
+              owner: `<td><span class="badge badge-${h.owner.toLowerCase()}">${h.owner}</span></td>`,
+              value: `<td class="num">${val !== null ? fmtNOK(val) : "–"}</td>`,
+              day: cellHtml("day"), week: cellHtml("week"), month: cellHtml("month"),
+              m3: cellHtml("m3"), m6: cellHtml("m6"), year: cellHtml("year")
+            }
+          });
+        });
+
+        const filteredFunds = state.ownerFilter === "Alle" ? state.funds : state.funds.filter(f => f.owner === state.ownerFilter);
+        const fundGroups = [];
+        const fundGroupMap = {};
+        filteredFunds.forEach(f => {
+          const key = (f.symbol ? f.symbol.trim().toUpperCase() : f.name.trim().toLowerCase());
+          if (!fundGroupMap[key]) { fundGroupMap[key] = { name: f.name, symbol: f.symbol || "", entries: [] }; fundGroups.push(fundGroupMap[key]); }
+          fundGroupMap[key].entries.push(f);
+        });
+        fundGroups.forEach(g => {
+          const ownerOrder = { "Kenneth": 0, "Marielle": 1, "Ufordelt": 2 };
+          g.entries.sort((a, b) => (ownerOrder[a.owner] ?? 9) - (ownerOrder[b.owner] ?? 9));
+          const q = g.symbol ? state.quotes[g.symbol] : null;
+          const totalVal = g.entries.reduce((s, f) => s + (Number(f.amount) || 0), 0);
+          const price = q && typeof q.price === "number" ? q.price : null;
+          const ownersHtml = g.entries.length > 1
+            ? `<div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start;">` + g.entries.map(f => `<span class="badge badge-${f.owner.toLowerCase()}">${f.owner}</span>`).join("") + `</div>`
+            : `<span class="badge badge-${g.entries[0].owner.toLowerCase()}">${g.entries[0].owner}</span>`;
+          const valuesHtml = g.entries.length > 1
+            ? `<div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end;">` + g.entries.map(f => `<span style="font-variant-numeric:tabular-nums;">${fmtNOK(Number(f.amount) || 0)}</span>`).join("") + `</div>`
+            : fmtNOK(totalVal);
+          const fundCellHtml = (p) => {
+            const ref = getRef(q, p);
+            if (price === null || ref === null || totalVal <= 0) return `<td class="num perf-cell">–</td>`;
+            const pct = ((price - ref) / ref) * 100;
+            const diff = totalVal - (totalVal / (1 + pct / 100));
+            const cls = diff >= 0 ? "pos" : "neg";
+            return `<td class="num perf-cell ${cls}"><strong>${fmtChangePct(pct)}</strong><span class="perf-sub">${fmtChangeNOK(diff)}</span></td>`;
+          };
+          perfRows.push({
+            key: `fund:${g.symbol || g.name}`,
+            name: g.name,
+            sub: `Fond${g.symbol ? " · " + g.symbol : ""}`,
+            price,
+            cells: {
+              owner: `<td>${ownersHtml}</td>`,
+              value: `<td class="num">${valuesHtml}</td>`,
+              day: fundCellHtml("day"), week: fundCellHtml("week"), month: fundCellHtml("month"),
+              m3: fundCellHtml("m3"), m6: fundCellHtml("m6"), year: fundCellHtml("year")
+            }
+          });
+        });
+
+        const pSort = state.sortMode.perf || "manual";
+        if (pSort === "alpha-asc") {
+          perfRows.sort((a, b) => a.name.localeCompare(b.name, "nb-NO", { sensitivity: "base" }));
+        } else if (pSort === "alpha-desc") {
+          perfRows.sort((a, b) => b.name.localeCompare(a.name, "nb-NO", { sensitivity: "base" }));
+        } else if (state.perfOrder && state.perfOrder.length) {
+          perfRows.sort((a, b) => (state.perfOrder.indexOf(a.key) === -1 ? 9999 : state.perfOrder.indexOf(a.key)) - (state.perfOrder.indexOf(b.key) === -1 ? 9999 : state.perfOrder.indexOf(b.key)));
+        }
+
+        const pBody = document.getElementById("perfTableBody");
+        pBody.innerHTML = "";
+        const pKeys = perfRows.map(r => r.key);
+        perfRows.forEach((r, idx) => {
+          const tr = document.createElement("tr");
+          tr.dataset.rowIdx = String(idx);
+          const moveBtns = `<span class="row-move-btns"><button type="button" ${idx === 0 ? "disabled" : ""} onclick="moveTableRow('perf', ${idx}, ${idx}-1)">↑</button><button type="button" ${idx === perfRows.length - 1 ? "disabled" : ""} onclick="moveTableRow('perf', ${idx}, ${idx}+1)">↓</button></span>`;
+          tr.innerHTML = `<td class="sticky-col"><span class="drag-handle" title="Dra for å flytte">⋮⋮</span>${moveBtns}<div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;"><strong>${r.name}</strong><span style="font-size:0.8rem;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;">${r.price !== null ? fmtPrice(r.price) : "–"}</span></div><div style="font-size:0.75rem;color:var(--muted);">${r.sub}</div></td>` + pCols.map(c => r.cells[c] || "").join("");
+          pBody.appendChild(tr);
+        });
+        attachDragHandlers(pBody, "perf", pKeys);
+      }
+    };
+    render();
+
   </script>
 </body>
 </html>

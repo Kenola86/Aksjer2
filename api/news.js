@@ -1,47 +1,89 @@
 // Vercel Serverless Function: api/news.js
-// Henter siste nyheter for aksjer i porteføljen via Yahoo Finance
+// Henter nyheter fra Euronext RSS + Google News fallback
 
-const CACHE_TTL_MS = 30 * 60 * 1000; // 30 minutter cache
+const CACHE_TTL_MS = 30 * 60 * 1000;
 const newsCache = new Map();
 
-async function fetchYahooNews(symbol, count = 5) {
-  const hosts = ["query1.finance.yahoo.com", "query2.finance.yahoo.com"];
-
-  for (const host of hosts) {
-    try {
-      const url = `https://${host}/v8/finance/chart/${encodeURIComponent(symbol)}?range=1d&interval=1d`;
-      const res = await fetch(url, {
-        headers: {
-          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
-          "Accept": "application/json"
-        }
-      });
-      if (!res.ok) continue;
-
-      // Yahoo har et separat news-endpoint
-      const newsUrl = `https://${host}/v1/finance/news?symbols=${encodeURIComponent(symbol)}&count=${count}`;
-      const newsRes = await fetch(newsUrl, {
-        headers: {
-          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
-          "Accept": "application/json"
-        }
-      });
-      if (!newsRes.ok) continue;
-      const data = await newsRes.json();
-      return data?.news || [];
-    } catch (err) {
-      continue;
+function parseRSS(xml) {
+  const items = [];
+  const itemRegex = /<item>([\s\S]*?)<\/item>/g;
+  let match;
+  while ((match = itemRegex.exec(xml)) !== null) {
+    const itemXml = match[1];
+    const title = (itemXml.match(/<title><!\[CDATA\[(.*?)\]\]><\/title>/) || 
+                   itemXml.match(/<title>(.*?)<\/title>/) || [])[1] || "";
+    const link = (itemXml.match(/<link>(.*?)<\/link>/) || [])[1] || "";
+    const pubDate = (itemXml.match(/<pubDate>(.*?)<\/pubDate>/) || [])[1] || "";
+    const description = (itemXml.match(/<description><!\[CDATA\[(.*?)\]\]><\/description>/) || 
+                         itemXml.match(/<description>(.*?)<\/description>/) || [])[1] || "";
+    if (title && link) {
+      items.push({ title: title.trim(), link: link.trim(), pubDate: pubDate.trim(), description: description.trim() });
     }
   }
-  return [];
+  return items;
 }
 
-function timeAgo(timestamp) {
-  const seconds = Math.floor((Date.now() / 1000) - timestamp);
+function timeAgo(dateStr) {
+  if (!dateStr) return "ukjent tid";
+  const date = new Date(dateStr);
+  if (isNaN(date.getTime())) return dateStr;
+  const seconds = Math.floor((Date.now() - date.getTime()) / 1000);
   if (seconds < 60) return "akkurat nå";
   if (seconds < 3600) return `${Math.floor(seconds / 60)} min siden`;
   if (seconds < 86400) return `${Math.floor(seconds / 3600)} timer siden`;
   return `${Math.floor(seconds / 86400)} dager siden`;
+}
+
+async function fetchEuronextNews(symbol) {
+  try {
+    const ticker = symbol.replace(/\.OL$/i, "");
+    const url = `https://live.euronext.com/en/company-news-rss/${ticker}`;
+    const res = await fetch(url, {
+      headers: { "User-Agent": "Mozilla/5.0 (compatible; Aksjeoversikt/2.0)" },
+      next: { revalidate: 1800 }
+    });
+    if (!res.ok) return [];
+    const xml = await res.text();
+    const items = parseRSS(xml);
+    return items.slice(0, 5).map(item => ({
+      title: item.title,
+      link: item.link,
+      publisher: "Euronext",
+      publishedAt: new Date(item.pubDate).getTime() || 0,
+      timeAgo: timeAgo(item.pubDate),
+      thumbnail: null,
+      symbol: symbol
+    }));
+  } catch (err) {
+    console.warn(`[Euronext] Feil for ${symbol}:`, err.message);
+    return [];
+  }
+}
+
+async function fetchGoogleNews(symbol) {
+  try {
+    const ticker = symbol.replace(/\.OL$/i, "");
+    const url = `https://news.google.com/rss/search?q=${encodeURIComponent(ticker + " aksje")}&hl=no&gl=NO&ceid=NO:no`;
+    const res = await fetch(url, {
+      headers: { "User-Agent": "Mozilla/5.0 (compatible; Aksjeoversikt/2.0)" },
+      next: { revalidate: 1800 }
+    });
+    if (!res.ok) return [];
+    const xml = await res.text();
+    const items = parseRSS(xml);
+    return items.slice(0, 3).map(item => ({
+      title: item.title,
+      link: item.link,
+      publisher: "Google News",
+      publishedAt: new Date(item.pubDate).getTime() || 0,
+      timeAgo: timeAgo(item.pubDate),
+      thumbnail: null,
+      symbol: symbol
+    }));
+  } catch (err) {
+    console.warn(`[Google News] Feil for ${symbol}:`, err.message);
+    return [];
+  }
 }
 
 export default async function handler(req, res) {
@@ -61,32 +103,25 @@ export default async function handler(req, res) {
     symbols.map(async (symbol) => {
       const cached = newsCache.get(symbol);
       if (!forceRefresh && cached && now - cached.fetchedAt < CACHE_TTL_MS) {
-        cached.items.forEach(item => allNews.push({ ...item, symbol }));
+        cached.items.forEach(item => allNews.push(item));
         return;
       }
 
-      try {
-        const items = await fetchYahooNews(symbol, 5);
-        const mapped = items.map(item => ({
-          title: item.title || "Uten tittel",
-          link: item.link || item.url || "#",
-          publisher: item.publisher || "Ukjent kilde",
-          publishedAt: item.providerPublishTime || item.pubDate || 0,
-          timeAgo: timeAgo(item.providerPublishTime || item.pubDate || 0),
-          thumbnail: item.thumbnail?.resolutions?.[0]?.url || null
-        }));
-        newsCache.set(symbol, { items: mapped, fetchedAt: now });
-        mapped.forEach(item => allNews.push({ ...item, symbol }));
-      } catch (err) {
-        errors.push({ symbol, error: err.message });
+      let items = await fetchEuronextNews(symbol);
+      if (items.length === 0) {
+        items = await fetchGoogleNews(symbol);
+      }
+
+      if (items.length > 0) {
+        newsCache.set(symbol, { items, fetchedAt: now });
+        items.forEach(item => allNews.push(item));
+      } else {
+        errors.push({ symbol, error: "Ingen nyheter funnet" });
       }
     })
   );
 
-  // Sorter etter tid (nyest først)
   allNews.sort((a, b) => b.publishedAt - a.publishedAt);
-
-  // Begrens til 30 nyheter totalt
   const limited = allNews.slice(0, 30);
 
   res.setHeader("Cache-Control", "no-store");

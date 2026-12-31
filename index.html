@@ -232,8 +232,6 @@
     details.section-collapse > summary::after { content: "▼ Skjul / vis"; font-size: 0.8rem; color: var(--muted); font-weight: 500; }
     details.section-collapse[open] > summary::after { content: "▲ Skjul / vis"; }
     footer { text-align: center; font-size: 0.85rem; color: var(--muted); margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--border); }
-
-    /* Nyhetsfeed */
     .news-list { display: flex; flex-direction: column; gap: 8px; max-height: 500px; overflow-y: auto; }
     .news-item { display: flex; gap: 12px; padding: 12px; background: var(--surface-alt); border: 1px solid var(--border); border-radius: var(--radius); transition: all 0.15s ease; text-decoration: none; color: inherit; }
     .news-item:hover { border-color: var(--primary); box-shadow: var(--shadow-sm); transform: translateX(2px); }
@@ -260,18 +258,12 @@
     .news-search-card:hover { border-color: var(--primary); box-shadow: var(--shadow-sm); }
     .news-search-card .news-item-title { margin-bottom: 8px; }
     .news-search-card .news-search-buttons { display: flex; gap: 6px; flex-wrap: wrap; }
-
-    /* Transaksjonshistorikk */
     .tx-summary { display: flex; flex-wrap: wrap; gap: 16px; padding: 12px 14px; background: var(--surface-alt); border-radius: var(--radius); margin-top: 12px; font-size: 0.85rem; }
     .tx-summary-item { display: flex; flex-direction: column; gap: 2px; }
     .tx-summary-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; font-weight: 600; letter-spacing: 0.05em; }
     .tx-summary-value { font-weight: 700; font-variant-numeric: tabular-nums; }
-    .tx-type-buy { color: var(--ok); font-weight: 600; }
-    .tx-type-sell { color: var(--danger); font-weight: 600; }
     .tx-realized.pos { color: var(--ok); font-weight: 600; }
     .tx-realized.neg { color: var(--danger); font-weight: 600; }
-
-    /* Modal */
     .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); z-index: 1000; align-items: center; justify-content: center; padding: 20px; }
     .modal-backdrop.open { display: flex; animation: fadeIn 0.2s ease; }
     .modal { background: var(--surface); border-radius: var(--radius-lg); padding: 24px; max-width: 500px; width: 100%; max-height: 90vh; overflow-y: auto; box-shadow: var(--shadow-md); }
@@ -287,10 +279,7 @@
     .radio-group label:has(input:checked) { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
     .tx-total-preview { padding: 10px; background: var(--surface-alt); border-radius: var(--radius); font-size: 0.85rem; display: flex; justify-content: space-between; }
     .tx-total-preview strong { font-variant-numeric: tabular-nums; }
-
-    /* Inline avg price input */
     .avg-price-input { width: 80px; text-align: right; padding: 4px 6px; font-size: 0.85rem; }
-
     @media (max-width: 768px) {
       .container { padding: 16px 12px 60px; }
       header { gap: 12px; margin-bottom: 24px; }
@@ -353,7 +342,6 @@
       <button class="sm" onclick="setOwnerFilter('Ufordelt')">Vis ufordelte</button>
     </div>
 
-    <!-- KPI-kort -->
     <div class="grid-kpi">
       <div class="card kpi-card">
         <span class="kpi-icon">📈</span>
@@ -378,7 +366,6 @@
       </div>
     </div>
 
-    <!-- Porteføljeutvikling med Quick Stats -->
     <div class="card">
       <div class="section-header">
         <h2>📈 Porteføljeutvikling</h2>
@@ -431,7 +418,6 @@
       </div>
     </div>
 
-    <!-- Nyhetsfeed -->
     <div class="card">
       <div class="section-header">
         <h2>📰 Nyheter fra porteføljen</h2>
@@ -446,7 +432,6 @@
       </div>
     </div>
 
-    <!-- Utbytte-scenario + filter -->
     <div class="card">
       <div class="controls-row">
         <div class="slider-box">
@@ -465,7 +450,6 @@
       <div class="error-list" id="quoteErrors"></div>
     </div>
 
-    <!-- Forventet utbytte per måned -->
     <div class="card">
       <div class="section-header">
         <h2>📅 Forventet samlet utbytte per måned i 2027</h2>
@@ -487,7 +471,6 @@
       </div>
     </div>
 
-    <!-- Fond -->
     <div class="card">
       <div class="section-header">
         <h2>💼 Fond (beløp nå & fremtidig innskudd)</h2>
@@ -525,7 +508,6 @@
       </div>
     </div>
 
-    <!-- Legg til aksje -->
     <div class="card">
       <details class="section-collapse" open>
         <summary><h2 style="margin:0;font-size:1.1rem;">➕ Legg til aksje</h2></summary>
@@ -546,7 +528,6 @@
       </details>
     </div>
 
-    <!-- Mine aksjer -->
     <div class="card">
       <div class="section-header">
         <h2>📋 Mine aksjer</h2>
@@ -584,7 +565,6 @@
       </div>
     </div>
 
-    <!-- Transaksjonshistorikk -->
     <div class="card">
       <div class="section-header">
         <h2>📈 Transaksjonshistorikk</h2>
@@ -627,7 +607,6 @@
     <footer>Personlig oversikt · Schema v2 · Synkroniseres automatisk mellom PC og mobil via Vercel Blob.</footer>
   </div>
 
-  <!-- Modal for ny transaksjon -->
   <div class="modal-backdrop" id="txModal">
     <div class="modal">
       <div class="modal-header">
@@ -635,14 +614,8 @@
         <button class="modal-close" onclick="closeTxModal()">✕</button>
       </div>
       <div class="modal-body">
-        <div>
-          <label for="txDate">Dato</label>
-          <input id="txDate" type="date" />
-        </div>
-        <div>
-          <label for="txHolding">Aksje</label>
-          <select id="txHolding"></select>
-        </div>
+        <div><label for="txDate">Dato</label><input id="txDate" type="date" /></div>
+        <div><label for="txHolding">Aksje</label><select id="txHolding" onchange="updateTxPreview()"></select></div>
         <div>
           <label>Type</label>
           <div class="radio-group">
@@ -651,39 +624,14 @@
           </div>
         </div>
         <div class="form-grid" style="margin-bottom:0;">
-          <div>
-            <label for="txQuantity">Antall</label>
-            <input id="txQuantity" type="number" min="0" step="1" placeholder="100" oninput="updateTxPreview()" />
-          </div>
-          <div>
-            <label for="txPrice">Pris/aksje (kr)</label>
-            <input id="txPrice" type="number" min="0" step="0.01" placeholder="280,00" oninput="updateTxPreview()" />
-          </div>
-          <div>
-            <label for="txCommission">Provisjon (kr)</label>
-            <input id="txCommission" type="number" min="0" step="1" placeholder="49" value="0" oninput="updateTxPreview()" />
-          </div>
-          <div>
-            <label for="txAccount">Konto</label>
-            <select id="txAccount">
-              <option value="ASK">ASK</option>
-              <option value="AF">AF</option>
-              <option value="IKZ">IKZ</option>
-            </select>
-          </div>
+          <div><label for="txQuantity">Antall</label><input id="txQuantity" type="number" min="0" step="1" placeholder="100" oninput="updateTxPreview()" /></div>
+          <div><label for="txPrice">Pris/aksje (kr)</label><input id="txPrice" type="number" min="0" step="0.01" placeholder="280,00" oninput="updateTxPreview()" /></div>
+          <div><label for="txCommission">Provisjon (kr)</label><input id="txCommission" type="number" min="0" step="1" placeholder="49" value="0" oninput="updateTxPreview()" /></div>
+          <div><label for="txAccount">Konto</label><select id="txAccount"><option value="ASK">ASK</option><option value="AF">AF</option><option value="IKZ">IKZ</option></select></div>
         </div>
-        <div>
-          <label for="txNote">Merknad (valgfritt)</label>
-          <input id="txNote" placeholder="f.eks. Månedsparing" />
-        </div>
-        <div class="tx-total-preview">
-          <span>Sum:</span>
-          <strong id="txTotalPreview">0 kr</strong>
-        </div>
-        <div class="tx-total-preview" id="txRealizedPreview" style="display:none;">
-          <span>Estimert realisert gevinst/tap:</span>
-          <strong id="txRealizedValue">0 kr</strong>
-        </div>
+        <div><label for="txNote">Merknad (valgfritt)</label><input id="txNote" placeholder="f.eks. Månedsparing" /></div>
+        <div class="tx-total-preview"><span>Sum:</span><strong id="txTotalPreview">0 kr</strong></div>
+        <div class="tx-total-preview" id="txRealizedPreview" style="display:none;"><span>Estimert realisert gevinst/tap:</span><strong id="txRealizedValue">0 kr</strong></div>
       </div>
       <div class="modal-footer">
         <button onclick="closeTxModal()">Avbryt</button>
@@ -719,11 +667,39 @@
       fund: `<svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>`
     };
 
+    // 🆕 Oppdatert med avgPrice og unrealized på riktig plass
+    const TABLE_COL_DEFS = {
+      holdings: [
+        { id: "owner", label: "Eier" },
+        { id: "shares", label: "Antall" },
+        { id: "avgPrice", label: "Snittpris" },
+        { id: "price", label: "Siste kurs" },
+        { id: "unrealized", label: "Urealisert" },
+        { id: "rec", label: "Anbefaling" },
+        { id: "target", label: "Kursmål" },
+        { id: "upside", label: "Oppside" },
+        { id: "yield", label: "Yield" },
+        { id: "gross", label: "Estimert (brutto)" },
+        { id: "months", label: "Utbyttemåneder" },
+        { id: "actions", label: "Handling" }
+      ],
+      perf: [
+        { id: "owner", label: "Eier" },
+        { id: "value", label: "Verdi nå" },
+        { id: "day", label: "1 dag" },
+        { id: "week", label: "1 uke" },
+        { id: "month", label: "1 måned" },
+        { id: "m3", label: "3 mnd" },
+        { id: "m6", label: "6 mnd" },
+        { id: "year", label: "1 år" }
+      ]
+    };
+
     let state = {
       schemaVersion: SCHEMA_VERSION, scenario: 1, ownerFilter: "Alle",
       holdings: [], funds: [], fundDeposits: [], quotes: {},
       quotesUpdatedAt: null, cloudUpdatedAt: null,
-      transactions: [] // 🆕 Nytt: transaksjonshistorikk
+      transactions: []
     };
     let newSelectedMonths = [4];
     let selectedMonth = null;
@@ -759,7 +735,6 @@
       return `<span class="owner-dot ${k}"></span>`;
     }
 
-    // 🆕 Beregn urealisert avkastning for en holding
     function calcUnrealized(h) {
       const q = state.quotes[h.symbol];
       const price = q && typeof q.price === "number" ? q.price : null;
@@ -859,7 +834,7 @@
         state.holdings = migrated.length ? migrated : structuredClone(DEFAULT_HOLDINGS);
         state.funds = Array.isArray(parsed.funds) ? parsed.funds : [];
         state.fundDeposits = Array.isArray(parsed.fundDeposits) ? parsed.fundDeposits : [];
-        state.transactions = Array.isArray(parsed.transactions) ? parsed.transactions : []; // 🆕
+        state.transactions = Array.isArray(parsed.transactions) ? parsed.transactions : [];
         state.scenario = Number(parsed.scenario) || 1;
         state.quotes = (parsed.quotes && Object.keys(parsed.quotes).length) ? parsed.quotes : structuredClone(INITIAL_QUOTES);
         state.quotesUpdatedAt = parsed.quotesUpdatedAt || null;
@@ -889,7 +864,7 @@
           if (data.state.holdings.length > 0 || state.holdings.length === 0) state.holdings = data.state.holdings;
           if (Array.isArray(data.state.funds) && (data.state.funds.length > 0 || state.funds.length === 0)) state.funds = data.state.funds;
           if (Array.isArray(data.state.fundDeposits) && (data.state.fundDeposits.length > 0 || state.fundDeposits.length === 0)) state.fundDeposits = data.state.fundDeposits;
-          if (Array.isArray(data.state.transactions)) state.transactions = data.state.transactions; // 🆕
+          if (Array.isArray(data.state.transactions)) state.transactions = data.state.transactions;
           state.scenario = Number(data.state.scenario) || state.scenario || 1;
           state.cloudUpdatedAt = data.state.updatedAt || null;
           saveState(false, true); render();
@@ -1063,7 +1038,6 @@
       if (field === "shares" || field === "dividendPerShare") h[field] = Number(value) || 0;
       else if (field === "targetPrice") h[field] = value === "" ? null : Number(value);
       else if (field === "avgPrice") {
-        // 🆕 Redigerbar snittpris
         const newAvg = value === "" ? null : Number(value);
         if (newAvg !== null && (Number.isNaN(newAvg) || newAvg < 0)) {
           alert("Ugyldig snittpris");
@@ -1349,218 +1323,6 @@
       });
     }
 
-    // 🆕 Transaksjonshistorikk
-    function openTxModal() {
-      const modal = document.getElementById("txModal");
-      const holdingSelect = document.getElementById("txHolding");
-      const dateInput = document.getElementById("txDate");
-
-      // Default dato = i dag
-      dateInput.value = new Date().toISOString().slice(0, 10);
-
-      // Fyll dropdown med holdings
-      holdingSelect.innerHTML = "";
-      if (state.holdings.length === 0) {
-        holdingSelect.innerHTML = `<option value="">Ingen aksjer – legg til først</option>`;
-      } else {
-        state.holdings.forEach(h => {
-          const opt = document.createElement("option");
-          opt.value = h.id;
-          opt.textContent = `${h.name} (${h.symbol}) – ${h.owner}`;
-          holdingSelect.appendChild(opt);
-        });
-      }
-
-      // Nullstill felt
-      document.getElementById("txQuantity").value = "";
-      document.getElementById("txPrice").value = "";
-      document.getElementById("txCommission").value = "0";
-      document.getElementById("txNote").value = "";
-      document.querySelector('input[name="txType"][value="buy"]').checked = true;
-
-      updateTxPreview();
-      modal.classList.add("open");
-    }
-
-    function closeTxModal() {
-      document.getElementById("txModal").classList.remove("open");
-    }
-
-    function updateTxPreview() {
-      const quantity = Number(document.getElementById("txQuantity").value) || 0;
-      const price = Number(document.getElementById("txPrice").value) || 0;
-      const commission = Number(document.getElementById("txCommission").value) || 0;
-      const type = document.querySelector('input[name="txType"]:checked')?.value || "buy";
-      const holdingId = document.getElementById("txHolding").value;
-
-      const sum = quantity * price;
-      const totalWithCommission = type === "buy" ? sum + commission : sum - commission;
-      document.getElementById("txTotalPreview").textContent = fmtNOK(totalWithCommission);
-
-      // 🆕 Vis estimert realisert gevinst ved salg
-      const realizedPreview = document.getElementById("txRealizedPreview");
-      const realizedValue = document.getElementById("txRealizedValue");
-      if (type === "sell" && holdingId && quantity > 0 && price > 0) {
-        const h = state.holdings.find(x => x.id === holdingId);
-        if (h && h.avgPrice !== null && h.avgPrice > 0) {
-          const realized = (price - h.avgPrice) * quantity - commission;
-          realizedValue.textContent = fmtChangeNOK(realized);
-          realizedValue.className = realized >= 0 ? "pos" : "neg";
-          realizedPreview.style.display = "flex";
-        } else {
-          realizedPreview.style.display = "none";
-        }
-      } else {
-        realizedPreview.style.display = "none";
-      }
-    }
-
-    function saveTransaction() {
-      const date = document.getElementById("txDate").value;
-      const holdingId = document.getElementById("txHolding").value;
-      const type = document.querySelector('input[name="txType"]:checked')?.value;
-      const quantity = Number(document.getElementById("txQuantity").value) || 0;
-      const price = Number(document.getElementById("txPrice").value) || 0;
-      const commission = Number(document.getElementById("txCommission").value) || 0;
-      const account = document.getElementById("txAccount").value;
-      const note = document.getElementById("txNote").value.trim();
-
-      if (!date) { alert("Velg dato"); return; }
-      if (!holdingId) { alert("Velg aksje"); return; }
-      if (quantity <= 0) { alert("Antall må være større enn 0"); return; }
-      if (price <= 0) { alert("Pris må være større enn 0"); return; }
-
-      const h = state.holdings.find(x => x.id === holdingId);
-      if (!h) { alert("Aksje ikke funnet"); return; }
-
-      // Validering for salg
-      if (type === "sell" && quantity > h.shares) {
-        if (!confirm(`Du eier kun ${h.shares} aksjer, men prøver å selge ${quantity}. Fortsett likevel?`)) return;
-      }
-
-      // Beregn realisert gevinst ved salg
-      let realized = null;
-      if (type === "sell" && h.avgPrice !== null && h.avgPrice > 0) {
-        realized = (price - h.avgPrice) * quantity - commission;
-      }
-
-      // Oppdater snittpris ved kjøp (vektet gjennomsnitt)
-      if (type === "buy") {
-        const oldTotal = h.shares * (h.avgPrice || 0);
-        const newTotal = quantity * price;
-        const newShares = h.shares + quantity;
-        h.avgPrice = Math.round(((oldTotal + newTotal) / newShares) * 100) / 100;
-        h.shares = newShares;
-      } else if (type === "sell") {
-        h.shares = Math.max(0, h.shares - quantity);
-        // Snittpris endres IKKE ved salg
-      }
-
-      // Lagre transaksjon
-      if (!Array.isArray(state.transactions)) state.transactions = [];
-      state.transactions.unshift({
-        id: `tx-${Date.now()}`,
-        date,
-        holdingId,
-        symbol: h.symbol,
-        name: h.name,
-        owner: h.owner,
-        type,
-        quantity,
-        price,
-        commission,
-        account,
-        note,
-        realized,
-        createdAt: Date.now()
-      });
-
-      saveState(true);
-      closeTxModal();
-      render();
-    }
-
-    function deleteTransaction(id) {
-      if (!confirm("Slett denne transaksjonen? Snittpris og antall vil IKKE automatisk reverseres – du må manuelt justere.")) return;
-      state.transactions = state.transactions.filter(t => t.id !== id);
-      saveState(true);
-      render();
-    }
-
-    function renderTransactions() {
-      const tbody = document.getElementById("txBody");
-      const summary = document.getElementById("txSummary");
-      if (!tbody || !summary) return;
-
-      // Filtrer etter eier-filter
-      const filtered = state.ownerFilter === "Alle"
-        ? state.transactions
-        : state.transactions.filter(t => t.owner === state.ownerFilter);
-
-      if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="11" style="color:var(--muted);text-align:center;">Ingen transaksjoner ennå. Klikk "➕ Ny transaksjon" for å legge til.</td></tr>`;
-        summary.innerHTML = "";
-        return;
-      }
-
-      // Sorter etter dato (nyest først)
-      const sorted = [...filtered].sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
-
-      tbody.innerHTML = sorted.map(tx => {
-        const sum = tx.quantity * tx.price;
-        const totalWithCommission = tx.type === "buy" ? sum + tx.commission : sum - tx.commission;
-        const typeBadge = tx.type === "buy"
-          ? `<span class="badge badge-buy">Kjøp</span>`
-          : `<span class="badge badge-sell">Salg</span>`;
-        const realizedHtml = tx.realized !== null && tx.realized !== undefined
-          ? `<span class="tx-realized ${tx.realized >= 0 ? 'pos' : 'neg'}">${fmtChangeNOK(tx.realized)}</span>`
-          : `<span style="color:var(--muted);">–</span>`;
-
-        return `
-          <tr>
-            <td>${tx.date || "–"}</td>
-            <td><strong>${tx.name}</strong><div style="font-size:0.72rem;color:var(--muted);">${tx.symbol}</div></td>
-            <td>${typeBadge}</td>
-            <td class="num">${tx.quantity}</td>
-            <td class="num">${fmtPrice(tx.price)}</td>
-            <td class="num">${fmtNOK(totalWithCommission)}</td>
-            <td class="num">${tx.commission > 0 ? fmtNOK(tx.commission) : "–"}</td>
-            <td class="num">${realizedHtml}</td>
-            <td><span class="badge badge-${tx.owner.toLowerCase()}">${tx.owner}</span></td>
-            <td style="font-size:0.82rem;color:var(--muted);">${tx.note || "–"}</td>
-            <td><button class="sm danger" onclick="deleteTransaction('${tx.id}')">Slett</button></td>
-          </tr>
-        `;
-      }).join("");
-
-      // Sammendrag
-      const totalBuy = filtered.filter(t => t.type === "buy").reduce((s, t) => s + t.quantity * t.price + t.commission, 0);
-      const totalSell = filtered.filter(t => t.type === "sell").reduce((s, t) => s + t.quantity * t.price - t.commission, 0);
-      const totalRealized = filtered.filter(t => t.realized !== null).reduce((s, t) => s + t.realized, 0);
-      const hasRealized = filtered.some(t => t.realized !== null);
-
-      summary.innerHTML = `
-        <div class="tx-summary-item">
-          <span class="tx-summary-label">Transaksjoner</span>
-          <span class="tx-summary-value">${filtered.length} stk</span>
-        </div>
-        <div class="tx-summary-item">
-          <span class="tx-summary-label">Totalt kjøpt</span>
-          <span class="tx-summary-value" style="color:var(--ok);">${fmtNOK(totalBuy)}</span>
-        </div>
-        <div class="tx-summary-item">
-          <span class="tx-summary-label">Totalt solgt</span>
-          <span class="tx-summary-value" style="color:var(--danger);">${fmtNOK(totalSell)}</span>
-        </div>
-        ${hasRealized ? `
-        <div class="tx-summary-item">
-          <span class="tx-summary-label">Realisert gevinst/tap</span>
-          <span class="tx-summary-value ${totalRealized >= 0 ? 'pos' : 'neg'}">${fmtChangeNOK(totalRealized)}</span>
-        </div>
-        ` : ""}
-      `;
-    }
-
     async function fetchNews(forceRefresh = false) {
       const newsList = document.getElementById("newsList");
       const subtitle = document.getElementById("newsSubtitle");
@@ -1681,6 +1443,206 @@
       }).join("");
     }
 
+    // 🆕 Transaksjonshistorikk
+    function openTxModal() {
+      const modal = document.getElementById("txModal");
+      const holdingSelect = document.getElementById("txHolding");
+      const dateInput = document.getElementById("txDate");
+
+      dateInput.value = new Date().toISOString().slice(0, 10);
+
+      holdingSelect.innerHTML = "";
+      if (state.holdings.length === 0) {
+        holdingSelect.innerHTML = `<option value="">Ingen aksjer – legg til først</option>`;
+      } else {
+        state.holdings.forEach(h => {
+          const opt = document.createElement("option");
+          opt.value = h.id;
+          opt.textContent = `${h.name} (${h.symbol}) – ${h.owner}`;
+          holdingSelect.appendChild(opt);
+        });
+      }
+
+      document.getElementById("txQuantity").value = "";
+      document.getElementById("txPrice").value = "";
+      document.getElementById("txCommission").value = "0";
+      document.getElementById("txNote").value = "";
+      document.querySelector('input[name="txType"][value="buy"]').checked = true;
+
+      updateTxPreview();
+      modal.classList.add("open");
+    }
+
+    function closeTxModal() {
+      document.getElementById("txModal").classList.remove("open");
+    }
+
+    function updateTxPreview() {
+      const quantity = Number(document.getElementById("txQuantity").value) || 0;
+      const price = Number(document.getElementById("txPrice").value) || 0;
+      const commission = Number(document.getElementById("txCommission").value) || 0;
+      const type = document.querySelector('input[name="txType"]:checked')?.value || "buy";
+      const holdingId = document.getElementById("txHolding").value;
+
+      const sum = quantity * price;
+      const totalWithCommission = type === "buy" ? sum + commission : sum - commission;
+      document.getElementById("txTotalPreview").textContent = fmtNOK(totalWithCommission);
+
+      const realizedPreview = document.getElementById("txRealizedPreview");
+      const realizedValue = document.getElementById("txRealizedValue");
+      if (type === "sell" && holdingId && quantity > 0 && price > 0) {
+        const h = state.holdings.find(x => x.id === holdingId);
+        if (h && h.avgPrice !== null && h.avgPrice > 0) {
+          const realized = (price - h.avgPrice) * quantity - commission;
+          realizedValue.textContent = fmtChangeNOK(realized);
+          realizedValue.className = realized >= 0 ? "pos" : "neg";
+          realizedPreview.style.display = "flex";
+        } else {
+          realizedPreview.style.display = "none";
+        }
+      } else {
+        realizedPreview.style.display = "none";
+      }
+    }
+
+    function saveTransaction() {
+      const date = document.getElementById("txDate").value;
+      const holdingId = document.getElementById("txHolding").value;
+      const type = document.querySelector('input[name="txType"]:checked')?.value;
+      const quantity = Number(document.getElementById("txQuantity").value) || 0;
+      const price = Number(document.getElementById("txPrice").value) || 0;
+      const commission = Number(document.getElementById("txCommission").value) || 0;
+      const account = document.getElementById("txAccount").value;
+      const note = document.getElementById("txNote").value.trim();
+
+      if (!date) { alert("Velg dato"); return; }
+      if (!holdingId) { alert("Velg aksje"); return; }
+      if (quantity <= 0) { alert("Antall må være større enn 0"); return; }
+      if (price <= 0) { alert("Pris må være større enn 0"); return; }
+
+      const h = state.holdings.find(x => x.id === holdingId);
+      if (!h) { alert("Aksje ikke funnet"); return; }
+
+      if (type === "sell" && quantity > h.shares) {
+        if (!confirm(`Du eier kun ${h.shares} aksjer, men prøver å selge ${quantity}. Fortsett likevel?`)) return;
+      }
+
+      let realized = null;
+      if (type === "sell" && h.avgPrice !== null && h.avgPrice > 0) {
+        realized = (price - h.avgPrice) * quantity - commission;
+      }
+
+      if (type === "buy") {
+        const oldTotal = h.shares * (h.avgPrice || 0);
+        const newTotal = quantity * price;
+        const newShares = h.shares + quantity;
+        h.avgPrice = Math.round(((oldTotal + newTotal) / newShares) * 100) / 100;
+        h.shares = newShares;
+      } else if (type === "sell") {
+        h.shares = Math.max(0, h.shares - quantity);
+      }
+
+      if (!Array.isArray(state.transactions)) state.transactions = [];
+      state.transactions.unshift({
+        id: `tx-${Date.now()}`,
+        date,
+        holdingId,
+        symbol: h.symbol,
+        name: h.name,
+        owner: h.owner,
+        type,
+        quantity,
+        price,
+        commission,
+        account,
+        note,
+        realized,
+        createdAt: Date.now()
+      });
+
+      saveState(true);
+      closeTxModal();
+      render();
+    }
+
+    function deleteTransaction(id) {
+      if (!confirm("Slett denne transaksjonen? Snittpris og antall vil IKKE automatisk reverseres – du må manuelt justere.")) return;
+      state.transactions = state.transactions.filter(t => t.id !== id);
+      saveState(true);
+      render();
+    }
+
+    function renderTransactions() {
+      const tbody = document.getElementById("txBody");
+      const summary = document.getElementById("txSummary");
+      if (!tbody || !summary) return;
+
+      const filtered = state.ownerFilter === "Alle"
+        ? state.transactions
+        : state.transactions.filter(t => t.owner === state.ownerFilter);
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="11" style="color:var(--muted);text-align:center;">Ingen transaksjoner ennå. Klikk "➕ Ny transaksjon" for å legge til.</td></tr>`;
+        summary.innerHTML = "";
+        return;
+      }
+
+      const sorted = [...filtered].sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
+
+      tbody.innerHTML = sorted.map(tx => {
+        const sum = tx.quantity * tx.price;
+        const totalWithCommission = tx.type === "buy" ? sum + tx.commission : sum - tx.commission;
+        const typeBadge = tx.type === "buy"
+          ? `<span class="badge badge-buy">Kjøp</span>`
+          : `<span class="badge badge-sell">Salg</span>`;
+        const realizedHtml = tx.realized !== null && tx.realized !== undefined
+          ? `<span class="tx-realized ${tx.realized >= 0 ? 'pos' : 'neg'}">${fmtChangeNOK(tx.realized)}</span>`
+          : `<span style="color:var(--muted);">–</span>`;
+
+        return `
+          <tr>
+            <td>${tx.date || "–"}</td>
+            <td><strong>${tx.name}</strong><div style="font-size:0.72rem;color:var(--muted);">${tx.symbol}</div></td>
+            <td>${typeBadge}</td>
+            <td class="num">${tx.quantity}</td>
+            <td class="num">${fmtPrice(tx.price)}</td>
+            <td class="num">${fmtNOK(totalWithCommission)}</td>
+            <td class="num">${tx.commission > 0 ? fmtNOK(tx.commission) : "–"}</td>
+            <td class="num">${realizedHtml}</td>
+            <td><span class="badge badge-${tx.owner.toLowerCase()}">${tx.owner}</span></td>
+            <td style="font-size:0.82rem;color:var(--muted);">${tx.note || "–"}</td>
+            <td><button class="sm danger" onclick="deleteTransaction('${tx.id}')">Slett</button></td>
+          </tr>
+        `;
+      }).join("");
+
+      const totalBuy = filtered.filter(t => t.type === "buy").reduce((s, t) => s + t.quantity * t.price + t.commission, 0);
+      const totalSell = filtered.filter(t => t.type === "sell").reduce((s, t) => s + t.quantity * t.price - t.commission, 0);
+      const totalRealized = filtered.filter(t => t.realized !== null).reduce((s, t) => s + t.realized, 0);
+      const hasRealized = filtered.some(t => t.realized !== null);
+
+      summary.innerHTML = `
+        <div class="tx-summary-item">
+          <span class="tx-summary-label">Transaksjoner</span>
+          <span class="tx-summary-value">${filtered.length} stk</span>
+        </div>
+        <div class="tx-summary-item">
+          <span class="tx-summary-label">Totalt kjøpt</span>
+          <span class="tx-summary-value" style="color:var(--ok);">${fmtNOK(totalBuy)}</span>
+        </div>
+        <div class="tx-summary-item">
+          <span class="tx-summary-label">Totalt solgt</span>
+          <span class="tx-summary-value" style="color:var(--danger);">${fmtNOK(totalSell)}</span>
+        </div>
+        ${hasRealized ? `
+        <div class="tx-summary-item">
+          <span class="tx-summary-label">Realisert gevinst/tap</span>
+          <span class="tx-summary-value ${totalRealized >= 0 ? 'pos' : 'neg'}">${fmtChangeNOK(totalRealized)}</span>
+        </div>
+        ` : ""}
+      `;
+    }
+
     function render() {
       const filtered = state.ownerFilter === "Alle" ? state.holdings : state.holdings.filter(h => h.owner === state.ownerFilter);
       let totalGross = 0, totalNet = 0, totalValue = 0, hasQuotes = false;
@@ -1781,7 +1743,7 @@
       renderQuickStats();
       renderFunds();
       renderPerformance();
-      renderTransactions(); // 🆕
+      renderTransactions();
       if (state.quotesUpdatedAt) {
         const mins = Math.max(0, Math.round((Date.now() - state.quotesUpdatedAt) / 60000));
         document.getElementById("quoteStatus").textContent = `Siste kursoppdatering: for ${mins} min siden.`;
@@ -1940,53 +1902,51 @@
         selectedMonth = null;
         renderMonthlyDetail();
       }
-      // Lukk modal ved klikk utenfor
       if (e.target.id === "txModal") closeTxModal();
     });
 
-    const TABLE_COL_DEFS = {
-      holdings: [
-        { id: "owner", label: "Eier" },
-        { id: "shares", label: "Antall" },
-        { id: "avgPrice", label: "Snittpris" },
-        { id: "unrealized", label: "Urealisert" },
-        { id: "price", label: "Siste kurs" },
-        { id: "rec", label: "Anbefaling" },
-        { id: "target", label: "Kursmål" },
-        { id: "upside", label: "Oppside" },
-        { id: "yield", label: "Yield" },
-        { id: "gross", label: "Estimert (brutto)" },
-        { id: "months", label: "Utbyttemåneder" },
-        { id: "actions", label: "Handling" }
-      ],
-      perf: [
-        { id: "owner", label: "Eier" },
-        { id: "value", label: "Verdi nå" },
-        { id: "day", label: "1 dag" },
-        { id: "week", label: "1 uke" },
-        { id: "month", label: "1 måned" },
-        { id: "m3", label: "3 mnd" },
-        { id: "m6", label: "6 mnd" },
-        { id: "year", label: "1 år" }
-      ]
-    };
-
+    // 🆕 Oppdatert med migreringslogikk for nye kolonner
     function ensureTableCustomizationState() {
       if (!state.holdingsOrder) state.holdingsOrder = [];
       if (!state.perfOrder) state.perfOrder = [];
       if (!state.sortMode) state.sortMode = { holdings: "manual", perf: "manual" };
+
+      // 🆕 Bruk alltid oppdaterte definisjoner
+      const UPDATED_HOLDING_DEFS = TABLE_COL_DEFS.holdings;
+
       if (!state.columns) {
         state.columns = {
-          holdings: TABLE_COL_DEFS.holdings.map(c => c.id),
+          holdings: UPDATED_HOLDING_DEFS.map(c => c.id),
           perf: TABLE_COL_DEFS.perf.map(c => c.id),
           hiddenHoldings: [],
           hiddenPerf: []
         };
       }
-      if (!Array.isArray(state.columns.holdings)) state.columns.holdings = TABLE_COL_DEFS.holdings.map(c => c.id);
+
+      // 🆕 Migrer eksisterende brukere: legg til nye kolonner som mangler
+      if (!Array.isArray(state.columns.holdings)) {
+        state.columns.holdings = UPDATED_HOLDING_DEFS.map(c => c.id);
+      } else {
+        const newCols = ["avgPrice", "unrealized"];
+        newCols.forEach(col => {
+          if (!state.columns.holdings.includes(col)) {
+            const defIndex = UPDATED_HOLDING_DEFS.findIndex(d => d.id === col);
+            if (defIndex !== -1) {
+              state.columns.holdings.splice(defIndex, 0, col);
+            } else {
+              state.columns.holdings.push(col);
+            }
+          }
+        });
+        // Fjern kolonner som ikke lenger finnes i definisjonene
+        const validIds = new Set(UPDATED_HOLDING_DEFS.map(d => d.id));
+        state.columns.holdings = state.columns.holdings.filter(id => validIds.has(id));
+      }
+
       if (!Array.isArray(state.columns.perf)) state.columns.perf = TABLE_COL_DEFS.perf.map(c => c.id);
       if (!Array.isArray(state.columns.hiddenHoldings)) state.columns.hiddenHoldings = [];
       if (!Array.isArray(state.columns.hiddenPerf)) state.columns.hiddenPerf = [];
+
       const hIds = state.holdings.map(h => h.id);
       state.holdingsOrder = [...state.holdingsOrder.filter(id => hIds.includes(id)), ...hIds.filter(id => !state.holdingsOrder.includes(id))];
     }
@@ -2181,7 +2141,6 @@
           const rec = h.recommendation || "Ingen";
           const recClass = (rec === "Sterk kjøp" || rec === "Kjøp") ? "badge-buy" : (rec === "Hold" ? "badge-hold" : (rec === "Selg" ? "badge-sell" : "badge-none"));
 
-          // 🆕 Urealisert avkastning
           const unrealized = calcUnrealized(h);
           const unrealizedHtml = unrealized
             ? `<div style="text-align:right;"><div class="${unrealized.diff >= 0 ? 'pos' : 'neg'}" style="font-weight:600;">${fmtChangeNOK(unrealized.diff)}</div><div class="perf-sub ${unrealized.pct >= 0 ? 'pos' : 'neg'}">${fmtChangePct(unrealized.pct)}</div></div>`

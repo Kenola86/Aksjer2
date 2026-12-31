@@ -385,7 +385,15 @@
         <span class="kpi-icon">📊</span>
         <div class="kpi-label">Porteføljeverdi (siste kurs)</div>
         <div class="kpi-value" id="kpiValue">–</div>
+        <div class="kpi-sub-owners" id="kpiValueOwners">
+          <div class="kpi-owner-row neutral"><span class="owner-dot k"></span><span class="owner-name">Kenneth</span><span class="owner-amount">–</span></div>
+          <div class="kpi-owner-row neutral"><span class="owner-dot m"></span><span class="owner-name">Marielle</span><span class="owner-amount">–</span></div>
+        </div>
         <div class="kpi-sub" id="kpiYield">Direkteavkastning: –</div>
+        <div class="kpi-sub-owners" id="kpiYieldOwners">
+          <div class="kpi-owner-row neutral"><span class="owner-dot k"></span><span class="owner-name">Kenneth</span><span class="owner-amount">–</span></div>
+          <div class="kpi-owner-row neutral"><span class="owner-dot m"></span><span class="owner-name">Marielle</span><span class="owner-amount">–</span></div>
+        </div>
       </div>
       <div class="card kpi-card">
         <span class="kpi-icon">💰</span>
@@ -761,10 +769,8 @@
       return { diff, pct, price, avgPrice };
     }
 
-    // 🆕 SNAPSHOT: Lagre urealisert-verdier – bare regn om når kurs/eierverdi endres
     function recomputeUnrealizedSnapshots() {
       const at = state.quotesUpdatedAt || Date.now();
-
       state.holdings.forEach(h => {
         const q = state.quotes[h.symbol];
         const price = q && typeof q.price === "number" ? q.price : null;
@@ -772,30 +778,20 @@
         if (price === null || avg === null || avg <= 0 || !h.shares) {
           h.unrealized = null;
         } else {
-          h.unrealized = {
-            diff: (price - avg) * h.shares,
-            pct: ((price - avg) / avg) * 100,
-            at
-          };
+          h.unrealized = { diff: (price - avg) * h.shares, pct: ((price - avg) / avg) * 100, at };
         }
       });
-
       state.funds.forEach(f => {
         const amount = Number(f.amount) || 0;
         const invested = (f.invested !== null && f.invested !== undefined && !Number.isNaN(f.invested)) ? Number(f.invested) : null;
         if (invested === null || invested <= 0 || amount <= 0) {
           f.unrealized = null;
         } else {
-          f.unrealized = {
-            diff: amount - invested,
-            pct: ((amount - invested) / invested) * 100,
-            at
-          };
+          f.unrealized = { diff: amount - invested, pct: ((amount - invested) / invested) * 100, at };
         }
       });
     }
 
-    // 🆕 Les snapshot-lagret urealisert (ikke live-beregning)
     function buildUnrealizedLine(h) {
       const u = h.unrealized;
       if (!u) return "";
@@ -806,7 +802,6 @@
       return `<span class="perf-sub ${cls}" style="font-weight:600;" title="Basert på kurs fra kl ${fmtTime(u.at)}">${pctStr} ${sign}${kr} kr</span>`;
     }
 
-    // 🆕 Les snapshot-lagret urealisert for fond
     function buildFundUnrealizedLine(f) {
       const u = f.unrealized;
       if (!u) return "";
@@ -828,14 +823,12 @@
       const stocksAgg = makeBucketMap();
       const fundsAgg = makeBucketMap();
       const totalAgg = makeBucketMap();
-
       const getRef = (q, p) => {
         const r = q?.perf?.[p]?.refPrice;
         if (typeof r === "number" && r > 0) return r;
         if (p === "day" && typeof q?.previousClose === "number" && q.previousClose > 0) return q.previousClose;
         return null;
       };
-
       state.holdings.forEach(h => {
         const q = state.quotes[h.symbol];
         if (!q || typeof q.price !== "number") return;
@@ -856,7 +849,6 @@
           });
         });
       });
-
       state.funds.forEach(f => {
         const val = Number(f.amount) || 0;
         const q = f.symbol ? state.quotes[f.symbol] : null;
@@ -880,7 +872,6 @@
           }
         });
       });
-
       return { stocksAgg, fundsAgg, totalAgg, owners, periods, getRef };
     }
 
@@ -915,16 +906,10 @@
         state.perfOrder = parsed.perfOrder || [];
         state.sortMode = parsed.sortMode || { holdings: "manual", perf: "manual" };
         state.columns = parsed.columns || null;
-
         const today = new Date().toISOString().slice(0, 10);
         state.funds.forEach(f => {
-          if (f.lastAppliedDayRef && !f.lastAppliedDate) {
-            f.lastAppliedDate = today;
-            delete f.lastAppliedDayRef;
-          }
-          if (f.invested === undefined || f.invested === null) {
-            f.invested = Number(f.amount) || 0;
-          }
+          if (f.lastAppliedDayRef && !f.lastAppliedDate) { f.lastAppliedDate = today; delete f.lastAppliedDayRef; }
+          if (f.invested === undefined || f.invested === null) { f.invested = Number(f.amount) || 0; }
         });
       } catch (e) { state.holdings = structuredClone(DEFAULT_HOLDINGS); }
       recomputeUnrealizedSnapshots();
@@ -1033,13 +1018,11 @@
       const totalEl = document.getElementById("monthlyDetailTotal");
       const listEl = document.getElementById("monthlyDetailList");
       if (!panel) return;
-
       if (!selectedMonth) {
         panel.classList.remove("visible");
         document.querySelectorAll(".bar-col.selected").forEach(el => el.classList.remove("selected"));
         return;
       }
-
       const items = [];
       state.holdings.forEach(h => {
         if (!h.months.includes(selectedMonth)) return;
@@ -1049,13 +1032,10 @@
         const perMonth = gross / h.months.length;
         items.push({ name: h.name, symbol: h.symbol, amount: perMonth, owner: h.owner });
       });
-
       items.sort((a, b) => b.amount - a.amount);
       const total = items.reduce((s, i) => s + i.amount, 0);
-
       titleEl.textContent = MONTHS[selectedMonth - 1];
       totalEl.textContent = total > 0 ? fmtNOK(total) : "–";
-
       if (items.length === 0) {
         listEl.innerHTML = `<div class="monthly-detail-empty">Ingen utbytte denne måneden${state.ownerFilter !== "Alle" ? " for " + state.ownerFilter : ""}.</div>`;
       } else {
@@ -1070,7 +1050,6 @@
           </div>
         `).join("");
       }
-
       panel.classList.add("visible");
       document.querySelectorAll(".bar-col").forEach((el, idx) => {
         el.classList.toggle("selected", idx + 1 === selectedMonth);
@@ -1120,10 +1099,7 @@
       else if (field === "targetPrice") h[field] = value === "" ? null : Number(value);
       else if (field === "avgPrice") {
         const newAvg = value === "" ? null : Number(value);
-        if (newAvg !== null && (Number.isNaN(newAvg) || newAvg < 0)) {
-          alert("Ugyldig snittpris");
-          return;
-        }
+        if (newAvg !== null && (Number.isNaN(newAvg) || newAvg < 0)) { alert("Ugyldig snittpris"); return; }
         h.avgPrice = newAvg;
       }
       else h[field] = value;
@@ -1297,11 +1273,9 @@
     function renderPortfolioOverview() {
       const container = document.getElementById("portfolioOverview");
       if (!container) return;
-
       const { stocksAgg, fundsAgg } = buildAggBuckets();
       const periods = ["day", "week", "month", "m3", "m6", "year"];
       const periodLabels = { day: "1d", week: "1u", month: "1m", m3: "3m", m6: "6m", year: "1å" };
-
       const buildSection = (title, iconType, map) => {
         const rows = periods.map(p => {
           const m = map["Marielle"][p];
@@ -1328,21 +1302,18 @@
             </div>
           </div>`;
       };
-
       container.innerHTML = buildSection("Fond", "fund", fundsAgg) + buildSection("Aksjer", "stock", stocksAgg);
     }
 
     function renderPerformance() {
       const tbody = document.getElementById("perfTableBody");
       if (!tbody) return;
-
       const getRef = (q, p) => {
         const r = q?.perf?.[p]?.refPrice;
         if (typeof r === "number" && r > 0) return r;
         if (p === "day" && typeof q?.previousClose === "number" && q.previousClose > 0) return q.previousClose;
         return null;
       };
-
       const filtered = state.ownerFilter === "Alle" ? state.holdings : state.holdings.filter(h => h.owner === state.ownerFilter);
       tbody.innerHTML = "";
       filtered.forEach(h => {
@@ -1367,12 +1338,10 @@
         `;
         tbody.appendChild(tr);
       });
-
       const filteredFunds = state.ownerFilter === "Alle" ? state.funds : state.funds.filter(f => f.owner === state.ownerFilter);
       const fundGroups = [];
       const fundGroupMap = {};
       filteredFunds.forEach(f => {
-        // 🆕 Bruk både navn OG symbol som nøkkel for unik gruppering
         const key = `${f.name.trim().toLowerCase()}|${(f.symbol || "").trim().toUpperCase()}`;
         if (!fundGroupMap[key]) { fundGroupMap[key] = { name: f.name, symbol: f.symbol || "", entries: [] }; fundGroups.push(fundGroupMap[key]); }
         fundGroupMap[key].entries.push(f);
@@ -1383,19 +1352,12 @@
         const q = g.symbol ? state.quotes[g.symbol] : null;
         const totalVal = g.entries.reduce((s, f) => s + (Number(f.amount) || 0), 0);
         const price = q && typeof q.price === "number" ? q.price : null;
-
         const ownersHtml = g.entries.length > 1
-          ? `<div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start;">` +
-            g.entries.map(f => `<span class="badge badge-${f.owner.toLowerCase()}">${f.owner}</span>`).join("") +
-            `</div>`
+          ? `<div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start;">` + g.entries.map(f => `<span class="badge badge-${f.owner.toLowerCase()}">${f.owner}</span>`).join("") + `</div>`
           : `<span class="badge badge-${g.entries[0].owner.toLowerCase()}">${g.entries[0].owner}</span>`;
-
         const valuesHtml = g.entries.length > 1
-          ? `<div style="display:flex;flex-direction:column;gap:2px;align-items:flex-end;">` +
-            g.entries.map(f => `<div class="perf-sub" style="font-weight:600;color:var(--text);">${ownerDot(f.owner)}${new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(Number(f.amount) || 0)} kr</div>` + buildFundUnrealizedLine(f)).join("") +
-            `</div>`
+          ? `<div style="display:flex;flex-direction:column;gap:2px;align-items:flex-end;">` + g.entries.map(f => `<div class="perf-sub" style="font-weight:600;color:var(--text);">${ownerDot(f.owner)}${new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(Number(f.amount) || 0)} kr</div>` + buildFundUnrealizedLine(f)).join("") + `</div>`
           : fmtNOK(totalVal) + buildFundUnrealizedLine(g.entries[0]);
-
         const fundCellHtml = (p) => {
           const ref = getRef(q, p);
           if (price === null || ref === null || totalVal <= 0) return `<td class="num perf-cell">–</td>`;
@@ -1415,7 +1377,6 @@
           }).join("");
           return `<td class="num perf-cell ${cls}" style="vertical-align:middle;"><strong>${fmtChangePct(pct)}</strong><div style="display:flex;flex-direction:column;gap:2px;margin-top:2px;">${amountsHtml}</div></td>`;
         };
-
         const tr = document.createElement("tr");
         tr.innerHTML = `
           <td><div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;"><strong>${getAssetIcon("fund")}${g.name}</strong><span style="font-size:0.8rem;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;">${price !== null ? fmtPrice(price) : "–"}</span></div><div style="font-size:0.75rem;color:var(--muted);">Fond${g.symbol ? " · " + g.symbol : ""}</div></td>
@@ -1431,26 +1392,17 @@
       const newsList = document.getElementById("newsList");
       const subtitle = document.getElementById("newsSubtitle");
       const lastUpdated = document.getElementById("newsLastUpdated");
-      if (newsData.length === 0) {
-        newsList.innerHTML = `<div class="news-loading"><div class="spinner"></div><div>Laster nyheter…</div></div>`;
-      }
+      if (newsData.length === 0) { newsList.innerHTML = `<div class="news-loading"><div class="spinner"></div><div>Laster nyheter…</div></div>`; }
       if (subtitle) subtitle.textContent = "Henter nyheter…";
       const symbols = state.holdings.map(h => h.symbol).filter(Boolean);
-      if (symbols.length === 0) {
-        newsList.innerHTML = `<div class="news-empty">Ingen aksjer i porteføljen ennå.</div>`;
-        if (subtitle) subtitle.textContent = "Ingen nyheter";
-        return;
-      }
+      if (symbols.length === 0) { newsList.innerHTML = `<div class="news-empty">Ingen aksjer i porteføljen ennå.</div>`; if (subtitle) subtitle.textContent = "Ingen nyheter"; return; }
       try {
         const res = await fetch(`/api/news?force=${forceRefresh ? 1 : 0}&symbols=${encodeURIComponent(symbols.join(","))}`);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         newsData = data.news || [];
         newsLastUpdated = Date.now();
-        if (lastUpdated) {
-          const mins = Math.max(0, Math.round((Date.now() - newsLastUpdated) / 60000));
-          lastUpdated.textContent = `Sist oppdatert: for ${mins} min siden`;
-        }
+        if (lastUpdated) { const mins = Math.max(0, Math.round((Date.now() - newsLastUpdated) / 60000)); lastUpdated.textContent = `Sist oppdatert: for ${mins} min siden`; }
         if (subtitle) subtitle.textContent = `${newsData.length} nyheter · Sist oppdatert ${new Date(newsLastUpdated).toLocaleTimeString("nb-NO")}`;
         renderNews();
       } catch (err) {
@@ -1466,59 +1418,30 @@
       if (!newsList) return;
       const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
       const now = Date.now();
-      const freshNews = newsData.filter(item => {
-        if (!item.publishedAt) return false;
-        return (now - item.publishedAt) <= MAX_AGE_MS;
-      });
+      const freshNews = newsData.filter(item => { if (!item.publishedAt) return false; return (now - item.publishedAt) <= MAX_AGE_MS; });
       if (freshNews.length === 0) {
         const stockHoldings = state.holdings.filter(h => h.symbol && h.symbol.endsWith('.OL'));
-        if (stockHoldings.length === 0) {
-          newsList.innerHTML = `<div class="news-empty">Ingen aksjer i porteføljen ennå.</div>`;
-          return;
-        }
+        if (stockHoldings.length === 0) { newsList.innerHTML = `<div class="news-empty">Ingen aksjer i porteføljen ennå.</div>`; return; }
         const searchCards = stockHoldings.map(h => {
           const name = h.name;
           const ticker = h.symbol.replace('.OL', '');
-          const e24Url = `https://e24.no/search?q=${encodeURIComponent(name)}`;
-          const faUrl = `https://www.finansavisen.no/soek?q=${encodeURIComponent(name)}`;
-          const hegnarUrl = `https://www.hegnar.no/Nyheter/Soek?query=${encodeURIComponent(name)}`;
-          const dnUrl = `https://www.dn.no/search?q=${encodeURIComponent(name)}`;
           return `
             <div class="news-search-card">
               <div class="news-item-title">${getAssetIcon("stock")} ${name} <span style="color:var(--muted);font-weight:400;font-size:0.8rem;">(${ticker}.OL)</span></div>
               <div class="news-search-buttons">
-                <a href="${e24Url}" target="_blank" rel="noopener" class="news-search-links e24">📰 E24</a>
-                <a href="${faUrl}" target="_blank" rel="noopener" class="news-search-links fa">💼 Finansavisen</a>
-                <a href="${hegnarUrl}" target="_blank" rel="noopener" class="news-search-links hegnar">📊 Hegnar</a>
-                <a href="${dnUrl}" target="_blank" rel="noopener" class="news-search-links dn">📈 DN</a>
+                <a href="https://e24.no/search?q=${encodeURIComponent(name)}" target="_blank" rel="noopener" class="news-search-links e24">📰 E24</a>
+                <a href="https://www.finansavisen.no/soek?q=${encodeURIComponent(name)}" target="_blank" rel="noopener" class="news-search-links fa">💼 Finansavisen</a>
+                <a href="https://www.hegnar.no/Nyheter/Soek?query=${encodeURIComponent(name)}" target="_blank" rel="noopener" class="news-search-links hegnar">📊 Hegnar</a>
+                <a href="https://www.dn.no/search?q=${encodeURIComponent(name)}" target="_blank" rel="noopener" class="news-search-links dn">📈 DN</a>
               </div>
             </div>`;
         }).join("");
-        newsList.innerHTML = `
-          <div style="padding:12px;background:var(--surface-alt);border-radius:var(--radius);border:1px solid var(--border);margin-bottom:12px;">
-            <strong style="color:var(--text);font-size:0.9rem;">🔍 Søk nyheter for dine aksjer</strong>
-            <p style="font-size:0.8rem;color:var(--muted);margin:6px 0 0;">Ingen nyheter fra siste 7 dager funnet. Klikk på en kilde under for å se siste nytt om hver aksje.</p>
-          </div>${searchCards}`;
+        newsList.innerHTML = `<div style="padding:12px;background:var(--surface-alt);border-radius:var(--radius);border:1px solid var(--border);margin-bottom:12px;"><strong style="color:var(--text);font-size:0.9rem;">🔍 Søk nyheter for dine aksjer</strong><p style="font-size:0.8rem;color:var(--muted);margin:6px 0 0;">Ingen nyheter fra siste 7 dager funnet. Klikk på en kilde under for å se siste nytt om hver aksje.</p></div>${searchCards}`;
         return;
       }
       newsList.innerHTML = freshNews.map(item => {
-        const thumbHtml = item.thumbnail
-          ? `<img class="news-item-thumb" src="${item.thumbnail}" alt="" loading="lazy" onerror="this.outerHTML='<div class=\\'news-item-thumb-placeholder\\'>📰</div>'" />`
-          : `<div class="news-item-thumb-placeholder">📰</div>`;
-        return `
-          <a class="news-item" href="${item.link}" target="_blank" rel="noopener">
-            ${thumbHtml}
-            <div class="news-item-content">
-              <div class="news-item-title">${item.title}</div>
-              <div class="news-item-meta">
-                <span class="news-item-symbol">${item.symbol}</span>
-                <span style="color:var(--muted);">·</span>
-                <span class="news-item-publisher">${item.publisher}</span>
-                <span style="color:var(--muted);">·</span>
-                <span>${item.timeAgo}</span>
-              </div>
-            </div>
-          </a>`;
+        const thumbHtml = item.thumbnail ? `<img class="news-item-thumb" src="${item.thumbnail}" alt="" loading="lazy" onerror="this.outerHTML='<div class=\\'news-item-thumb-placeholder\\'>📰</div>'" />` : `<div class="news-item-thumb-placeholder">📰</div>`;
+        return `<a class="news-item" href="${item.link}" target="_blank" rel="noopener">${thumbHtml}<div class="news-item-content"><div class="news-item-title">${item.title}</div><div class="news-item-meta"><span class="news-item-symbol">${item.symbol}</span><span style="color:var(--muted);">·</span><span class="news-item-publisher">${item.publisher}</span><span style="color:var(--muted);">·</span><span>${item.timeAgo}</span></div></div></a>`;
       }).join("");
     }
 
@@ -1528,16 +1451,8 @@
       const dateInput = document.getElementById("txDate");
       dateInput.value = new Date().toISOString().slice(0, 10);
       holdingSelect.innerHTML = "";
-      if (state.holdings.length === 0) {
-        holdingSelect.innerHTML = `<option value="">Ingen aksjer – legg til først</option>`;
-      } else {
-        state.holdings.forEach(h => {
-          const opt = document.createElement("option");
-          opt.value = h.id;
-          opt.textContent = `${h.name} (${h.symbol}) – ${h.owner}`;
-          holdingSelect.appendChild(opt);
-        });
-      }
+      if (state.holdings.length === 0) { holdingSelect.innerHTML = `<option value="">Ingen aksjer – legg til først</option>`; }
+      else { state.holdings.forEach(h => { const opt = document.createElement("option"); opt.value = h.id; opt.textContent = `${h.name} (${h.symbol}) – ${h.owner}`; holdingSelect.appendChild(opt); }); }
       document.getElementById("txQuantity").value = "";
       document.getElementById("txPrice").value = "";
       document.getElementById("txCommission").value = "0";
@@ -1567,12 +1482,8 @@
           realizedValue.textContent = fmtChangeNOK(realized);
           realizedValue.className = realized >= 0 ? "pos" : "neg";
           realizedPreview.style.display = "flex";
-        } else {
-          realizedPreview.style.display = "none";
-        }
-      } else {
-        realizedPreview.style.display = "none";
-      }
+        } else { realizedPreview.style.display = "none"; }
+      } else { realizedPreview.style.display = "none"; }
     }
 
     function saveTransaction() {
@@ -1590,27 +1501,18 @@
       if (price <= 0) { alert("Pris må være større enn 0"); return; }
       const h = state.holdings.find(x => x.id === holdingId);
       if (!h) { alert("Aksje ikke funnet"); return; }
-      if (type === "sell" && quantity > h.shares) {
-        if (!confirm(`Du eier kun ${h.shares} aksjer, men prøver å selge ${quantity}. Fortsett likevel?`)) return;
-      }
+      if (type === "sell" && quantity > h.shares) { if (!confirm(`Du eier kun ${h.shares} aksjer, men prøver å selge ${quantity}. Fortsett likevel?`)) return; }
       let realized = null;
-      if (type === "sell" && h.avgPrice !== null && h.avgPrice > 0) {
-        realized = (price - h.avgPrice) * quantity - commission;
-      }
+      if (type === "sell" && h.avgPrice !== null && h.avgPrice > 0) { realized = (price - h.avgPrice) * quantity - commission; }
       if (type === "buy") {
         const oldTotal = h.shares * (h.avgPrice || 0);
         const newTotal = quantity * price;
         const newShares = h.shares + quantity;
         h.avgPrice = Math.round(((oldTotal + newTotal) / newShares) * 100) / 100;
         h.shares = newShares;
-      } else if (type === "sell") {
-        h.shares = Math.max(0, h.shares - quantity);
-      }
+      } else if (type === "sell") { h.shares = Math.max(0, h.shares - quantity); }
       if (!Array.isArray(state.transactions)) state.transactions = [];
-      state.transactions.unshift({
-        id: `tx-${Date.now()}`, date, holdingId, symbol: h.symbol, name: h.name, owner: h.owner,
-        type, quantity, price, commission, account, note, realized, createdAt: Date.now()
-      });
+      state.transactions.unshift({ id: `tx-${Date.now()}`, date, holdingId, symbol: h.symbol, name: h.name, owner: h.owner, type, quantity, price, commission, account, note, realized, createdAt: Date.now() });
       recomputeUnrealizedSnapshots();
       saveState(true); closeTxModal(); render();
     }
@@ -1626,33 +1528,14 @@
       const summary = document.getElementById("txSummary");
       if (!tbody || !summary) return;
       const filtered = state.ownerFilter === "Alle" ? state.transactions : state.transactions.filter(t => t.owner === state.ownerFilter);
-      if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="11" style="color:var(--muted);text-align:center;">Ingen transaksjoner ennå. Klikk "➕ Ny transaksjon" for å legge til.</td></tr>`;
-        summary.innerHTML = "";
-        return;
-      }
+      if (filtered.length === 0) { tbody.innerHTML = `<tr><td colspan="11" style="color:var(--muted);text-align:center;">Ingen transaksjoner ennå. Klikk "➕ Ny transaksjon" for å legge til.</td></tr>`; summary.innerHTML = ""; return; }
       const sorted = [...filtered].sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
       tbody.innerHTML = sorted.map(tx => {
         const sum = tx.quantity * tx.price;
         const totalWithCommission = tx.type === "buy" ? sum + tx.commission : sum - tx.commission;
         const typeBadge = tx.type === "buy" ? `<span class="badge badge-buy">Kjøp</span>` : `<span class="badge badge-sell">Salg</span>`;
-        const realizedHtml = tx.realized !== null && tx.realized !== undefined
-          ? `<span class="tx-realized ${tx.realized >= 0 ? 'pos' : 'neg'}">${fmtChangeNOK(tx.realized)}</span>`
-          : `<span style="color:var(--muted);">–</span>`;
-        return `
-          <tr>
-            <td>${tx.date || "–"}</td>
-            <td><strong>${tx.name}</strong><div style="font-size:0.72rem;color:var(--muted);">${tx.symbol}</div></td>
-            <td>${typeBadge}</td>
-            <td class="num">${tx.quantity}</td>
-            <td class="num">${fmtPrice(tx.price)}</td>
-            <td class="num">${fmtNOK(totalWithCommission)}</td>
-            <td class="num">${tx.commission > 0 ? fmtNOK(tx.commission) : "–"}</td>
-            <td class="num">${realizedHtml}</td>
-            <td><span class="badge badge-${tx.owner.toLowerCase()}">${tx.owner}</span></td>
-            <td style="font-size:0.82rem;color:var(--muted);">${tx.note || "–"}</td>
-            <td><button class="sm danger" onclick="deleteTransaction('${tx.id}')">Slett</button></td>
-          </tr>`;
+        const realizedHtml = tx.realized !== null && tx.realized !== undefined ? `<span class="tx-realized ${tx.realized >= 0 ? 'pos' : 'neg'}">${fmtChangeNOK(tx.realized)}</span>` : `<span style="color:var(--muted);">–</span>`;
+        return `<tr><td>${tx.date || "–"}</td><td><strong>${tx.name}</strong><div style="font-size:0.72rem;color:var(--muted);">${tx.symbol}</div></td><td>${typeBadge}</td><td class="num">${tx.quantity}</td><td class="num">${fmtPrice(tx.price)}</td><td class="num">${fmtNOK(totalWithCommission)}</td><td class="num">${tx.commission > 0 ? fmtNOK(tx.commission) : "–"}</td><td class="num">${realizedHtml}</td><td><span class="badge badge-${tx.owner.toLowerCase()}">${tx.owner}</span></td><td style="font-size:0.82rem;color:var(--muted);">${tx.note || "–"}</td><td><button class="sm danger" onclick="deleteTransaction('${tx.id}')">Slett</button></td></tr>`;
       }).join("");
       const totalBuy = filtered.filter(t => t.type === "buy").reduce((s, t) => s + t.quantity * t.price + t.commission, 0);
       const totalSell = filtered.filter(t => t.type === "sell").reduce((s, t) => s + t.quantity * t.price - t.commission, 0);
@@ -1688,24 +1571,64 @@
         if (q && typeof q.price === "number") { totalValue += h.shares * q.price; hasQuotes = true; }
       });
 
+      // 🆕 Beregn porteføljeverdi og direkteavkastning per eier
+      const ownerValue = { Kenneth: 0, Marielle: 0, Ufordelt: 0 };
+      const ownerGross = { Kenneth: 0, Marielle: 0, Ufordelt: 0 };
+      state.holdings.forEach(h => {
+        const q = state.quotes[h.symbol];
+        const price = q && typeof q.price === "number" ? q.price : null;
+        if (price !== null) {
+          const val = h.shares * price;
+          ownerValue[h.owner] = (ownerValue[h.owner] || 0) + val;
+          ownerGross[h.owner] = (ownerGross[h.owner] || 0) + (h.shares * h.dividendPerShare * state.scenario);
+        }
+      });
+      state.funds.forEach(f => {
+        ownerValue[f.owner] = (ownerValue[f.owner] || 0) + (Number(f.amount) || 0);
+      });
+
       document.getElementById("kpiGross").textContent = fmtNOK(totalGross);
       document.getElementById("kpiGrossSub").textContent = `Scenario ${state.scenario.toFixed(2).replace(".", ",")}× (basert på 2026)`;
       document.getElementById("kpiValue").textContent = hasQuotes ? fmtNOK(totalValue) : "Ikke hentet";
-      document.getElementById("kpiYield").textContent = hasQuotes && totalValue > 0 ? `Direkteavkastning: ${fmtPct((totalGross / totalValue) * 100)}` : "Direkteavkastning: –";
       document.getElementById("scenarioLabel").textContent = `${state.scenario.toFixed(2).replace(".", ",")}×`;
       document.getElementById("scenarioSlider").value = state.scenario;
+
+      // 🆕 Oppdater eier-oppdeling for verdi
+      const kpiValueOwners = document.getElementById("kpiValueOwners");
+      if (kpiValueOwners) {
+        kpiValueOwners.innerHTML = `
+          <div class="kpi-owner-row"><span class="owner-dot k"></span><span class="owner-name">Kenneth</span><span class="owner-amount">${fmtNOK(ownerValue.Kenneth || 0)}</span></div>
+          <div class="kpi-owner-row"><span class="owner-dot m"></span><span class="owner-name">Marielle</span><span class="owner-amount">${fmtNOK(ownerValue.Marielle || 0)}</span></div>
+        `;
+      }
+
+      // 🆕 Oppdater direkteavkastning (total)
+      const yieldPct = hasQuotes && totalValue > 0 ? (totalGross / totalValue) * 100 : null;
+      document.getElementById("kpiYield").textContent = yieldPct !== null
+        ? `Direkteavkastning: ${fmtPct(yieldPct)} (${fmtNOK(totalGross)})`
+        : "Direkteavkastning: –";
+
+      // 🆕 Oppdater eier-oppdeling for avkastning
+      const kpiYieldOwners = document.getElementById("kpiYieldOwners");
+      if (kpiYieldOwners) {
+        const kYield = ownerValue.Kenneth > 0 ? (ownerGross.Kenneth / ownerValue.Kenneth) * 100 : 0;
+        const mYield = ownerValue.Marielle > 0 ? (ownerGross.Marielle / ownerValue.Marielle) * 100 : 0;
+        const kYieldStr = ownerValue.Kenneth > 0 ? `${fmtPct(kYield)} ${fmtNOK(ownerGross.Kenneth)}` : "–";
+        const mYieldStr = ownerValue.Marielle > 0 ? `${fmtPct(mYield)} ${fmtNOK(ownerGross.Marielle)}` : "–";
+        kpiYieldOwners.innerHTML = `
+          <div class="kpi-owner-row"><span class="owner-dot k"></span><span class="owner-name">Kenneth</span><span class="owner-amount">${kYieldStr}</span></div>
+          <div class="kpi-owner-row"><span class="owner-dot m"></span><span class="owner-name">Marielle</span><span class="owner-amount">${mYieldStr}</span></div>
+        `;
+      }
 
       const { totalAgg } = buildAggBuckets();
       const totDay = totalAgg["Totalt"].day;
       const dayPct = totDay.ref > 0 ? (totDay.diff / totDay.ref) * 100 : null;
       const kpiDay = document.getElementById("kpiDayChange");
       if (kpiDay) {
-        if (dayPct !== null) {
-          kpiDay.textContent = `${fmtChangePct(dayPct)} (${fmtChangeNOK(totDay.diff)})`;
-          kpiDay.className = `kpi-value ${totDay.diff >= 0 ? "pos" : "neg"}`;
-        } else { kpiDay.textContent = "–"; kpiDay.className = "kpi-value"; }
+        if (dayPct !== null) { kpiDay.textContent = `${fmtChangePct(dayPct)} (${fmtChangeNOK(totDay.diff)})`; kpiDay.className = `kpi-value ${totDay.diff >= 0 ? "pos" : "neg"}`; }
+        else { kpiDay.textContent = "–"; kpiDay.className = "kpi-value"; }
       }
-
       const kpiOwners = document.getElementById("kpiOwnerChanges");
       if (kpiOwners) {
         const kDay = totalAgg["Kenneth"].day;
@@ -1722,10 +1645,8 @@
       }
 
       const banner = document.getElementById("unassignedBanner");
-      if (unassignedGross > 0) {
-        banner.classList.add("visible");
-        document.getElementById("unassignedText").textContent = `Du har ${fmtNOK(unassignedGross)} i estimert utbytte som er satt til «Ufordelt».`;
-      } else { banner.classList.remove("visible"); }
+      if (unassignedGross > 0) { banner.classList.add("visible"); document.getElementById("unassignedText").textContent = `Du har ${fmtNOK(unassignedGross)} i estimert utbytte som er satt til «Ufordelt».`; }
+      else { banner.classList.remove("visible"); }
 
       const maxMonth = Math.max(1, ...monthly.map(m => m.Kenneth + m.Marielle + m.Ufordelt));
       const chart = document.getElementById("monthlyChart");
@@ -1740,10 +1661,7 @@
         col.className = "bar-col" + (selectedMonth === idx + 1 ? " selected" : "");
         col.title = `${MONTHS[idx]}: ${fmtNOK(total)} (K: ${fmtNOK(m.Kenneth)}, M: ${fmtNOK(m.Marielle)}, U: ${fmtNOK(m.Ufordelt)})`;
         col.onclick = () => toggleMonthSelection(idx + 1);
-        col.innerHTML = `
-          <div class="bar-total">${total > 0 ? Math.round(total).toLocaleString("nb-NO") : ""}</div>
-          <div class="bar-stack"><div class="seg-k" style="height:${kH}px;"></div><div class="seg-m" style="height:${mH}px;"></div><div class="seg-u" style="height:${uH}px;"></div></div>
-          <div class="bar-label">${MONTHS[idx]}</div>`;
+        col.innerHTML = `<div class="bar-total">${total > 0 ? Math.round(total).toLocaleString("nb-NO") : ""}</div><div class="bar-stack"><div class="seg-k" style="height:${kH}px;"></div><div class="seg-m" style="height:${mH}px;"></div><div class="seg-u" style="height:${uH}px;"></div></div><div class="bar-label">${MONTHS[idx]}</div>`;
         chart.appendChild(col);
       });
 
@@ -1752,10 +1670,7 @@
       renderFunds();
       renderPerformance();
       renderTransactions();
-      if (state.quotesUpdatedAt) {
-        const mins = Math.max(0, Math.round((Date.now() - state.quotesUpdatedAt) / 60000));
-        document.getElementById("quoteStatus").textContent = `Siste kursoppdatering: for ${mins} min siden.`;
-      }
+      if (state.quotesUpdatedAt) { const mins = Math.max(0, Math.round((Date.now() - state.quotesUpdatedAt) / 60000)); document.getElementById("quoteStatus").textContent = `Siste kursoppdatering: for ${mins} min siden.`; }
     }
 
     async function syncExdayMonths() {
@@ -1774,20 +1689,15 @@
         state.holdings.forEach(h => {
           const ticker = h.symbol.toUpperCase().replace(/\.OL$/i, "");
           const info = data[ticker];
-          if (info && Array.isArray(info.months) && info.months.length > 0) {
-            h.months = info.months; updatedCount++;
-            if (info.source !== "betalingsdato") fallbacks.push(ticker);
-          } else { missing.push(ticker); }
+          if (info && Array.isArray(info.months) && info.months.length > 0) { h.months = info.months; updatedCount++; if (info.source !== "betalingsdato") fallbacks.push(ticker); }
+          else { missing.push(ticker); }
         });
         saveState(false); render();
         let msg = `Oppdaterte ${updatedCount} selskap(er) med betalingsmåned fra exday.no.`;
         if (fallbacks.length) msg += ` (Brukte ex-måned som fallback for: ${[...new Set(fallbacks)].join(", ")})`;
         statusEl.textContent = msg;
         if (missing.length) errEl.textContent = "Fant ikke betalingsdatoer for: " + [...new Set(missing)].join(", ");
-      } catch (err) {
-        statusEl.textContent = "Kunne ikke hente betalingsmåneder fra /api/exday.";
-        errEl.textContent = err.message;
-      }
+      } catch (err) { statusEl.textContent = "Kunne ikke hente betalingsmåneder fra /api/exday."; errEl.textContent = err.message; }
     }
 
     async function fetchQuotes() {
@@ -1803,32 +1713,19 @@
         const data = await res.json();
         if (data.quotes) {
           state.quotes = { ...state.quotes, ...data.quotes };
-          state.holdings.forEach(h => {
-            const q = data.quotes[h.symbol];
-            if (!q) return;
-            if (q.recommendation) h.recommendation = q.recommendation;
-            if (typeof q.targetPrice === "number") h.targetPrice = q.targetPrice;
-          });
+          state.holdings.forEach(h => { const q = data.quotes[h.symbol]; if (!q) return; if (q.recommendation) h.recommendation = q.recommendation; if (typeof q.targetPrice === "number") h.targetPrice = q.targetPrice; });
           state.quotesUpdatedAt = Date.now();
           applyMarketChangeToFunds();
           recomputeUnrealizedSnapshots();
           saveState(false, true);
         }
-        if (Array.isArray(data.errors) && data.errors.length) {
-          errEl.textContent = "Kunne ikke hente: " + data.errors.map(e => `${e.symbol} (${e.error})`).join(", ");
-        }
+        if (Array.isArray(data.errors) && data.errors.length) { errEl.textContent = "Kunne ikke hente: " + data.errors.map(e => `${e.symbol} (${e.error})`).join(", "); }
         render();
-      } catch (err) {
-        statusEl.textContent = "Klarte ikke å kontakte Vercel-funksjonen (/api/quotes).";
-        errEl.textContent = err.message;
-      }
+      } catch (err) { statusEl.textContent = "Klarte ikke å kontakte Vercel-funksjonen (/api/quotes)."; errEl.textContent = err.message; }
     }
 
     function exportJSON() {
-      const blob = new Blob([JSON.stringify({
-        schemaVersion: SCHEMA_VERSION, exportedAt: new Date().toISOString(), scenario: state.scenario,
-        holdings: state.holdings, funds: state.funds, transactions: state.transactions
-      }, null, 2)], { type: "application/json" });
+      const blob = new Blob([JSON.stringify({ schemaVersion: SCHEMA_VERSION, exportedAt: new Date().toISOString(), scenario: state.scenario, holdings: state.holdings, funds: state.funds, transactions: state.transactions }, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = "aksjeoversikt-2027-backup.json";
@@ -1898,10 +1795,7 @@
     setInterval(() => fetchNews(false), 30 * 60 * 1000);
 
     document.addEventListener("click", (e) => {
-      if (!e.target.closest(".bar-col") && !e.target.closest(".monthly-detail-panel") && selectedMonth !== null) {
-        selectedMonth = null;
-        renderMonthlyDetail();
-      }
+      if (!e.target.closest(".bar-col") && !e.target.closest(".monthly-detail-panel") && selectedMonth !== null) { selectedMonth = null; renderMonthlyDetail(); }
       if (e.target.id === "txModal") closeTxModal();
     });
 
@@ -1909,14 +1803,7 @@
       if (!state.holdingsOrder) state.holdingsOrder = [];
       if (!state.perfOrder) state.perfOrder = [];
       if (!state.sortMode) state.sortMode = { holdings: "manual", perf: "manual" };
-      if (!state.columns) {
-        state.columns = {
-          holdings: TABLE_COL_DEFS.holdings.map(c => c.id),
-          perf: TABLE_COL_DEFS.perf.map(c => c.id),
-          hiddenHoldings: [],
-          hiddenPerf: []
-        };
-      }
+      if (!state.columns) { state.columns = { holdings: TABLE_COL_DEFS.holdings.map(c => c.id), perf: TABLE_COL_DEFS.perf.map(c => c.id), hiddenHoldings: [], hiddenPerf: [] }; }
       if (!Array.isArray(state.columns.holdings)) state.columns.holdings = TABLE_COL_DEFS.holdings.map(c => c.id);
       if (!Array.isArray(state.columns.perf)) state.columns.perf = TABLE_COL_DEFS.perf.map(c => c.id);
       if (!Array.isArray(state.columns.hiddenHoldings)) state.columns.hiddenHoldings = [];
@@ -1926,7 +1813,6 @@
     }
 
     function setTableSort(tableKey, mode) { ensureTableCustomizationState(); state.sortMode[tableKey] = mode; saveState(); render(); }
-
     function moveTableRow(tableKey, fromIdx, toIdx) {
       ensureTableCustomizationState();
       const orderKey = tableKey === "holdings" ? "holdingsOrder" : "perfOrder";
@@ -1937,7 +1823,6 @@
       state.sortMode[tableKey] = "manual";
       saveState(); render();
     }
-
     function moveTableColumn(tableKey, colId, dir) {
       ensureTableCustomizationState();
       const cols = state.columns[tableKey];
@@ -1947,7 +1832,6 @@
       [cols[idx], cols[next]] = [cols[next], cols[idx]];
       saveState(); render();
     }
-
     function toggleTableColumn(tableKey, colId) {
       ensureTableCustomizationState();
       const hiddenKey = tableKey === "holdings" ? "hiddenHoldings" : "hiddenPerf";
@@ -1956,20 +1840,10 @@
       if (idx >= 0) hidden.splice(idx, 1); else hidden.push(colId);
       saveState(); render();
     }
-
     function resetTableLayout(tableKey) {
       ensureTableCustomizationState();
-      if (tableKey === "holdings") {
-        state.holdingsOrder = state.holdings.map(h => h.id);
-        state.columns.holdings = TABLE_COL_DEFS.holdings.map(c => c.id);
-        state.columns.hiddenHoldings = [];
-        state.sortMode.holdings = "manual";
-      } else {
-        state.perfOrder = [];
-        state.columns.perf = TABLE_COL_DEFS.perf.map(c => c.id);
-        state.columns.hiddenPerf = [];
-        state.sortMode.perf = "manual";
-      }
+      if (tableKey === "holdings") { state.holdingsOrder = state.holdings.map(h => h.id); state.columns.holdings = TABLE_COL_DEFS.holdings.map(c => c.id); state.columns.hiddenHoldings = []; state.sortMode.holdings = "manual"; }
+      else { state.perfOrder = []; state.columns.perf = TABLE_COL_DEFS.perf.map(c => c.id); state.columns.hiddenPerf = []; state.sortMode.perf = "manual"; }
       saveState(); render();
     }
 
@@ -1988,38 +1862,9 @@
         const def = defs.find(d => d.id === colId);
         if (!def) return "";
         const isHidden = hidden.includes(colId);
-        return `
-          <label class="col-chip ${isHidden ? "hidden" : ""}">
-            <input type="checkbox" ${!isHidden ? "checked" : ""} onchange="toggleTableColumn('${tableKey}','${colId}')" />
-            <span class="chip-label">${def.label}</span>
-            <button type="button" class="chip-move" ${i === 0 ? "disabled" : ""} onclick="event.stopPropagation();moveTableColumn('${tableKey}','${colId}',-1)" title="Flytt venstre">‹</button>
-            <button type="button" class="chip-move" ${i === order.length - 1 ? "disabled" : ""} onclick="event.stopPropagation();moveTableColumn('${tableKey}','${colId}',1)" title="Flytt høyre">›</button>
-          </label>`;
+        return `<label class="col-chip ${isHidden ? "hidden" : ""}"><input type="checkbox" ${!isHidden ? "checked" : ""} onchange="toggleTableColumn('${tableKey}','${colId}')" /><span class="chip-label">${def.label}</span><button type="button" class="chip-move" ${i === 0 ? "disabled" : ""} onclick="event.stopPropagation();moveTableColumn('${tableKey}','${colId}',-1)" title="Flytt venstre">‹</button><button type="button" class="chip-move" ${i === order.length - 1 ? "disabled" : ""} onclick="event.stopPropagation();moveTableColumn('${tableKey}','${colId}',1)" title="Flytt høyre">›</button></label>`;
       }).join("");
-      el.innerHTML = `
-        <div class="settings-wrapper">
-          <button type="button" id="${btnId}" class="settings-btn" onclick="toggleSettingsPanel('${tableKey}')">⚙️ Innstillinger</button>
-          <div id="${panelId}" class="settings-panel">
-            <div class="settings-panel-header">
-              <strong>Tabellinnstillinger</strong>
-              <button type="button" class="settings-panel-close" onclick="toggleSettingsPanel('${tableKey}')">✕</button>
-            </div>
-            <div class="settings-row">
-              <div class="settings-row-label">Sortering</div>
-              <select class="settings-select" onchange="setTableSort('${tableKey}', this.value)">
-                <option value="manual" ${sortVal === "manual" ? "selected" : ""}>Manuell rekkefølge</option>
-                <option value="alpha-asc" ${sortVal === "alpha-asc" ? "selected" : ""}>Navn (A → Å)</option>
-                <option value="alpha-desc" ${sortVal === "alpha-desc" ? "selected" : ""}>Navn (Å → A)</option>
-              </select>
-            </div>
-            <div class="settings-row">
-              <div class="settings-row-label">Kolonner (kolonne 1 er låst)</div>
-              <div class="col-chips">${colChipsHtml}</div>
-            </div>
-            <button type="button" class="settings-reset-btn" onclick="resetTableLayout('${tableKey}')">Tilbakestill alt</button>
-          </div>
-        </div>
-        <div class="settings-backdrop" id="backdrop-${tableKey}" onclick="toggleSettingsPanel('${tableKey}')"></div>`;
+      el.innerHTML = `<div class="settings-wrapper"><button type="button" id="${btnId}" class="settings-btn" onclick="toggleSettingsPanel('${tableKey}')">⚙️ Innstillinger</button><div id="${panelId}" class="settings-panel"><div class="settings-panel-header"><strong>Tabellinnstillinger</strong><button type="button" class="settings-panel-close" onclick="toggleSettingsPanel('${tableKey}')">✕</button></div><div class="settings-row"><div class="settings-row-label">Sortering</div><select class="settings-select" onchange="setTableSort('${tableKey}', this.value)"><option value="manual" ${sortVal === "manual" ? "selected" : ""}>Manuell rekkefølge</option><option value="alpha-asc" ${sortVal === "alpha-asc" ? "selected" : ""}>Navn (A → Å)</option><option value="alpha-desc" ${sortVal === "alpha-desc" ? "selected" : ""}>Navn (Å → A)</option></select></div><div class="settings-row"><div class="settings-row-label">Kolonner (kolonne 1 er låst)</div><div class="col-chips">${colChipsHtml}</div></div><button type="button" class="settings-reset-btn" onclick="resetTableLayout('${tableKey}')">Tilbakestill alt</button></div></div><div class="settings-backdrop" id="backdrop-${tableKey}" onclick="toggleSettingsPanel('${tableKey}')"></div>`;
     }
 
     function toggleSettingsPanel(tableKey) {
@@ -2031,11 +1876,7 @@
       document.querySelectorAll(".settings-panel.open").forEach(p => p.classList.remove("open"));
       document.querySelectorAll(".settings-btn.active").forEach(b => b.classList.remove("active"));
       document.querySelectorAll(".settings-backdrop.open").forEach(b => b.classList.remove("open"));
-      if (!isOpen) {
-        panel.classList.add("open");
-        btn.classList.add("active");
-        if (backdrop) backdrop.classList.add("open");
-      }
+      if (!isOpen) { panel.classList.add("open"); btn.classList.add("active"); if (backdrop) backdrop.classList.add("open"); }
     }
 
     document.addEventListener("click", (e) => {
@@ -2052,11 +1893,7 @@
       rows.forEach((tr) => {
         const idx = Number(tr.dataset.rowIdx);
         tr.draggable = true;
-        tr.addEventListener("dragstart", (e) => {
-          dragIdx = idx;
-          e.dataTransfer.effectAllowed = "move";
-          e.dataTransfer.setData("text/plain", String(idx));
-        });
+        tr.addEventListener("dragstart", (e) => { dragIdx = idx; e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", String(idx)); });
         tr.addEventListener("dragover", (e) => { e.preventDefault(); tr.classList.add("drag-over"); });
         tr.addEventListener("dragleave", () => tr.classList.remove("drag-over"));
         tr.addEventListener("drop", (e) => {
@@ -2080,7 +1917,6 @@
     render = function() {
       ensureTableCustomizationState();
       _origRender();
-
       renderTableToolbar("holdings", "holdingsToolbar");
       const hTable = document.getElementById("holdingsBody")?.closest("table");
       if (hTable) {
@@ -2088,16 +1924,11 @@
         const hDefs = Object.fromEntries(TABLE_COL_DEFS.holdings.map(d => [d.id, d]));
         const hHead = hTable.querySelector("thead tr");
         hHead.innerHTML = `<th class="sticky-col">Aksje</th>` + hCols.map(c => `<th class="${c === "actions" ? "" : (c === "owner" || c === "rec" || c === "months" ? "" : "num")}">${hDefs[c]?.label || c}</th>`).join("");
-
         let list = state.ownerFilter === "Alle" ? [...state.holdings] : state.holdings.filter(h => h.owner === state.ownerFilter);
         const sortMode = state.sortMode.holdings || "manual";
         if (sortMode === "alpha-asc") list.sort((a, b) => (a.name || a.symbol).localeCompare(b.name || b.symbol, "nb-NO", { sensitivity: "base" }));
         else if (sortMode === "alpha-desc") list.sort((a, b) => (b.name || b.symbol).localeCompare(a.name || a.symbol, "nb-NO", { sensitivity: "base" }));
-        else {
-          const order = state.holdingsOrder;
-          list.sort((a, b) => (order.indexOf(a.id) === -1 ? 9999 : order.indexOf(a.id)) - (order.indexOf(b.id) === -1 ? 9999 : order.indexOf(b.id)));
-        }
-
+        else { const order = state.holdingsOrder; list.sort((a, b) => (order.indexOf(a.id) === -1 ? 9999 : order.indexOf(a.id)) - (order.indexOf(b.id) === -1 ? 9999 : order.indexOf(b.id))); }
         const hBody = document.getElementById("holdingsBody");
         hBody.innerHTML = "";
         const rowKeys = list.map(h => h.id);
@@ -2110,11 +1941,7 @@
           const upsidePct = (price && price > 0 && target && target > 0) ? ((target - price) / price) * 100 : null;
           const rec = h.recommendation || "Ingen";
           const recClass = (rec === "Sterk kjøp" || rec === "Kjøp") ? "badge-buy" : (rec === "Hold" ? "badge-hold" : (rec === "Selg" ? "badge-sell" : "badge-none"));
-          const chipsHtml = MONTHS.map((label, mIdx) => {
-            const m = mIdx + 1;
-            const cls = h.months.includes(m) ? "chip selected" : "chip";
-            return `<span class="${cls}" onclick="toggleMonth('${h.id}', ${m})">${label}</span>`;
-          }).join("");
+          const chipsHtml = MONTHS.map((label, mIdx) => { const m = mIdx + 1; const cls = h.months.includes(m) ? "chip selected" : "chip"; return `<span class="${cls}" onclick="toggleMonth('${h.id}', ${m})">${label}</span>`; }).join("");
           const avgPriceVal = h.avgPrice !== null ? h.avgPrice : "";
           const cells = {
             owner: `<td><select onchange="updateField('${h.id}', 'owner', this.value)" style="min-width:100px;"><option value="Kenneth" ${h.owner === "Kenneth" ? "selected" : ""}>Kenneth</option><option value="Marielle" ${h.owner === "Marielle" ? "selected" : ""}>Marielle</option><option value="Ufordelt" ${h.owner === "Ufordelt" ? "selected" : ""}>Ufordelt</option></select></td>`,
@@ -2146,14 +1973,7 @@
         const pDefs = Object.fromEntries(TABLE_COL_DEFS.perf.map(d => [d.id, d]));
         const pHead = pTable.querySelector("thead tr");
         pHead.innerHTML = `<th class="sticky-col">Aksje / Fond</th>` + pCols.map(c => `<th class="${c === "owner" ? "" : "num"}">${pDefs[c]?.label || c}</th>`).join("");
-
-        const getRef = (q, p) => {
-          const r = q?.perf?.[p]?.refPrice;
-          if (typeof r === "number" && r > 0) return r;
-          if (p === "day" && typeof q?.previousClose === "number" && q.previousClose > 0) return q.previousClose;
-          return null;
-        };
-
+        const getRef = (q, p) => { const r = q?.perf?.[p]?.refPrice; if (typeof r === "number" && r > 0) return r; if (p === "day" && typeof q?.previousClose === "number" && q.previousClose > 0) return q.previousClose; return null; };
         const perfRows = [];
         const filteredHoldings = state.ownerFilter === "Alle" ? state.holdings : state.holdings.filter(h => h.owner === state.ownerFilter);
         filteredHoldings.forEach(h => {
@@ -2161,91 +1981,28 @@
           const price = q && typeof q.price === "number" ? q.price : null;
           const val = price !== null ? h.shares * price : null;
           const unrealizedLine = buildUnrealizedLine(h);
-          const cellHtml = (p) => {
-            const ref = getRef(q, p);
-            if (price === null || ref === null) return `<td class="num perf-cell">–</td>`;
-            const diff = h.shares * (price - ref);
-            const pct = ((price - ref) / ref) * 100;
-            const cls = diff >= 0 ? "pos" : "neg";
-            return `<td class="num perf-cell ${cls}"><strong>${fmtChangePct(pct)}</strong><span class="perf-sub">${fmtChangeNOK(diff)}</span></td>`;
-          };
-          perfRows.push({
-            key: `stock:${h.id}`, name: h.name, sub: h.symbol, price,
-            recDot: getRecDot(h.recommendation),
-            assetIcon: getAssetIcon("stock"),
-            cells: {
-              owner: `<td><span class="badge badge-${h.owner.toLowerCase()}">${h.owner}</span></td>`,
-              value: `<td class="num">${val !== null ? fmtNOK(val) : "–"}${unrealizedLine}</td>`,
-              day: cellHtml("day"), week: cellHtml("week"), month: cellHtml("month"),
-              m3: cellHtml("m3"), m6: cellHtml("m6"), year: cellHtml("year")
-            }
-          });
+          const cellHtml = (p) => { const ref = getRef(q, p); if (price === null || ref === null) return `<td class="num perf-cell">–</td>`; const diff = h.shares * (price - ref); const pct = ((price - ref) / ref) * 100; const cls = diff >= 0 ? "pos" : "neg"; return `<td class="num perf-cell ${cls}"><strong>${fmtChangePct(pct)}</strong><span class="perf-sub">${fmtChangeNOK(diff)}</span></td>`; };
+          perfRows.push({ key: `stock:${h.id}`, name: h.name, sub: h.symbol, price, recDot: getRecDot(h.recommendation), assetIcon: getAssetIcon("stock"), cells: { owner: `<td><span class="badge badge-${h.owner.toLowerCase()}">${h.owner}</span></td>`, value: `<td class="num">${val !== null ? fmtNOK(val) : "–"}${unrealizedLine}</td>`, day: cellHtml("day"), week: cellHtml("week"), month: cellHtml("month"), m3: cellHtml("m3"), m6: cellHtml("m6"), year: cellHtml("year") } });
         });
-
         const filteredFunds = state.ownerFilter === "Alle" ? state.funds : state.funds.filter(f => f.owner === state.ownerFilter);
         const fundGroups = [];
         const fundGroupMap = {};
-        filteredFunds.forEach(f => {
-          // 🆕 Bruk både navn OG symbol som nøkkel for unik gruppering
-          const key = `${f.name.trim().toLowerCase()}|${(f.symbol || "").trim().toUpperCase()}`;
-          if (!fundGroupMap[key]) { fundGroupMap[key] = { name: f.name, symbol: f.symbol || "", entries: [] }; fundGroups.push(fundGroupMap[key]); }
-          fundGroupMap[key].entries.push(f);
-        });
+        filteredFunds.forEach(f => { const key = `${f.name.trim().toLowerCase()}|${(f.symbol || "").trim().toUpperCase()}`; if (!fundGroupMap[key]) { fundGroupMap[key] = { name: f.name, symbol: f.symbol || "", entries: [] }; fundGroups.push(fundGroupMap[key]); } fundGroupMap[key].entries.push(f); });
         fundGroups.forEach(g => {
           const ownerOrder = { "Kenneth": 0, "Marielle": 1, "Ufordelt": 2 };
           g.entries.sort((a, b) => (ownerOrder[a.owner] ?? 9) - (ownerOrder[b.owner] ?? 9));
           const q = g.symbol ? state.quotes[g.symbol] : null;
           const totalVal = g.entries.reduce((s, f) => s + (Number(f.amount) || 0), 0);
           const price = q && typeof q.price === "number" ? q.price : null;
-          const ownersHtml = g.entries.length > 1
-            ? `<div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start;">` +
-              g.entries.map(f => `<span class="badge badge-${f.owner.toLowerCase()}">${f.owner}</span>`).join("") +
-              `</div>`
-            : `<span class="badge badge-${g.entries[0].owner.toLowerCase()}">${g.entries[0].owner}</span>`;
-
-          const valuesHtml = g.entries.length > 1
-            ? `<div style="display:flex;flex-direction:column;gap:2px;align-items:flex-end;">` +
-              g.entries.map(f => `<div class="perf-sub" style="font-weight:600;color:var(--text);">${ownerDot(f.owner)}${new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(Number(f.amount) || 0)} kr</div>` + buildFundUnrealizedLine(f)).join("") +
-              `</div>`
-            : fmtNOK(totalVal) + buildFundUnrealizedLine(g.entries[0]);
-
-          const fundCellHtml = (p) => {
-            const ref = getRef(q, p);
-            if (price === null || ref === null || totalVal <= 0) return `<td class="num perf-cell">–</td>`;
-            const pct = ((price - ref) / ref) * 100;
-            const cls = pct >= 0 ? "pos" : "neg";
-            if (g.entries.length === 1) {
-              const val = Number(g.entries[0].amount) || 0;
-              const diff = val - (val / (1 + pct / 100));
-              return `<td class="num perf-cell ${cls}"><strong>${fmtChangePct(pct)}</strong><span class="perf-sub">${fmtChangeNOK(diff)}</span></td>`;
-            }
-            const amountsHtml = g.entries.map(f => {
-              const val = Number(f.amount) || 0;
-              const diff = val - (val / (1 + pct / 100));
-              const sign = diff > 0 ? "+" : "";
-              const kr = new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(Math.round(diff));
-              return `<div class="perf-sub">${ownerDot(f.owner)}${sign}${kr} kr</div>`;
-            }).join("");
-            return `<td class="num perf-cell ${cls}" style="vertical-align:middle;"><strong>${fmtChangePct(pct)}</strong><div style="display:flex;flex-direction:column;gap:2px;margin-top:2px;">${amountsHtml}</div></td>`;
-          };
-
-          perfRows.push({
-            key: `fund:${g.symbol || g.name}`, name: g.name, sub: `Fond${g.symbol ? " · " + g.symbol : ""}`, price, recDot: "",
-            assetIcon: getAssetIcon("fund"),
-            cells: {
-              owner: `<td>${ownersHtml}</td>`,
-              value: `<td class="num">${valuesHtml}</td>`,
-              day: fundCellHtml("day"), week: fundCellHtml("week"), month: fundCellHtml("month"),
-              m3: fundCellHtml("m3"), m6: fundCellHtml("m6"), year: fundCellHtml("year")
-            }
-          });
+          const ownersHtml = g.entries.length > 1 ? `<div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start;">` + g.entries.map(f => `<span class="badge badge-${f.owner.toLowerCase()}">${f.owner}</span>`).join("") + `</div>` : `<span class="badge badge-${g.entries[0].owner.toLowerCase()}">${g.entries[0].owner}</span>`;
+          const valuesHtml = g.entries.length > 1 ? `<div style="display:flex;flex-direction:column;gap:2px;align-items:flex-end;">` + g.entries.map(f => `<div class="perf-sub" style="font-weight:600;color:var(--text);">${ownerDot(f.owner)}${new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(Number(f.amount) || 0)} kr</div>` + buildFundUnrealizedLine(f)).join("") + `</div>` : fmtNOK(totalVal) + buildFundUnrealizedLine(g.entries[0]);
+          const fundCellHtml = (p) => { const ref = getRef(q, p); if (price === null || ref === null || totalVal <= 0) return `<td class="num perf-cell">–</td>`; const pct = ((price - ref) / ref) * 100; const cls = pct >= 0 ? "pos" : "neg"; if (g.entries.length === 1) { const val = Number(g.entries[0].amount) || 0; const diff = val - (val / (1 + pct / 100)); return `<td class="num perf-cell ${cls}"><strong>${fmtChangePct(pct)}</strong><span class="perf-sub">${fmtChangeNOK(diff)}</span></td>`; } const amountsHtml = g.entries.map(f => { const val = Number(f.amount) || 0; const diff = val - (val / (1 + pct / 100)); const sign = diff > 0 ? "+" : ""; const kr = new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(Math.round(diff)); return `<div class="perf-sub">${ownerDot(f.owner)}${sign}${kr} kr</div>`; }).join(""); return `<td class="num perf-cell ${cls}" style="vertical-align:middle;"><strong>${fmtChangePct(pct)}</strong><div style="display:flex;flex-direction:column;gap:2px;margin-top:2px;">${amountsHtml}</div></td>`; };
+          perfRows.push({ key: `fund:${g.symbol || g.name}`, name: g.name, sub: `Fond${g.symbol ? " · " + g.symbol : ""}`, price, recDot: "", assetIcon: getAssetIcon("fund"), cells: { owner: `<td>${ownersHtml}</td>`, value: `<td class="num">${valuesHtml}</td>`, day: fundCellHtml("day"), week: fundCellHtml("week"), month: fundCellHtml("month"), m3: fundCellHtml("m3"), m6: fundCellHtml("m6"), year: fundCellHtml("year") } });
         });
-
         const pSort = state.sortMode.perf || "manual";
         if (pSort === "alpha-asc") perfRows.sort((a, b) => a.name.localeCompare(b.name, "nb-NO", { sensitivity: "base" }));
         else if (pSort === "alpha-desc") perfRows.sort((a, b) => b.name.localeCompare(a.name, "nb-NO", { sensitivity: "base" }));
         else if (state.perfOrder && state.perfOrder.length) perfRows.sort((a, b) => (state.perfOrder.indexOf(a.key) === -1 ? 9999 : state.perfOrder.indexOf(a.key)) - (state.perfOrder.indexOf(b.key) === -1 ? 9999 : state.perfOrder.indexOf(b.key)));
-
         const pBody = document.getElementById("perfTableBody");
         pBody.innerHTML = "";
         const pKeys = perfRows.map(r => r.key);

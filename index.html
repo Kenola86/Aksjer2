@@ -142,43 +142,19 @@
     .owner-dot.u { background: var(--ufordelt); }
 
     /* Kompakt porteføljeoversikt – tabellformat */
-    .portfolio-overview {
-      display: flex; flex-direction: column; gap: 16px; margin-bottom: 16px;
-    }
-    .portfolio-section {
-      background: var(--surface-alt); border: 1px solid var(--border);
-      border-radius: var(--radius); overflow: hidden;
-    }
-    .portfolio-section-title {
-      font-size: 0.78rem; font-weight: 700; color: var(--text);
-      text-transform: uppercase; letter-spacing: 0.08em;
-      padding: 10px 14px; background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; gap: 8px;
-    }
-    .portfolio-table {
-      width: 100%; border-collapse: collapse; font-size: 0.85rem;
-    }
-    .portfolio-table thead th {
-      padding: 8px 12px; font-size: 0.72rem; font-weight: 700;
-      text-transform: uppercase; letter-spacing: 0.04em;
-      color: var(--muted); background: var(--surface);
-      border-bottom: 2px solid var(--border); text-align: right;
-    }
-    .portfolio-table thead th:first-child {
-      text-align: left; width: 80px;
-    }
+    .portfolio-overview { display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; }
+    .portfolio-section { background: var(--surface-alt); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+    .portfolio-section-title { font-size: 0.72rem; font-weight: 700; color: var(--text); text-transform: uppercase; letter-spacing: 0.08em; padding: 8px 12px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 6px; }
+    .portfolio-section-title .asset-icon { width: 14px; height: 14px; }
+    .portfolio-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .portfolio-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; min-width: 320px; }
+    .portfolio-table thead th { padding: 6px 8px; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); background: var(--surface); border-bottom: 2px solid var(--border); text-align: right; white-space: nowrap; }
+    .portfolio-table thead th:first-child { text-align: left; width: 60px; padding-left: 10px; }
     .portfolio-table thead th.marielle { color: var(--marielle); }
     .portfolio-table thead th.kenneth { color: var(--kenneth); }
     .portfolio-table thead th.total { color: var(--text); background: rgba(59, 130, 246, 0.04); }
-    .portfolio-table tbody td {
-      padding: 10px 12px; text-align: right;
-      border-bottom: 1px solid var(--border);
-      font-variant-numeric: tabular-nums; vertical-align: middle;
-    }
-    .portfolio-table tbody td:first-child {
-      text-align: left; font-weight: 600; color: var(--text); font-size: 0.82rem;
-    }
+    .portfolio-table tbody td { padding: 7px 8px; text-align: right; border-bottom: 1px solid var(--border); font-variant-numeric: tabular-nums; vertical-align: middle; white-space: nowrap; }
+    .portfolio-table tbody td:first-child { text-align: left; font-weight: 600; color: var(--text); font-size: 0.78rem; padding-left: 10px; }
     .portfolio-table tbody tr:last-child td { border-bottom: none; }
     .portfolio-table tbody tr:hover { background: var(--surface); }
     .portfolio-table .marielle-cell { color: var(--marielle); font-weight: 600; }
@@ -187,10 +163,7 @@
     .portfolio-table .pos { color: var(--ok); }
     .portfolio-table .neg { color: var(--danger); }
     .portfolio-table .neutral { color: var(--muted); }
-    .portfolio-table .kr-sub {
-      display: block; font-size: 0.68rem; font-weight: 500;
-      opacity: 0.85; margin-top: 2px;
-    }
+    .portfolio-table .kr-sub { display: block; font-size: 0.65rem; font-weight: 500; opacity: 0.85; margin-top: 1px; line-height: 1.1; }
 
     .monthly-detail-panel { display: none; margin-top: 16px; padding: 16px; background: var(--surface-alt); border: 1px solid var(--border); border-radius: var(--radius-lg); animation: panelIn 0.2s ease; }
     .monthly-detail-panel.visible { display: block; }
@@ -352,15 +325,22 @@
       .news-item { flex-direction: column; }
       .news-item-thumb, .news-item-thumb-placeholder { width: 100%; height: 140px; }
       .modal { padding: 16px; }
-      .portfolio-table { font-size: 0.75rem; }
-      .portfolio-table thead th { padding: 6px 8px; font-size: 0.68rem; }
-      .portfolio-table tbody td { padding: 8px 6px; }
-      .portfolio-table thead th:first-child { width: 60px; }
-      .portfolio-table .kr-sub { font-size: 0.62rem; }
+      .portfolio-table { font-size: 0.72rem; min-width: 280px; }
+      .portfolio-table thead th { padding: 5px 6px; font-size: 0.62rem; }
+      .portfolio-table thead th:first-child { width: 50px; padding-left: 8px; }
+      .portfolio-table tbody td { padding: 6px 6px; }
+      .portfolio-table tbody td:first-child { padding-left: 8px; font-size: 0.72rem; }
+      .portfolio-table .kr-sub { font-size: 0.6rem; }
+      .portfolio-section-title { padding: 6px 10px; font-size: 0.68rem; }
     }
     @media (max-width: 480px) {
       .header-actions { grid-template-columns: 1fr; }
       .header-actions #refreshQuotesBtn { grid-column: span 1; }
+      .portfolio-table { font-size: 0.68rem; min-width: 260px; }
+      .portfolio-table thead th { padding: 4px 5px; font-size: 0.58rem; }
+      .portfolio-table thead th:first-child { width: 45px; }
+      .portfolio-table tbody td { padding: 5px 5px; }
+      .portfolio-table .kr-sub { display: none; }
     }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
     .card { animation: fadeIn 0.3s ease; }
@@ -1238,7 +1218,6 @@
       renderDepositHistory();
     }
 
-    // 🆕 Kompakt porteføljeoversikt – tabellformat
     function renderPortfolioOverview() {
       const container = document.getElementById("portfolioOverview");
       if (!container) return;
@@ -1246,8 +1225,8 @@
       const { stocksAgg, fundsAgg } = buildAggBuckets();
       const periods = ["day", "week", "month", "m3", "m6", "year"];
       const periodLabels = {
-        day: "1 dag", week: "1 uke", month: "1 mnd",
-        m3: "3 mnd", m6: "6 mnd", year: "1 år"
+        day: "1d", week: "1u", month: "1m",
+        m3: "3m", m6: "6m", year: "1å"
       };
 
       const buildSection = (title, iconType, map) => {
@@ -1283,19 +1262,21 @@
             <div class="portfolio-section-title">
               ${getAssetIcon(iconType)} ${title}
             </div>
-            <table class="portfolio-table">
-              <thead>
-                <tr>
-                  <th></th>
-                  <th class="marielle">Marielle</th>
-                  <th class="kenneth">Kenneth</th>
-                  <th class="total">Totalt</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${rows}
-              </tbody>
-            </table>
+            <div class="portfolio-table-wrap">
+              <table class="portfolio-table">
+                <thead>
+                  <tr>
+                    <th></th>
+                    <th class="marielle">Marielle</th>
+                    <th class="kenneth">Kenneth</th>
+                    <th class="total">Totalt</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${rows}
+                </tbody>
+              </table>
+            </div>
           </div>
         `;
       };

@@ -761,14 +761,17 @@
       return { diff, pct, price, avgPrice };
     }
 
-    // 🆕 Hjelpefunksjon: bygg urealisert-linje for en aksje
+    // 🆕 Hjelpefunksjon: bygg urealisert-linje med % foran kr
     function buildUnrealizedLine(h) {
       const u = calcUnrealized(h);
       if (!u) return "";
       const cls = u.diff >= 0 ? "pos" : "neg";
-      const sign = u.diff > 0 ? "+" : "";
+      const sign = u.diff >= 0 ? "+" : "";
+      const pctStr = sign + new Intl.NumberFormat("nb-NO", {
+        minimumFractionDigits: 1, maximumFractionDigits: 1
+      }).format(u.pct) + " %";
       const kr = new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(Math.round(u.diff));
-      return `<span class="perf-sub ${cls}" style="font-weight:600;">${sign}${kr} kr</span>`;
+      return `<span class="perf-sub ${cls}" style="font-weight:600;">${pctStr} ${sign}${kr} kr</span>`;
     }
 
     function buildAggBuckets() {
@@ -1314,7 +1317,6 @@
         const q = state.quotes[h.symbol];
         const price = q && typeof q.price === "number" ? q.price : null;
         const val = price !== null ? h.shares * price : null;
-        // 🆕 Urealisert-linje under verdi
         const unrealizedLine = buildUnrealizedLine(h);
         const cellHtml = (p) => {
           const ref = getRef(q, p);
@@ -2259,7 +2261,6 @@
           const q = state.quotes[h.symbol];
           const price = q && typeof q.price === "number" ? q.price : null;
           const val = price !== null ? h.shares * price : null;
-          // 🆕 Urealisert-linje under verdi
           const unrealizedLine = buildUnrealizedLine(h);
           const cellHtml = (p) => {
             const ref = getRef(q, p);

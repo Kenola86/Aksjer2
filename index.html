@@ -376,7 +376,10 @@
         <span class="kpi-icon">📈</span>
         <div class="kpi-label">Endring i dag (aksjer + fond)</div>
         <div class="kpi-value" id="kpiDayChange">–</div>
-        <div class="kpi-sub" id="kpiPeriodChange">1 uke: – · 1 mnd: –</div>
+        <div class="kpi-sub-owners" id="kpiOwnerChanges">
+          <div class="kpi-owner-row neutral"><span class="owner-dot k"></span><span class="owner-name">Kenneth</span><span class="owner-amount">–</span></div>
+          <div class="kpi-owner-row neutral"><span class="owner-dot m"></span><span class="owner-name">Marielle</span><span class="owner-amount">–</span></div>
+        </div>
       </div>
       <div class="card kpi-card">
         <span class="kpi-icon">📊</span>
@@ -748,7 +751,17 @@
       return `<span class="owner-dot ${k}"></span>`;
     }
 
-    // 🆕 SNAPSHOT: Lagre urealisert-verdiar – berre rekna om når kurs/eigarverdi endrast
+    function calcUnrealized(h) {
+      const q = state.quotes[h.symbol];
+      const price = q && typeof q.price === "number" ? q.price : null;
+      const avgPrice = h.avgPrice !== null && h.avgPrice !== undefined && !Number.isNaN(h.avgPrice) ? Number(h.avgPrice) : null;
+      if (price === null || avgPrice === null || avgPrice <= 0) return null;
+      const diff = (price - avgPrice) * h.shares;
+      const pct = ((price - avgPrice) / avgPrice) * 100;
+      return { diff, pct, price, avgPrice };
+    }
+
+    // 🆕 SNAPSHOT: Lagre urealisert-verdier – bare regn om når kurs/eierverdi endres
     function recomputeUnrealizedSnapshots() {
       const at = state.quotesUpdatedAt || Date.now();
 
@@ -782,7 +795,7 @@
       });
     }
 
-    // 🆕 Les snapshot-lagret urealisert (ikkje live-berekning)
+    // 🆕 Les snapshot-lagret urealisert (ikke live-beregning)
     function buildUnrealizedLine(h) {
       const u = h.unrealized;
       if (!u) return "";
@@ -790,7 +803,7 @@
       const sign = u.diff >= 0 ? "+" : "";
       const pctStr = sign + new Intl.NumberFormat("nb-NO", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(u.pct) + " %";
       const kr = new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(Math.round(u.diff));
-      return `<span class="perf-sub ${cls}" style="font-weight:600;" title="Basert på kurs frå kl ${fmtTime(u.at)}">${pctStr} ${sign}${kr} kr</span>`;
+      return `<span class="perf-sub ${cls}" style="font-weight:600;" title="Basert på kurs fra kl ${fmtTime(u.at)}">${pctStr} ${sign}${kr} kr</span>`;
     }
 
     // 🆕 Les snapshot-lagret urealisert for fond
@@ -801,7 +814,7 @@
       const sign = u.diff >= 0 ? "+" : "";
       const pctStr = sign + new Intl.NumberFormat("nb-NO", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(u.pct) + " %";
       const kr = new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(Math.round(u.diff));
-      return `<span class="perf-sub ${cls}" style="font-weight:600;" title="Basert på kurs frå kl ${fmtTime(u.at)}">${pctStr} ${sign}${kr} kr</span>`;
+      return `<span class="perf-sub ${cls}" style="font-weight:600;" title="Basert på kurs fra kl ${fmtTime(u.at)}">${pctStr} ${sign}${kr} kr</span>`;
     }
 
     function buildAggBuckets() {
@@ -914,7 +927,6 @@
           }
         });
       } catch (e) { state.holdings = structuredClone(DEFAULT_HOLDINGS); }
-      // 🆕 Recompute snapshots etter lasting
       recomputeUnrealizedSnapshots();
     }
 
@@ -931,7 +943,6 @@
           if (Array.isArray(data.state.transactions)) state.transactions = data.state.transactions;
           state.scenario = Number(data.state.scenario) || state.scenario || 1;
           state.cloudUpdatedAt = data.state.updatedAt || null;
-          // 🆕 Recompute snapshots etter sky-lasting
           recomputeUnrealizedSnapshots();
           saveState(false, true); render();
           statusEl.textContent = "Synkronisert fra skyen (" + new Date(data.state.updatedAt).toLocaleTimeString("nb-NO") + ").";
@@ -1116,7 +1127,6 @@
         h.avgPrice = newAvg;
       }
       else h[field] = value;
-      // 🆕 Recompute når snittpris/antall endrast
       recomputeUnrealizedSnapshots();
       saveState(); render();
     }
@@ -1149,7 +1159,6 @@
       } else {
         f[field] = value;
       }
-      // 🆕 Recompute når beløp/inntekt endrast
       recomputeUnrealizedSnapshots();
       saveState(); render();
     }
@@ -1187,14 +1196,12 @@
       fund.amount = Math.round((before + deposit) * 100) / 100;
       const beforeInv = Number(fund.invested) || 0;
       fund.invested = Math.round((beforeInv + deposit) * 100) / 100;
-      console.log(`[Innskudd ${fund.name}] ${before} kr + ${deposit} kr = ${fund.amount} kr (innbetalt: ${fund.invested} kr)`);
       if (!Array.isArray(state.fundDeposits)) state.fundDeposits = [];
       state.fundDeposits.unshift({
         id: `dep-${Date.now()}`, date: new Date().toISOString().slice(0, 10),
         fundId: fund.id, fundName: fund.name, owner: fund.owner, amount: deposit
       });
       input.value = "";
-      // 🆕 Recompute etter innskudd
       recomputeUnrealizedSnapshots();
       saveState(true); render();
     }
@@ -1260,9 +1267,7 @@
           ? `<div style="font-size:0.68rem;color:var(--ok);margin-top:3px;">✓ Justert i dag</div>`
           : `<div style="font-size:0.68rem;color:var(--warn-text);margin-top:3px;">⚠ Ikke justert i dag</div>`;
         const investedVal = (f.invested !== null && f.invested !== undefined) ? f.invested : "";
-        const unrealizedHtml = f.unrealized
-          ? buildFundUnrealizedLine(f)
-          : `<span style="color:var(--muted);font-size:0.8rem;">–</span>`;
+        const unrealizedHtml = f.unrealized ? buildFundUnrealizedLine(f) : `<span style="color:var(--muted);font-size:0.8rem;">–</span>`;
         const tr = document.createElement("tr");
         tr.innerHTML = `
           <td>
@@ -1367,7 +1372,8 @@
       const fundGroups = [];
       const fundGroupMap = {};
       filteredFunds.forEach(f => {
-        const key = (f.symbol ? f.symbol.trim().toUpperCase() : f.name.trim().toLowerCase());
+        // 🆕 Bruk både navn OG symbol som nøkkel for unik gruppering
+        const key = `${f.name.trim().toLowerCase()}|${(f.symbol || "").trim().toUpperCase()}`;
         if (!fundGroupMap[key]) { fundGroupMap[key] = { name: f.name, symbol: f.symbol || "", entries: [] }; fundGroups.push(fundGroupMap[key]); }
         fundGroupMap[key].entries.push(f);
       });
@@ -1386,9 +1392,7 @@
 
         const valuesHtml = g.entries.length > 1
           ? `<div style="display:flex;flex-direction:column;gap:2px;align-items:flex-end;">` +
-            g.entries.map(f => {
-              return `<div class="perf-sub" style="font-weight:600;color:var(--text);">${ownerDot(f.owner)}${new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(Number(f.amount) || 0)} kr</div>` + buildFundUnrealizedLine(f);
-            }).join("") +
+            g.entries.map(f => `<div class="perf-sub" style="font-weight:600;color:var(--text);">${ownerDot(f.owner)}${new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(Number(f.amount) || 0)} kr</div>` + buildFundUnrealizedLine(f)).join("") +
             `</div>`
           : fmtNOK(totalVal) + buildFundUnrealizedLine(g.entries[0]);
 
@@ -1607,7 +1611,6 @@
         id: `tx-${Date.now()}`, date, holdingId, symbol: h.symbol, name: h.name, owner: h.owner,
         type, quantity, price, commission, account, note, realized, createdAt: Date.now()
       });
-      // 🆕 Recompute etter transaksjon
       recomputeUnrealizedSnapshots();
       saveState(true); closeTxModal(); render();
     }
@@ -1808,7 +1811,6 @@
           });
           state.quotesUpdatedAt = Date.now();
           applyMarketChangeToFunds();
-          // 🆕 Recompute snapshots etter kursoppdatering
           recomputeUnrealizedSnapshots();
           saveState(false, true);
         }
@@ -2184,7 +2186,8 @@
         const fundGroups = [];
         const fundGroupMap = {};
         filteredFunds.forEach(f => {
-          const key = (f.symbol ? f.symbol.trim().toUpperCase() : f.name.trim().toLowerCase());
+          // 🆕 Bruk både navn OG symbol som nøkkel for unik gruppering
+          const key = `${f.name.trim().toLowerCase()}|${(f.symbol || "").trim().toUpperCase()}`;
           if (!fundGroupMap[key]) { fundGroupMap[key] = { name: f.name, symbol: f.symbol || "", entries: [] }; fundGroups.push(fundGroupMap[key]); }
           fundGroupMap[key].entries.push(f);
         });
@@ -2202,9 +2205,7 @@
 
           const valuesHtml = g.entries.length > 1
             ? `<div style="display:flex;flex-direction:column;gap:2px;align-items:flex-end;">` +
-              g.entries.map(f => {
-                return `<div class="perf-sub" style="font-weight:600;color:var(--text);">${ownerDot(f.owner)}${new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(Number(f.amount) || 0)} kr</div>` + buildFundUnrealizedLine(f);
-              }).join("") +
+              g.entries.map(f => `<div class="perf-sub" style="font-weight:600;color:var(--text);">${ownerDot(f.owner)}${new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(Number(f.amount) || 0)} kr</div>` + buildFundUnrealizedLine(f)).join("") +
               `</div>`
             : fmtNOK(totalVal) + buildFundUnrealizedLine(g.entries[0]);
 

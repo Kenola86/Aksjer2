@@ -1,8 +1,10 @@
 // Vercel Serverless Function: api/news.js
 // Henter nyheter fra Euronext RSS + Google News fallback
+// 🆕 Filtrerer bort nyheter eldre enn 7 dager
 
 const CACHE_TTL_MS = 30 * 60 * 1000;
 const newsCache = new Map();
+const MAX_AGE_DAYS = 7; // 🆕 Kun nyheter fra siste 7 dager
 
 function parseRSS(xml) {
   const items = [];
@@ -34,6 +36,15 @@ function timeAgo(dateStr) {
   return `${Math.floor(seconds / 86400)} dager siden`;
 }
 
+// 🆕 Sjekk om nyheten er innenfor 7-dagers vinduet
+function isWithinMaxAge(pubDate) {
+  if (!pubDate) return false;
+  const date = new Date(pubDate);
+  if (isNaN(date.getTime())) return false;
+  const maxAge = Date.now() - (MAX_AGE_DAYS * 24 * 60 * 60 * 1000);
+  return date.getTime() >= maxAge;
+}
+
 async function fetchEuronextNews(symbol) {
   try {
     const ticker = symbol.replace(/\.OL$/i, "");
@@ -45,15 +56,19 @@ async function fetchEuronextNews(symbol) {
     if (!res.ok) return [];
     const xml = await res.text();
     const items = parseRSS(xml);
-    return items.slice(0, 5).map(item => ({
-      title: item.title,
-      link: item.link,
-      publisher: "Euronext",
-      publishedAt: new Date(item.pubDate).getTime() || 0,
-      timeAgo: timeAgo(item.pubDate),
-      thumbnail: null,
-      symbol: symbol
-    }));
+    // 🆕 Filtrer på pubDate + maks 7 dager
+    return items
+      .filter(item => isWithinMaxAge(item.pubDate))
+      .slice(0, 5)
+      .map(item => ({
+        title: item.title,
+        link: item.link,
+        publisher: "Euronext",
+        publishedAt: new Date(item.pubDate).getTime() || 0,
+        timeAgo: timeAgo(item.pubDate),
+        thumbnail: null,
+        symbol: symbol
+      }));
   } catch (err) {
     console.warn(`[Euronext] Feil for ${symbol}:`, err.message);
     return [];
@@ -71,15 +86,19 @@ async function fetchGoogleNews(symbol) {
     if (!res.ok) return [];
     const xml = await res.text();
     const items = parseRSS(xml);
-    return items.slice(0, 3).map(item => ({
-      title: item.title,
-      link: item.link,
-      publisher: "Google News",
-      publishedAt: new Date(item.pubDate).getTime() || 0,
-      timeAgo: timeAgo(item.pubDate),
-      thumbnail: null,
-      symbol: symbol
-    }));
+    // 🆕 Filtrer på pubDate + maks 7 dager
+    return items
+      .filter(item => isWithinMaxAge(item.pubDate))
+      .slice(0, 3)
+      .map(item => ({
+        title: item.title,
+        link: item.link,
+        publisher: "Google News",
+        publishedAt: new Date(item.pubDate).getTime() || 0,
+        timeAgo: timeAgo(item.pubDate),
+        thumbnail: null,
+        symbol: symbol
+      }));
   } catch (err) {
     console.warn(`[Google News] Feil for ${symbol}:`, err.message);
     return [];
@@ -103,7 +122,12 @@ export default async function handler(req, res) {
     symbols.map(async (symbol) => {
       const cached = newsCache.get(symbol);
       if (!forceRefresh && cached && now - cached.fetchedAt < CACHE_TTL_MS) {
-        cached.items.forEach(item => allNews.push(item));
+        // 🆕 Filtrer også cachet data på alder
+        const freshItems = cached.items.filter(item => {
+          const age = now - item.publishedAt;
+          return age <= MAX_AGE_DAYS * 24 * 60 * 60 * 1000;
+        });
+        freshItems.forEach(item => allNews.push(item));
         return;
       }
 
@@ -116,14 +140,23 @@ export default async function handler(req, res) {
         newsCache.set(symbol, { items, fetchedAt: now });
         items.forEach(item => allNews.push(item));
       } else {
-        errors.push({ symbol, error: "Ingen nyheter funnet" });
+        errors.push({ symbol, error: "Ingen nyheter funnet (innenfor 7 dager)" });
       }
     })
   );
 
-  allNews.sort((a, b) => b.publishedAt - a.publishedAt);
-  const limited = allNews.slice(0, 30);
+  // 🆕 Dobbeltsjekk: filtrer alt som er eldre enn 7 dager
+  const maxAgeMs = MAX_AGE_DAYS * 24 * 60 * 60 * 1000;
+  const freshNews = allNews.filter(item => (now - item.publishedAt) <= maxAgeMs);
+
+  freshNews.sort((a, b) => b.publishedAt - a.publishedAt);
+  const limited = freshNews.slice(0, 30);
 
   res.setHeader("Cache-Control", "no-store");
-  return res.status(200).json({ news: limited, errors, fetchedAt: now });
+  return res.status(200).json({ 
+    news: limited, 
+    errors, 
+    fetchedAt: now,
+    maxAgeDays: MAX_AGE_DAYS // 🆕 Informer frontend om aldersgrense
+  });
 }

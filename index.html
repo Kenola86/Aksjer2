@@ -141,7 +141,7 @@
     .owner-dot.m { background: var(--marielle); }
     .owner-dot.u { background: var(--ufordelt); }
 
-    /* Kompakt porteføljeoversikt – tabellformat */
+    /* Kompakt porteføljeoversikt */
     .portfolio-overview { display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; }
     .portfolio-section { background: var(--surface-alt); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
     .portfolio-section-title { font-size: 0.72rem; font-weight: 700; color: var(--text); text-transform: uppercase; letter-spacing: 0.08em; padding: 8px 12px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 6px; }
@@ -243,7 +243,6 @@
     details.section-collapse[open] > summary::after { content: "▲ Skjul / vis"; }
     footer { text-align: center; font-size: 0.85rem; color: var(--muted); margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--border); }
 
-    /* Nyhetsfeed */
     .news-list { display: flex; flex-direction: column; gap: 8px; max-height: 500px; overflow-y: auto; }
     .news-item { display: flex; gap: 12px; padding: 12px; background: var(--surface-alt); border: 1px solid var(--border); border-radius: var(--radius); transition: all 0.15s ease; text-decoration: none; color: inherit; }
     .news-item:hover { border-color: var(--primary); box-shadow: var(--shadow-sm); transform: translateX(2px); }
@@ -271,7 +270,6 @@
     .news-search-card .news-item-title { margin-bottom: 8px; }
     .news-search-card .news-search-buttons { display: flex; gap: 6px; flex-wrap: wrap; }
 
-    /* Transaksjonshistorikk */
     .tx-summary { display: flex; flex-wrap: wrap; gap: 16px; padding: 12px 14px; background: var(--surface-alt); border-radius: var(--radius); margin-top: 12px; font-size: 0.85rem; }
     .tx-summary-item { display: flex; flex-direction: column; gap: 2px; }
     .tx-summary-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; font-weight: 600; letter-spacing: 0.05em; }
@@ -279,7 +277,6 @@
     .tx-realized.pos { color: var(--ok); font-weight: 600; }
     .tx-realized.neg { color: var(--danger); font-weight: 600; }
 
-    /* Modal */
     .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); z-index: 1000; align-items: center; justify-content: center; padding: 20px; }
     .modal-backdrop.open { display: flex; animation: fadeIn 0.2s ease; }
     .modal { background: var(--surface); border-radius: var(--radius-lg); padding: 24px; max-width: 500px; width: 100%; max-height: 90vh; overflow-y: auto; box-shadow: var(--shadow-md); }
@@ -1345,8 +1342,7 @@
         const valuesHtml = g.entries.length > 1
           ? `<div style="display:flex;flex-direction:column;gap:2px;align-items:flex-end;">` +
             g.entries.map(f => {
-              const ownerClass = f.owner === "Kenneth" ? "kenneth" : f.owner === "Marielle" ? "marielle" : "ufordelt";
-              return `<div class="perf-sub" style="color:var(--${ownerClass});font-weight:600;">${ownerDot(f.owner)} ${new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(Number(f.amount) || 0)} kr</div>`;
+              return `<div class="perf-sub" style="font-weight:600;color:var(--text);">${ownerDot(f.owner)}${new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(Number(f.amount) || 0)} kr</div>`;
             }).join("") +
             `</div>`
           : fmtNOK(totalVal);
@@ -1368,12 +1364,11 @@
             const diff = val - (val / (1 + pct / 100));
             const sign = diff > 0 ? "+" : "";
             const kr = new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(Math.round(diff));
-            const ownerClass = f.owner === "Kenneth" ? "kenneth" : f.owner === "Marielle" ? "marielle" : "ufordelt";
-            return `<div class="perf-sub" style="color:var(--${ownerClass});font-weight:600;">${ownerDot(f.owner)} ${sign}${kr} kr</div>`;
+            return `<div class="perf-sub">${ownerDot(f.owner)}${sign}${kr} kr</div>`;
           }).join("");
 
-          return `<td class="num perf-cell" style="vertical-align:middle;">
-            <strong class="${cls}">${fmtChangePct(pct)}</strong>
+          return `<td class="num perf-cell ${cls}" style="vertical-align:middle;">
+            <strong>${fmtChangePct(pct)}</strong>
             <div style="display:flex;flex-direction:column;gap:2px;margin-top:2px;">
               ${amountsHtml}
             </div>
@@ -2293,8 +2288,7 @@
           const valuesHtml = g.entries.length > 1
             ? `<div style="display:flex;flex-direction:column;gap:2px;align-items:flex-end;">` +
               g.entries.map(f => {
-                const ownerClass = f.owner === "Kenneth" ? "kenneth" : f.owner === "Marielle" ? "marielle" : "ufordelt";
-                return `<div class="perf-sub" style="color:var(--${ownerClass});font-weight:600;">${ownerDot(f.owner)} ${new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(Number(f.amount) || 0)} kr</div>`;
+                return `<div class="perf-sub" style="font-weight:600;color:var(--text);">${ownerDot(f.owner)}${new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(Number(f.amount) || 0)} kr</div>`;
               }).join("") +
               `</div>`
             : fmtNOK(totalVal);
@@ -2316,12 +2310,11 @@
               const diff = val - (val / (1 + pct / 100));
               const sign = diff > 0 ? "+" : "";
               const kr = new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(Math.round(diff));
-              const ownerClass = f.owner === "Kenneth" ? "kenneth" : f.owner === "Marielle" ? "marielle" : "ufordelt";
-              return `<div class="perf-sub" style="color:var(--${ownerClass});font-weight:600;">${ownerDot(f.owner)} ${sign}${kr} kr</div>`;
+              return `<div class="perf-sub">${ownerDot(f.owner)}${sign}${kr} kr</div>`;
             }).join("");
 
-            return `<td class="num perf-cell" style="vertical-align:middle;">
-              <strong class="${cls}">${fmtChangePct(pct)}</strong>
+            return `<td class="num perf-cell ${cls}" style="vertical-align:middle;">
+              <strong>${fmtChangePct(pct)}</strong>
               <div style="display:flex;flex-direction:column;gap:2px;margin-top:2px;">
                 ${amountsHtml}
               </div>

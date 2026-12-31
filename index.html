@@ -1335,14 +1335,20 @@
         const q = g.symbol ? state.quotes[g.symbol] : null;
         const totalVal = g.entries.reduce((s, f) => s + (Number(f.amount) || 0), 0);
         const price = q && typeof q.price === "number" ? q.price : null;
+
         const ownersHtml = g.entries.length > 1
-          ? `<div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;">` +
+          ? `<div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start;">` +
             g.entries.map(f => `<span class="badge badge-${f.owner.toLowerCase()}">${f.owner}</span>`).join("") +
             `</div>`
           : `<span class="badge badge-${g.entries[0].owner.toLowerCase()}">${g.entries[0].owner}</span>`;
 
         const valuesHtml = g.entries.length > 1
-          ? g.entries.map(f => `<span>${ownerDot(f.owner)}${new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(Number(f.amount) || 0)}</span>`).join(" / ") + " kr"
+          ? `<div style="display:flex;flex-direction:column;gap:2px;align-items:flex-end;">` +
+            g.entries.map(f => {
+              const ownerClass = f.owner === "Kenneth" ? "kenneth" : f.owner === "Marielle" ? "marielle" : "ufordelt";
+              return `<div class="perf-sub" style="color:var(--${ownerClass});font-weight:600;">${ownerDot(f.owner)} ${new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(Number(f.amount) || 0)} kr</div>`;
+            }).join("") +
+            `</div>`
           : fmtNOK(totalVal);
 
         const fundCellHtml = (p) => {
@@ -1350,19 +1356,28 @@
           if (price === null || ref === null || totalVal <= 0) return `<td class="num perf-cell">–</td>`;
           const pct = ((price - ref) / ref) * 100;
           const cls = pct >= 0 ? "pos" : "neg";
+
           if (g.entries.length === 1) {
             const val = Number(g.entries[0].amount) || 0;
             const diff = val - (val / (1 + pct / 100));
             return `<td class="num perf-cell ${cls}"><strong>${fmtChangePct(pct)}</strong><span class="perf-sub">${fmtChangeNOK(diff)}</span></td>`;
           }
-          const amounts = g.entries.map(f => {
+
+          const amountsHtml = g.entries.map(f => {
             const val = Number(f.amount) || 0;
             const diff = val - (val / (1 + pct / 100));
             const sign = diff > 0 ? "+" : "";
             const kr = new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(Math.round(diff));
-            return `<span>${ownerDot(f.owner)}${sign}${kr}</span>`;
-          }).join(" / ");
-          return `<td class="num perf-cell"><strong class="${cls}">${fmtChangePct(pct)}</strong><span class="perf-sub">${amounts} kr</span></td>`;
+            const ownerClass = f.owner === "Kenneth" ? "kenneth" : f.owner === "Marielle" ? "marielle" : "ufordelt";
+            return `<div class="perf-sub" style="color:var(--${ownerClass});font-weight:600;">${ownerDot(f.owner)} ${sign}${kr} kr</div>`;
+          }).join("");
+
+          return `<td class="num perf-cell" style="vertical-align:middle;">
+            <strong class="${cls}">${fmtChangePct(pct)}</strong>
+            <div style="display:flex;flex-direction:column;gap:2px;margin-top:2px;">
+              ${amountsHtml}
+            </div>
+          </td>`;
         };
 
         const tr = document.createElement("tr");
@@ -1418,9 +1433,6 @@
     function renderNews() {
       const newsList = document.getElementById("newsList");
       if (!newsList) return;
-
-      const holdingMap = {};
-      state.holdings.forEach(h => { holdingMap[h.symbol] = h.name; });
 
       const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
       const now = Date.now();
@@ -2271,14 +2283,20 @@
           const q = g.symbol ? state.quotes[g.symbol] : null;
           const totalVal = g.entries.reduce((s, f) => s + (Number(f.amount) || 0), 0);
           const price = q && typeof q.price === "number" ? q.price : null;
+
           const ownersHtml = g.entries.length > 1
-            ? `<div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;">` +
+            ? `<div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start;">` +
               g.entries.map(f => `<span class="badge badge-${f.owner.toLowerCase()}">${f.owner}</span>`).join("") +
               `</div>`
             : `<span class="badge badge-${g.entries[0].owner.toLowerCase()}">${g.entries[0].owner}</span>`;
 
           const valuesHtml = g.entries.length > 1
-            ? g.entries.map(f => `<span>${ownerDot(f.owner)}${new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(Number(f.amount) || 0)}</span>`).join(" / ") + " kr"
+            ? `<div style="display:flex;flex-direction:column;gap:2px;align-items:flex-end;">` +
+              g.entries.map(f => {
+                const ownerClass = f.owner === "Kenneth" ? "kenneth" : f.owner === "Marielle" ? "marielle" : "ufordelt";
+                return `<div class="perf-sub" style="color:var(--${ownerClass});font-weight:600;">${ownerDot(f.owner)} ${new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(Number(f.amount) || 0)} kr</div>`;
+              }).join("") +
+              `</div>`
             : fmtNOK(totalVal);
 
           const fundCellHtml = (p) => {
@@ -2286,19 +2304,28 @@
             if (price === null || ref === null || totalVal <= 0) return `<td class="num perf-cell">–</td>`;
             const pct = ((price - ref) / ref) * 100;
             const cls = pct >= 0 ? "pos" : "neg";
+
             if (g.entries.length === 1) {
               const val = Number(g.entries[0].amount) || 0;
               const diff = val - (val / (1 + pct / 100));
               return `<td class="num perf-cell ${cls}"><strong>${fmtChangePct(pct)}</strong><span class="perf-sub">${fmtChangeNOK(diff)}</span></td>`;
             }
-            const amounts = g.entries.map(f => {
+
+            const amountsHtml = g.entries.map(f => {
               const val = Number(f.amount) || 0;
               const diff = val - (val / (1 + pct / 100));
               const sign = diff > 0 ? "+" : "";
               const kr = new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(Math.round(diff));
-              return `<span>${ownerDot(f.owner)}${sign}${kr}</span>`;
-            }).join(" / ");
-            return `<td class="num perf-cell"><strong class="${cls}">${fmtChangePct(pct)}</strong><span class="perf-sub">${amounts} kr</span></td>`;
+              const ownerClass = f.owner === "Kenneth" ? "kenneth" : f.owner === "Marielle" ? "marielle" : "ufordelt";
+              return `<div class="perf-sub" style="color:var(--${ownerClass});font-weight:600;">${ownerDot(f.owner)} ${sign}${kr} kr</div>`;
+            }).join("");
+
+            return `<td class="num perf-cell" style="vertical-align:middle;">
+              <strong class="${cls}">${fmtChangePct(pct)}</strong>
+              <div style="display:flex;flex-direction:column;gap:2px;margin-top:2px;">
+                ${amountsHtml}
+              </div>
+            </td>`;
           };
 
           perfRows.push({

@@ -383,14 +383,9 @@
       </div>
       <div class="card kpi-card">
         <span class="kpi-icon">📊</span>
-        <div class="kpi-label">Porteføljeverdi (siste kurs)</div>
+        <div class="kpi-label">Porteføljeverdi (aksjer + fond)</div>
         <div class="kpi-value" id="kpiValue">–</div>
         <div class="kpi-sub-owners" id="kpiValueOwners">
-          <div class="kpi-owner-row neutral"><span class="owner-dot k"></span><span class="owner-name">Kenneth</span><span class="owner-amount">–</span></div>
-          <div class="kpi-owner-row neutral"><span class="owner-dot m"></span><span class="owner-name">Marielle</span><span class="owner-amount">–</span></div>
-        </div>
-        <div class="kpi-sub" id="kpiYield">Direkteavkastning: –</div>
-        <div class="kpi-sub-owners" id="kpiYieldOwners">
           <div class="kpi-owner-row neutral"><span class="owner-dot k"></span><span class="owner-name">Kenneth</span><span class="owner-amount">–</span></div>
           <div class="kpi-owner-row neutral"><span class="owner-dot m"></span><span class="owner-name">Marielle</span><span class="owner-amount">–</span></div>
         </div>
@@ -1571,16 +1566,17 @@
         if (q && typeof q.price === "number") { totalValue += h.shares * q.price; hasQuotes = true; }
       });
 
-      // 🆕 Beregn porteføljeverdi og direkteavkastning per eier
+      // 🆕 Inkluder fond i totalverdien (aksjer + fond)
+      state.funds.forEach(f => { totalValue += Number(f.amount) || 0; });
+      const hasAnyValue = hasQuotes || state.funds.length > 0;
+
+      // 🆕 Beregn porteføljeverdi per eier (aksjer + fond)
       const ownerValue = { Kenneth: 0, Marielle: 0, Ufordelt: 0 };
-      const ownerGross = { Kenneth: 0, Marielle: 0, Ufordelt: 0 };
       state.holdings.forEach(h => {
         const q = state.quotes[h.symbol];
         const price = q && typeof q.price === "number" ? q.price : null;
         if (price !== null) {
-          const val = h.shares * price;
-          ownerValue[h.owner] = (ownerValue[h.owner] || 0) + val;
-          ownerGross[h.owner] = (ownerGross[h.owner] || 0) + (h.shares * h.dividendPerShare * state.scenario);
+          ownerValue[h.owner] = (ownerValue[h.owner] || 0) + h.shares * price;
         }
       });
       state.funds.forEach(f => {
@@ -1589,36 +1585,20 @@
 
       document.getElementById("kpiGross").textContent = fmtNOK(totalGross);
       document.getElementById("kpiGrossSub").textContent = `Scenario ${state.scenario.toFixed(2).replace(".", ",")}× (basert på 2026)`;
-      document.getElementById("kpiValue").textContent = hasQuotes ? fmtNOK(totalValue) : "Ikke hentet";
+      document.getElementById("kpiValue").textContent = hasAnyValue ? fmtNOK(totalValue) : "Ikke hentet";
       document.getElementById("scenarioLabel").textContent = `${state.scenario.toFixed(2).replace(".", ",")}×`;
       document.getElementById("scenarioSlider").value = state.scenario;
 
-      // 🆕 Oppdater eier-oppdeling for verdi
+      // 🆕 Oppdater eier-oppdeling for porteføljeverdi (inkluderer Ufordelt hvis finnes)
       const kpiValueOwners = document.getElementById("kpiValueOwners");
       if (kpiValueOwners) {
+        const uRow = ownerValue.Ufordelt > 0
+          ? `<div class="kpi-owner-row"><span class="owner-dot u"></span><span class="owner-name">Ufordelt</span><span class="owner-amount">${fmtNOK(ownerValue.Ufordelt)}</span></div>`
+          : "";
         kpiValueOwners.innerHTML = `
           <div class="kpi-owner-row"><span class="owner-dot k"></span><span class="owner-name">Kenneth</span><span class="owner-amount">${fmtNOK(ownerValue.Kenneth || 0)}</span></div>
           <div class="kpi-owner-row"><span class="owner-dot m"></span><span class="owner-name">Marielle</span><span class="owner-amount">${fmtNOK(ownerValue.Marielle || 0)}</span></div>
-        `;
-      }
-
-      // 🆕 Oppdater direkteavkastning (total)
-      const yieldPct = hasQuotes && totalValue > 0 ? (totalGross / totalValue) * 100 : null;
-      document.getElementById("kpiYield").textContent = yieldPct !== null
-        ? `Direkteavkastning: ${fmtPct(yieldPct)} (${fmtNOK(totalGross)})`
-        : "Direkteavkastning: –";
-
-      // 🆕 Oppdater eier-oppdeling for avkastning
-      const kpiYieldOwners = document.getElementById("kpiYieldOwners");
-      if (kpiYieldOwners) {
-        const kYield = ownerValue.Kenneth > 0 ? (ownerGross.Kenneth / ownerValue.Kenneth) * 100 : 0;
-        const mYield = ownerValue.Marielle > 0 ? (ownerGross.Marielle / ownerValue.Marielle) * 100 : 0;
-        const kYieldStr = ownerValue.Kenneth > 0 ? `${fmtPct(kYield)} ${fmtNOK(ownerGross.Kenneth)}` : "–";
-        const mYieldStr = ownerValue.Marielle > 0 ? `${fmtPct(mYield)} ${fmtNOK(ownerGross.Marielle)}` : "–";
-        kpiYieldOwners.innerHTML = `
-          <div class="kpi-owner-row"><span class="owner-dot k"></span><span class="owner-name">Kenneth</span><span class="owner-amount">${kYieldStr}</span></div>
-          <div class="kpi-owner-row"><span class="owner-dot m"></span><span class="owner-name">Marielle</span><span class="owner-amount">${mYieldStr}</span></div>
-        `;
+          ${uRow}`;
       }
 
       const { totalAgg } = buildAggBuckets();

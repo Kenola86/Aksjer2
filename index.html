@@ -140,21 +140,54 @@
     .owner-dot.k { background: var(--kenneth); }
     .owner-dot.m { background: var(--marielle); }
     .owner-dot.u { background: var(--ufordelt); }
-    .quick-stats-filters { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; align-items: center; }
-    .quick-stats-select { padding: 7px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text); font-size: 0.85rem; font-weight: 500; cursor: pointer; transition: all 0.15s ease; }
-    .quick-stats-select:hover { border-color: var(--primary); }
-    .quick-stats-select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
-    .quick-stats-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 12px; }
-    @media (max-width: 768px) { .quick-stats-row { grid-template-columns: repeat(3, 1fr); } }
-    @media (max-width: 480px) { .quick-stats-row { grid-template-columns: repeat(2, 1fr); } }
-    .quick-stat-box { background: var(--surface-alt); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 8px; text-align: center; transition: all 0.15s ease; }
-    .quick-stat-box:hover { border-color: var(--primary); box-shadow: var(--shadow-sm); }
-    .quick-stat-period { font-size: 0.7rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
-    .quick-stat-pct { font-size: 1.05rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; }
-    .quick-stat-kr { font-size: 0.72rem; color: var(--muted); font-variant-numeric: tabular-nums; margin-top: 2px; }
-    .quick-stat-box.pos .quick-stat-pct { color: var(--ok); }
-    .quick-stat-box.neg .quick-stat-pct { color: var(--danger); }
-    .quick-stat-box.neutral .quick-stat-pct { color: var(--muted); }
+
+    /* 🆕 Kompakt porteføljeoversikt (erstatter Quick Stats) */
+    .portfolio-overview {
+      display: flex; flex-direction: column; gap: 16px; margin-bottom: 16px;
+    }
+    .portfolio-section {
+      background: var(--surface-alt); border: 1px solid var(--border);
+      border-radius: var(--radius); overflow: hidden;
+    }
+    .portfolio-section-title {
+      font-size: 0.78rem; font-weight: 700; color: var(--text);
+      text-transform: uppercase; letter-spacing: 0.08em;
+      padding: 10px 14px; background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .portfolio-grid {
+      display: grid; grid-template-columns: 90px 1fr 1fr 1fr;
+      font-size: 0.85rem;
+    }
+    .portfolio-header {
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      font-weight: 600; font-size: 0.72rem; color: var(--muted);
+      text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    .portfolio-header .perf-overview-cell { padding: 8px 10px; }
+    .portfolio-row { border-bottom: 1px solid var(--border); }
+    .portfolio-row:last-child { border-bottom: none; }
+    .portfolio-row:hover { background: var(--surface); }
+    .portfolio-label {
+      padding: 10px 12px; font-weight: 600; color: var(--text);
+      display: flex; align-items: center; font-size: 0.82rem;
+    }
+    .perf-overview-cell {
+      padding: 10px 8px; text-align: center; font-variant-numeric: tabular-nums;
+      font-weight: 600; display: flex; flex-direction: column; gap: 2px;
+      border-left: 1px solid var(--border); justify-content: center;
+    }
+    .perf-overview-cell .pct { font-size: 0.88rem; font-weight: 700; }
+    .perf-overview-cell .kr { font-size: 0.68rem; font-weight: 500; opacity: 0.85; }
+    .perf-overview-cell.marielle { color: var(--marielle); }
+    .perf-overview-cell.kenneth { color: var(--kenneth); }
+    .perf-overview-cell.total { color: var(--text); background: rgba(59, 130, 246, 0.04); }
+    .perf-overview-cell.pos .pct { color: var(--ok); }
+    .perf-overview-cell.neg .pct { color: var(--danger); }
+    .perf-overview-cell.neutral .pct { color: var(--muted); }
+    .perf-overview-cell.empty { color: var(--muted); opacity: 0.5; }
+
     .monthly-detail-panel { display: none; margin-top: 16px; padding: 16px; background: var(--surface-alt); border: 1px solid var(--border); border-radius: var(--radius-lg); animation: panelIn 0.2s ease; }
     .monthly-detail-panel.visible { display: block; }
     .monthly-detail-panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 8px; }
@@ -232,6 +265,8 @@
     details.section-collapse > summary::after { content: "▼ Skjul / vis"; font-size: 0.8rem; color: var(--muted); font-weight: 500; }
     details.section-collapse[open] > summary::after { content: "▲ Skjul / vis"; }
     footer { text-align: center; font-size: 0.85rem; color: var(--muted); margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--border); }
+
+    /* Nyhetsfeed */
     .news-list { display: flex; flex-direction: column; gap: 8px; max-height: 500px; overflow-y: auto; }
     .news-item { display: flex; gap: 12px; padding: 12px; background: var(--surface-alt); border: 1px solid var(--border); border-radius: var(--radius); transition: all 0.15s ease; text-decoration: none; color: inherit; }
     .news-item:hover { border-color: var(--primary); box-shadow: var(--shadow-sm); transform: translateX(2px); }
@@ -258,12 +293,16 @@
     .news-search-card:hover { border-color: var(--primary); box-shadow: var(--shadow-sm); }
     .news-search-card .news-item-title { margin-bottom: 8px; }
     .news-search-card .news-search-buttons { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    /* Transaksjonshistorikk */
     .tx-summary { display: flex; flex-wrap: wrap; gap: 16px; padding: 12px 14px; background: var(--surface-alt); border-radius: var(--radius); margin-top: 12px; font-size: 0.85rem; }
     .tx-summary-item { display: flex; flex-direction: column; gap: 2px; }
     .tx-summary-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; font-weight: 600; letter-spacing: 0.05em; }
     .tx-summary-value { font-weight: 700; font-variant-numeric: tabular-nums; }
     .tx-realized.pos { color: var(--ok); font-weight: 600; }
     .tx-realized.neg { color: var(--danger); font-weight: 600; }
+
+    /* Modal */
     .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); z-index: 1000; align-items: center; justify-content: center; padding: 20px; }
     .modal-backdrop.open { display: flex; animation: fadeIn 0.2s ease; }
     .modal { background: var(--surface); border-radius: var(--radius-lg); padding: 24px; max-width: 500px; width: 100%; max-height: 90vh; overflow-y: auto; box-shadow: var(--shadow-md); }
@@ -280,6 +319,7 @@
     .tx-total-preview { padding: 10px; background: var(--surface-alt); border-radius: var(--radius); font-size: 0.85rem; display: flex; justify-content: space-between; }
     .tx-total-preview strong { font-variant-numeric: tabular-nums; }
     .avg-price-input { width: 80px; text-align: right; padding: 4px 6px; font-size: 0.85rem; }
+
     @media (max-width: 768px) {
       .container { padding: 16px 12px 60px; }
       header { gap: 12px; margin-bottom: 24px; }
@@ -308,6 +348,10 @@
       .news-item { flex-direction: column; }
       .news-item-thumb, .news-item-thumb-placeholder { width: 100%; height: 140px; }
       .modal { padding: 16px; }
+      .portfolio-grid { grid-template-columns: 70px 1fr 1fr 1fr; font-size: 0.75rem; }
+      .perf-overview-cell .pct { font-size: 0.78rem; }
+      .perf-overview-cell .kr { font-size: 0.62rem; }
+      .portfolio-label { padding: 8px 6px; font-size: 0.75rem; }
     }
     @media (max-width: 480px) {
       .header-actions { grid-template-columns: 1fr; }
@@ -369,22 +413,9 @@
     <div class="card">
       <div class="section-header">
         <h2>📈 Porteføljeutvikling</h2>
-        <span class="subtitle">Dag, uke, måned, 3 mnd, 6 mnd og 1 år</span>
+        <span class="subtitle">Dag, uke, måned, 3 mnd, 6 mnd og 1 år · Marielle / Kenneth / Totalt</span>
       </div>
-      <div class="quick-stats-filters">
-        <select id="qsType" class="quick-stats-select" onchange="renderQuickStats()">
-          <option value="total">Totalt (aksjer + fond)</option>
-          <option value="stocks">Aksjer</option>
-          <option value="funds">Fond</option>
-        </select>
-        <select id="qsOwner" class="quick-stats-select" onchange="renderQuickStats()">
-          <option value="Alle">Alle eiere</option>
-          <option value="Kenneth">Kenneth</option>
-          <option value="Marielle">Marielle</option>
-          <option value="Ufordelt">Ufordelt</option>
-        </select>
-      </div>
-      <div id="quickStatsRow" class="quick-stats-row"></div>
+      <div id="portfolioOverview" class="portfolio-overview"></div>
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
         <div id="perfToolbar" class="table-toolbar"></div>
       </div>
@@ -517,6 +548,7 @@
           <div><label for="newOwner">Eier</label><select id="newOwner"><option value="Kenneth">Kenneth</option><option value="Marielle">Marielle</option><option value="Ufordelt">Ufordelt</option></select></div>
           <div><label for="newAccount">Konto</label><select id="newAccount"><option value="ASK">ASK</option><option value="AF">AF</option><option value="IKZ">IKZ</option></select></div>
           <div><label for="newShares">Antall aksjer</label><input id="newShares" type="number" min="0" step="1" placeholder="100" /></div>
+          <div><label for="newAvgPrice">Snittpris (kr/aksje)</label><input id="newAvgPrice" type="number" min="0" step="0.01" placeholder="f.eks. 280.00" /></div>
           <div><label for="newDiv">Utbytte/aksje (kr/år)</label><input id="newDiv" type="number" min="0" step="0.01" placeholder="16.00" /></div>
           <div><label for="newTaxType">Type utdeling</label><select id="newTaxType"><option value="utbytte">Utbytte</option><option value="innbetalt">Tilbakebetaling innbetalt kapital</option></select></div>
           <div><label for="newRec">Anbefaling</label><select id="newRec"><option value="Ingen">Ingen</option><option value="Sterk kjøp">Sterk kjøp</option><option value="Kjøp">Kjøp</option><option value="Hold">Hold</option><option value="Selg">Selg</option></select></div>
@@ -667,7 +699,6 @@
       fund: `<svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>`
     };
 
-    // 🆕 Oppdatert med avgPrice og unrealized på riktig plass
     const TABLE_COL_DEFS = {
       holdings: [
         { id: "owner", label: "Eier" },
@@ -697,9 +728,8 @@
 
     let state = {
       schemaVersion: SCHEMA_VERSION, scenario: 1, ownerFilter: "Alle",
-      holdings: [], funds: [], fundDeposits: [], quotes: {},
-      quotesUpdatedAt: null, cloudUpdatedAt: null,
-      transactions: []
+      holdings: [], funds: [], fundDeposits: [], transactions: [], quotes: {},
+      quotesUpdatedAt: null, cloudUpdatedAt: null
     };
     let newSelectedMonths = [4];
     let selectedMonth = null;
@@ -1013,13 +1043,15 @@
       const recommendation = document.getElementById("newRec").value || "Ingen";
       const targetRaw = document.getElementById("newTarget").value;
       const targetPrice = targetRaw !== "" ? Number(targetRaw) : null;
+      const avgRaw = document.getElementById("newAvgPrice").value;
+      const avgPrice = avgRaw !== "" ? Number(avgRaw) : null;
       if (!symbol) { alert("Skriv inn et symbol, f.eks. DNB.OL"); return; }
       state.holdings.push({
         id: `${symbol}-${Date.now()}`, symbol: symbol.includes(".") ? symbol : `${symbol}.OL`,
         name, owner, account, taxType, shares, dividendPerShare,
-        months: [...newSelectedMonths], recommendation, targetPrice, avgPrice: null
+        months: [...newSelectedMonths], recommendation, targetPrice, avgPrice
       });
-      ["newSymbol", "newName", "newShares", "newDiv", "newTarget"].forEach(id => document.getElementById(id).value = "");
+      ["newSymbol", "newName", "newShares", "newDiv", "newTarget", "newAvgPrice"].forEach(id => document.getElementById(id).value = "");
       document.getElementById("newRec").value = "Ingen";
       saveState(); render();
     }
@@ -1201,36 +1233,66 @@
       renderDepositHistory();
     }
 
-    function renderQuickStats() {
-      const row = document.getElementById("quickStatsRow");
-      if (!row) return;
+    // 🆕 Kompakt porteføljeoversikt (erstatter Quick Stats)
+    function renderPortfolioOverview() {
+      const container = document.getElementById("portfolioOverview");
+      if (!container) return;
 
-      const type = document.getElementById("qsType")?.value || "total";
-      const owner = document.getElementById("qsOwner")?.value || "Alle";
-      const periodLabels = { day: "1 dag", week: "1 uke", month: "1 mnd", m3: "3 mnd", m6: "6 mnd", year: "1 år" };
+      const { stocksAgg, fundsAgg } = buildAggBuckets();
       const periods = ["day", "week", "month", "m3", "m6", "year"];
+      const periodLabels = {
+        day: "1 dag", week: "1 uke", month: "1 mnd",
+        m3: "3 mnd", m6: "6 mnd", year: "1 år"
+      };
 
-      const { stocksAgg, fundsAgg, totalAgg } = buildAggBuckets();
-      const map = type === "stocks" ? stocksAgg : type === "funds" ? fundsAgg : totalAgg;
-      const ownerKey = owner === "Alle" ? "Totalt" : owner;
-      const data = map[ownerKey];
-      if (!data) { row.innerHTML = ""; return; }
+      const buildSection = (title, iconType, map) => {
+        const rows = periods.map(p => {
+          const m = map["Marielle"][p];
+          const k = map["Kenneth"][p];
+          const t = map["Totalt"][p];
 
-      row.innerHTML = periods.map(p => {
-        const ref = data[p].ref;
-        const diff = data[p].diff;
-        const pct = ref > 0 ? (diff / ref) * 100 : null;
-        const cls = pct === null ? "neutral" : (diff >= 0 ? "pos" : "neg");
-        const pctStr = pct !== null ? fmtChangePct(pct) : "–";
-        const krStr = ref > 0 ? fmtChangeNOK(diff) : "–";
+          const cell = (data, ownerClass) => {
+            const pct = data.ref > 0 ? (data.diff / data.ref) * 100 : null;
+            const cls = pct === null ? "neutral" : (data.diff >= 0 ? "pos" : "neg");
+            const pctStr = pct !== null ? fmtChangePct(pct) : "–";
+            const krStr = data.ref > 0 ? fmtChangeNOK(data.diff) : "–";
+            return `<div class="perf-overview-cell ${ownerClass} ${cls}">
+              <span class="pct">${pctStr}</span>
+              <span class="kr">${krStr}</span>
+            </div>`;
+          };
+
+          return `
+            <div class="portfolio-row">
+              <div class="portfolio-label">${periodLabels[p]}</div>
+              ${cell(m, "marielle")}
+              ${cell(k, "kenneth")}
+              ${cell(t, "total")}
+            </div>
+          `;
+        }).join("");
+
         return `
-          <div class="quick-stat-box ${cls}">
-            <div class="quick-stat-period">${periodLabels[p]}</div>
-            <div class="quick-stat-pct">${pctStr}</div>
-            <div class="quick-stat-kr">${krStr}</div>
+          <div class="portfolio-section">
+            <div class="portfolio-section-title">
+              ${getAssetIcon(iconType)} ${title}
+            </div>
+            <div class="portfolio-grid">
+              <div class="portfolio-header">
+                <div class="perf-overview-cell" style="border-left:none;"></div>
+                <div class="perf-overview-cell marielle"><span class="pct">Marielle</span></div>
+                <div class="perf-overview-cell kenneth"><span class="pct">Kenneth</span></div>
+                <div class="perf-overview-cell total"><span class="pct">Totalt</span></div>
+              </div>
+              ${rows}
+            </div>
           </div>
         `;
-      }).join("");
+      };
+
+      container.innerHTML =
+        buildSection("Fond", "fund", fundsAgg) +
+        buildSection("Aksjer", "stock", stocksAgg);
     }
 
     function renderPerformance() {
@@ -1420,7 +1482,6 @@
       }
 
       newsList.innerHTML = freshNews.map(item => {
-        const holdingName = holdingMap[item.symbol] || item.symbol;
         const thumbHtml = item.thumbnail
           ? `<img class="news-item-thumb" src="${item.thumbnail}" alt="" loading="lazy" onerror="this.outerHTML='<div class=\\'news-item-thumb-placeholder\\'>📰</div>'" />`
           : `<div class="news-item-thumb-placeholder">📰</div>`;
@@ -1443,7 +1504,6 @@
       }).join("");
     }
 
-    // 🆕 Transaksjonshistorikk
     function openTxModal() {
       const modal = document.getElementById("txModal");
       const holdingSelect = document.getElementById("txHolding");
@@ -1545,18 +1605,8 @@
       if (!Array.isArray(state.transactions)) state.transactions = [];
       state.transactions.unshift({
         id: `tx-${Date.now()}`,
-        date,
-        holdingId,
-        symbol: h.symbol,
-        name: h.name,
-        owner: h.owner,
-        type,
-        quantity,
-        price,
-        commission,
-        account,
-        note,
-        realized,
+        date, holdingId, symbol: h.symbol, name: h.name, owner: h.owner,
+        type, quantity, price, commission, account, note, realized,
         createdAt: Date.now()
       });
 
@@ -1739,8 +1789,8 @@
         chart.appendChild(col);
       });
 
+      renderPortfolioOverview();
       renderMonthlyDetail();
-      renderQuickStats();
       renderFunds();
       renderPerformance();
       renderTransactions();
@@ -1905,13 +1955,11 @@
       if (e.target.id === "txModal") closeTxModal();
     });
 
-    // 🆕 Oppdatert med migreringslogikk for nye kolonner
     function ensureTableCustomizationState() {
       if (!state.holdingsOrder) state.holdingsOrder = [];
       if (!state.perfOrder) state.perfOrder = [];
       if (!state.sortMode) state.sortMode = { holdings: "manual", perf: "manual" };
 
-      // 🆕 Bruk alltid oppdaterte definisjoner
       const UPDATED_HOLDING_DEFS = TABLE_COL_DEFS.holdings;
 
       if (!state.columns) {
@@ -1923,7 +1971,6 @@
         };
       }
 
-      // 🆕 Migrer eksisterende brukere: legg til nye kolonner som mangler
       if (!Array.isArray(state.columns.holdings)) {
         state.columns.holdings = UPDATED_HOLDING_DEFS.map(c => c.id);
       } else {
@@ -1938,7 +1985,6 @@
             }
           }
         });
-        // Fjern kolonner som ikke lenger finnes i definisjonene
         const validIds = new Set(UPDATED_HOLDING_DEFS.map(d => d.id));
         state.columns.holdings = state.columns.holdings.filter(id => validIds.has(id));
       }

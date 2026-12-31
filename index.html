@@ -376,10 +376,7 @@
         <span class="kpi-icon">📈</span>
         <div class="kpi-label">Endring i dag (aksjer + fond)</div>
         <div class="kpi-value" id="kpiDayChange">–</div>
-        <div class="kpi-sub-owners" id="kpiOwnerChanges">
-          <div class="kpi-owner-row neutral"><span class="owner-dot k"></span><span class="owner-name">Kenneth</span><span class="owner-amount">–</span></div>
-          <div class="kpi-owner-row neutral"><span class="owner-dot m"></span><span class="owner-name">Marielle</span><span class="owner-amount">–</span></div>
-        </div>
+        <div class="kpi-sub" id="kpiPeriodChange">1 uke: – · 1 mnd: –</div>
       </div>
       <div class="card kpi-card">
         <span class="kpi-icon">📊</span>
@@ -430,7 +427,7 @@
         <span class="rec-legend-item"><span class="rec-legend-dot sell"></span>Selg</span>
         <span class="rec-legend-item"><span class="owner-dot k"></span>Kenneth</span>
         <span class="rec-legend-item"><span class="owner-dot m"></span>Marielle</span>
-        <span style="margin-left:auto;opacity:0.7;">💡 Hover for detaljer</span>
+        <span style="margin-left:auto;opacity:0.7;">💡 Hover på urealisert for kurs-tid</span>
       </div>
     </div>
 
@@ -726,6 +723,7 @@
     function fmtPrice(n) { if (n === null || n === undefined || Number.isNaN(n)) return "–"; return new Intl.NumberFormat("nb-NO", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n) + " kr"; }
     function fmtChangeNOK(n) { if (n === null || n === undefined || Number.isNaN(n)) return "–"; const sign = n > 0 ? "+" : ""; return sign + new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(n) + " kr"; }
     function fmtChangePct(n) { if (n === null || n === undefined || Number.isNaN(n)) return "–"; const sign = n > 0 ? "+" : ""; return sign + new Intl.NumberFormat("nb-NO", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n) + " %"; }
+    function fmtTime(ts) { if (!ts) return ""; return new Date(ts).toLocaleTimeString("nb-NO", { hour: "2-digit", minute: "2-digit" }); }
 
     function getRecDot(rec) {
       if (!rec || rec === "Ingen") return "";
@@ -750,46 +748,60 @@
       return `<span class="owner-dot ${k}"></span>`;
     }
 
-    function calcUnrealized(h) {
-      const q = state.quotes[h.symbol];
-      const price = q && typeof q.price === "number" ? q.price : null;
-      const avgPrice = h.avgPrice !== null && h.avgPrice !== undefined && !Number.isNaN(h.avgPrice) ? Number(h.avgPrice) : null;
-      if (price === null || avgPrice === null || avgPrice <= 0) return null;
-      const diff = (price - avgPrice) * h.shares;
-      const pct = ((price - avgPrice) / avgPrice) * 100;
-      return { diff, pct, price, avgPrice };
+    // 🆕 SNAPSHOT: Lagre urealisert-verdiar – berre rekna om når kurs/eigarverdi endrast
+    function recomputeUnrealizedSnapshots() {
+      const at = state.quotesUpdatedAt || Date.now();
+
+      state.holdings.forEach(h => {
+        const q = state.quotes[h.symbol];
+        const price = q && typeof q.price === "number" ? q.price : null;
+        const avg = (h.avgPrice !== null && h.avgPrice !== undefined && !Number.isNaN(h.avgPrice)) ? Number(h.avgPrice) : null;
+        if (price === null || avg === null || avg <= 0 || !h.shares) {
+          h.unrealized = null;
+        } else {
+          h.unrealized = {
+            diff: (price - avg) * h.shares,
+            pct: ((price - avg) / avg) * 100,
+            at
+          };
+        }
+      });
+
+      state.funds.forEach(f => {
+        const amount = Number(f.amount) || 0;
+        const invested = (f.invested !== null && f.invested !== undefined && !Number.isNaN(f.invested)) ? Number(f.invested) : null;
+        if (invested === null || invested <= 0 || amount <= 0) {
+          f.unrealized = null;
+        } else {
+          f.unrealized = {
+            diff: amount - invested,
+            pct: ((amount - invested) / invested) * 100,
+            at
+          };
+        }
+      });
     }
 
-    // Aksje-urealisert-linje (% + kr)
+    // 🆕 Les snapshot-lagret urealisert (ikkje live-berekning)
     function buildUnrealizedLine(h) {
-      const u = calcUnrealized(h);
+      const u = h.unrealized;
       if (!u) return "";
       const cls = u.diff >= 0 ? "pos" : "neg";
       const sign = u.diff >= 0 ? "+" : "";
       const pctStr = sign + new Intl.NumberFormat("nb-NO", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(u.pct) + " %";
       const kr = new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(Math.round(u.diff));
-      return `<span class="perf-sub ${cls}" style="font-weight:600;">${pctStr} ${sign}${kr} kr</span>`;
+      return `<span class="perf-sub ${cls}" style="font-weight:600;" title="Basert på kurs frå kl ${fmtTime(u.at)}">${pctStr} ${sign}${kr} kr</span>`;
     }
 
-    // Fond-urealisert: markedsverdi (amount) − innbetalt (invested)
-    function calcFundUnrealized(f) {
-      const amount = Number(f.amount) || 0;
-      const invested = (f.invested !== null && f.invested !== undefined && !Number.isNaN(f.invested)) ? Number(f.invested) : null;
-      if (invested === null || invested <= 0 || amount <= 0) return null;
-      const diff = amount - invested;
-      const pct = (diff / invested) * 100;
-      return { diff, pct, amount, invested };
-    }
-
-    // Fond-urealisert-linje (% + kr)
+    // 🆕 Les snapshot-lagret urealisert for fond
     function buildFundUnrealizedLine(f) {
-      const fu = calcFundUnrealized(f);
-      if (!fu) return "";
-      const cls = fu.diff >= 0 ? "pos" : "neg";
-      const sign = fu.diff >= 0 ? "+" : "";
-      const pctStr = sign + new Intl.NumberFormat("nb-NO", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(fu.pct) + " %";
-      const kr = new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(Math.round(fu.diff));
-      return `<span class="perf-sub ${cls}" style="font-weight:600;">${pctStr} ${sign}${kr} kr</span>`;
+      const u = f.unrealized;
+      if (!u) return "";
+      const cls = u.diff >= 0 ? "pos" : "neg";
+      const sign = u.diff >= 0 ? "+" : "";
+      const pctStr = sign + new Intl.NumberFormat("nb-NO", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(u.pct) + " %";
+      const kr = new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(Math.round(u.diff));
+      return `<span class="perf-sub ${cls}" style="font-weight:600;" title="Basert på kurs frå kl ${fmtTime(u.at)}">${pctStr} ${sign}${kr} kr</span>`;
     }
 
     function buildAggBuckets() {
@@ -897,12 +909,13 @@
             f.lastAppliedDate = today;
             delete f.lastAppliedDayRef;
           }
-          // Migrering: sett innbetalt = beløp nå hvis feltet mangler (nøytralt utgangspunkt)
           if (f.invested === undefined || f.invested === null) {
             f.invested = Number(f.amount) || 0;
           }
         });
       } catch (e) { state.holdings = structuredClone(DEFAULT_HOLDINGS); }
+      // 🆕 Recompute snapshots etter lasting
+      recomputeUnrealizedSnapshots();
     }
 
     async function loadFromCloud() {
@@ -918,6 +931,8 @@
           if (Array.isArray(data.state.transactions)) state.transactions = data.state.transactions;
           state.scenario = Number(data.state.scenario) || state.scenario || 1;
           state.cloudUpdatedAt = data.state.updatedAt || null;
+          // 🆕 Recompute snapshots etter sky-lasting
+          recomputeUnrealizedSnapshots();
           saveState(false, true); render();
           statusEl.textContent = "Synkronisert fra skyen (" + new Date(data.state.updatedAt).toLocaleTimeString("nb-NO") + ").";
           return true;
@@ -940,6 +955,7 @@
             state.holdings = conflictData.state.holdings;
             state.scenario = Number(conflictData.state.scenario) || 1;
             state.cloudUpdatedAt = conflictData.state.updatedAt || null;
+            recomputeUnrealizedSnapshots();
             saveState(false, true); render();
           }
           statusEl.textContent = "Skyen hadde nyere endringer – hentet nyeste versjon.";
@@ -1074,10 +1090,11 @@
       });
       ["newSymbol", "newName", "newShares", "newDiv", "newTarget", "newAvgPrice"].forEach(id => document.getElementById(id).value = "");
       document.getElementById("newRec").value = "Ingen";
+      recomputeUnrealizedSnapshots();
       saveState(); render();
     }
 
-    function deleteHolding(id) { state.holdings = state.holdings.filter(h => h.id !== id); saveState(); render(); }
+    function deleteHolding(id) { state.holdings = state.holdings.filter(h => h.id !== id); recomputeUnrealizedSnapshots(); saveState(); render(); }
     function toggleMonth(id, m) {
       const h = state.holdings.find(x => x.id === id);
       if (!h) return;
@@ -1099,10 +1116,11 @@
         h.avgPrice = newAvg;
       }
       else h[field] = value;
+      // 🆕 Recompute når snittpris/antall endrast
+      recomputeUnrealizedSnapshots();
       saveState(); render();
     }
 
-    // addFund: sett invested = amount ved opprettelse
     function addFund() {
       const name = document.getElementById("newFundName").value.trim();
       const symbol = document.getElementById("newFundSymbol").value.trim().toUpperCase();
@@ -1112,11 +1130,11 @@
       if (!name) { alert("Skriv inn et fondsnavn"); return; }
       state.funds.push({ id: `fund-${Date.now()}`, name, symbol, owner, amount, invested: amount, monthlyDeposit });
       ["newFundName", "newFundSymbol", "newFundAmount", "newFundMonthly"].forEach(id => document.getElementById(id).value = "");
+      recomputeUnrealizedSnapshots();
       saveState(); render();
       if (symbol) fetchQuotes();
     }
 
-    // updateFundField: håndter invested-feltet
     function updateFundField(id, field, value) {
       const f = state.funds.find(x => x.id === id);
       if (!f) return;
@@ -1131,10 +1149,12 @@
       } else {
         f[field] = value;
       }
+      // 🆕 Recompute når beløp/inntekt endrast
+      recomputeUnrealizedSnapshots();
       saveState(); render();
     }
 
-    function deleteFund(id) { state.funds = state.funds.filter(f => f.id !== id); saveState(); render(); }
+    function deleteFund(id) { state.funds = state.funds.filter(f => f.id !== id); recomputeUnrealizedSnapshots(); saveState(); render(); }
 
     function syncDepositSelect() {
       const sel = document.getElementById("depositFundSelect");
@@ -1155,7 +1175,6 @@
       if (prev && state.funds.some(f => f.id === prev)) sel.value = prev;
     }
 
-    // applyFundDeposit: øk BÅDE amount og invested (ekte innskudd)
     function applyFundDeposit() {
       const sel = document.getElementById("depositFundSelect");
       const input = document.getElementById("depositAmountInput");
@@ -1175,10 +1194,11 @@
         fundId: fund.id, fundName: fund.name, owner: fund.owner, amount: deposit
       });
       input.value = "";
+      // 🆕 Recompute etter innskudd
+      recomputeUnrealizedSnapshots();
       saveState(true); render();
     }
 
-    // applyMarketChangeToFunds: endrer KUN amount (kursendring = urealisert), invested er uberørt
     function applyMarketChangeToFunds() {
       const today = new Date().toISOString().slice(0, 10);
       let changed = false;
@@ -1224,7 +1244,6 @@
       });
     }
 
-    // renderFunds: to nye kolonner (Innbetalt + Urealisert)
     function renderFunds() {
       const tbody = document.getElementById("fundsBody");
       if (!tbody) return;
@@ -1241,7 +1260,7 @@
           ? `<div style="font-size:0.68rem;color:var(--ok);margin-top:3px;">✓ Justert i dag</div>`
           : `<div style="font-size:0.68rem;color:var(--warn-text);margin-top:3px;">⚠ Ikke justert i dag</div>`;
         const investedVal = (f.invested !== null && f.invested !== undefined) ? f.invested : "";
-        const unrealizedHtml = calcFundUnrealized(f)
+        const unrealizedHtml = f.unrealized
           ? buildFundUnrealizedLine(f)
           : `<span style="color:var(--muted);font-size:0.8rem;">–</span>`;
         const tr = document.createElement("tr");
@@ -1365,7 +1384,6 @@
             `</div>`
           : `<span class="badge badge-${g.entries[0].owner.toLowerCase()}">${g.entries[0].owner}</span>`;
 
-        // 🆕 Verdi-kolonnen: beløp + urealisert-linje per eier
         const valuesHtml = g.entries.length > 1
           ? `<div style="display:flex;flex-direction:column;gap:2px;align-items:flex-end;">` +
             g.entries.map(f => {
@@ -1589,6 +1607,8 @@
         id: `tx-${Date.now()}`, date, holdingId, symbol: h.symbol, name: h.name, owner: h.owner,
         type, quantity, price, commission, account, note, realized, createdAt: Date.now()
       });
+      // 🆕 Recompute etter transaksjon
+      recomputeUnrealizedSnapshots();
       saveState(true); closeTxModal(); render();
     }
 
@@ -1788,6 +1808,8 @@
           });
           state.quotesUpdatedAt = Date.now();
           applyMarketChangeToFunds();
+          // 🆕 Recompute snapshots etter kursoppdatering
+          recomputeUnrealizedSnapshots();
           saveState(false, true);
         }
         if (Array.isArray(data.errors) && data.errors.length) {
@@ -1823,6 +1845,7 @@
             if (Array.isArray(data.funds)) state.funds = data.funds;
             if (Array.isArray(data.transactions)) state.transactions = data.transactions;
             state.scenario = Number(data.scenario) || 1;
+            recomputeUnrealizedSnapshots();
             saveState(true); render();
           } else { alert("Ugyldig JSON-fil."); }
         } catch (e) { alert("Kunne ikke lese JSON-filen."); }
@@ -1846,6 +1869,7 @@
       state.holdings = structuredClone(DEFAULT_HOLDINGS);
       state.transactions = [];
       state.scenario = 1;
+      recomputeUnrealizedSnapshots();
       saveState(true); render();
     }
 
@@ -2176,7 +2200,6 @@
               `</div>`
             : `<span class="badge badge-${g.entries[0].owner.toLowerCase()}">${g.entries[0].owner}</span>`;
 
-          // 🆕 Verdi-kolonnen: beløp + urealisert-linje per eier
           const valuesHtml = g.entries.length > 1
             ? `<div style="display:flex;flex-direction:column;gap:2px;align-items:flex-end;">` +
               g.entries.map(f => {

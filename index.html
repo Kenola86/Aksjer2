@@ -206,6 +206,10 @@
     .perf-sub { display: block; font-size: 0.75rem; color: var(--muted); font-weight: 400; }
     .pos { color: var(--ok); }
     .neg { color: var(--danger); }
+    /* Urealisert under verdi */
+    td.num .perf-sub { margin-top: 1px; line-height: 1.2; }
+    td.num .perf-sub.pos { color: var(--ok); }
+    td.num .perf-sub.neg { color: var(--danger); }
     .links-list { display: flex; flex-wrap: wrap; gap: 12px 20px; padding: 0; margin: 12px 0 0; list-style: none; font-size: 0.9rem; }
     .links-list a { color: var(--primary); text-decoration: none; font-weight: 500; transition: color 0.15s ease; }
     .links-list a:hover { color: var(--primary-hover); text-decoration: underline; }
@@ -757,6 +761,16 @@
       return { diff, pct, price, avgPrice };
     }
 
+    // 🆕 Hjelpefunksjon: bygg urealisert-linje for en aksje
+    function buildUnrealizedLine(h) {
+      const u = calcUnrealized(h);
+      if (!u) return "";
+      const cls = u.diff >= 0 ? "pos" : "neg";
+      const sign = u.diff > 0 ? "+" : "";
+      const kr = new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(Math.round(u.diff));
+      return `<span class="perf-sub ${cls}" style="font-weight:600;">${sign}${kr} kr</span>`;
+    }
+
     function buildAggBuckets() {
       const owners = ["Totalt", "Kenneth", "Marielle", "Ufordelt"];
       const periods = ["day", "week", "month", "m3", "m6", "year"];
@@ -1300,6 +1314,8 @@
         const q = state.quotes[h.symbol];
         const price = q && typeof q.price === "number" ? q.price : null;
         const val = price !== null ? h.shares * price : null;
+        // 🆕 Urealisert-linje under verdi
+        const unrealizedLine = buildUnrealizedLine(h);
         const cellHtml = (p) => {
           const ref = getRef(q, p);
           if (price === null || ref === null) return `<td class="num perf-cell">–</td>`;
@@ -1312,7 +1328,7 @@
         tr.innerHTML = `
           <td><div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;"><strong>${getAssetIcon("stock")}${h.name}${getRecDot(h.recommendation)}</strong><span style="font-size:0.8rem;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;">${price !== null ? fmtPrice(price) : "–"}</span></div><div style="font-size:0.75rem;color:var(--muted);">${h.symbol}</div></td>
           <td><span class="badge badge-${h.owner.toLowerCase()}">${h.owner}</span></td>
-          <td class="num">${val !== null ? fmtNOK(val) : "–"}</td>
+          <td class="num">${val !== null ? fmtNOK(val) : "–"}${unrealizedLine}</td>
           ${cellHtml("day")}${cellHtml("week")}${cellHtml("month")}${cellHtml("m3")}${cellHtml("m6")}${cellHtml("year")}
         `;
         tbody.appendChild(tr);
@@ -2243,6 +2259,8 @@
           const q = state.quotes[h.symbol];
           const price = q && typeof q.price === "number" ? q.price : null;
           const val = price !== null ? h.shares * price : null;
+          // 🆕 Urealisert-linje under verdi
+          const unrealizedLine = buildUnrealizedLine(h);
           const cellHtml = (p) => {
             const ref = getRef(q, p);
             if (price === null || ref === null) return `<td class="num perf-cell">–</td>`;
@@ -2257,7 +2275,7 @@
             assetIcon: getAssetIcon("stock"),
             cells: {
               owner: `<td><span class="badge badge-${h.owner.toLowerCase()}">${h.owner}</span></td>`,
-              value: `<td class="num">${val !== null ? fmtNOK(val) : "–"}</td>`,
+              value: `<td class="num">${val !== null ? fmtNOK(val) : "–"}${unrealizedLine}</td>`,
               day: cellHtml("day"), week: cellHtml("week"), month: cellHtml("month"),
               m3: cellHtml("m3"), m6: cellHtml("m6"), year: cellHtml("year")
             }

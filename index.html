@@ -1248,8 +1248,15 @@
       const holdingMap = {};
       state.holdings.forEach(h => { holdingMap[h.symbol] = h.name; });
 
-      // Hvis ingen nyheter, vis søke-lenker til E24, Finansavisen, Hegnar, DN
-      if (newsData.length === 0) {
+      // 🆕 Client-side filter: kun nyheter fra siste 7 dager
+      const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+      const now = Date.now();
+      const freshNews = newsData.filter(item => {
+        if (!item.publishedAt) return false;
+        return (now - item.publishedAt) <= MAX_AGE_MS;
+      });
+
+      if (freshNews.length === 0) {
         const stockHoldings = state.holdings.filter(h => h.symbol && h.symbol.endsWith('.OL'));
 
         if (stockHoldings.length === 0) {
@@ -1284,7 +1291,7 @@
           <div style="padding:12px;background:var(--surface-alt);border-radius:var(--radius);border:1px solid var(--border);margin-bottom:12px;">
             <strong style="color:var(--text);font-size:0.9rem;">🔍 Søk nyheter for dine aksjer</strong>
             <p style="font-size:0.8rem;color:var(--muted);margin:6px 0 0;">
-              Ingen automatiske nyheter funnet. Klikk på en kilde under for å se siste nytt om hver aksje.
+              Ingen nyheter fra siste 7 dager funnet. Klikk på en kilde under for å se siste nytt om hver aksje.
             </p>
           </div>
           ${searchCards}
@@ -1292,8 +1299,8 @@
         return;
       }
 
-      // Vis nyheter
-      newsList.innerHTML = newsData.map(item => {
+      // Vis kun ferske nyheter
+      newsList.innerHTML = freshNews.map(item => {
         const holdingName = holdingMap[item.symbol] || item.symbol;
         const thumbHtml = item.thumbnail
           ? `<img class="news-item-thumb" src="${item.thumbnail}" alt="" loading="lazy" onerror="this.outerHTML='<div class=\\'news-item-thumb-placeholder\\'>📰</div>'" />`

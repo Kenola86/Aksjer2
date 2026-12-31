@@ -141,7 +141,7 @@
     .owner-dot.m { background: var(--marielle); }
     .owner-dot.u { background: var(--ufordelt); }
 
-    /* 🆕 Kompakt porteføljeoversikt (erstatter Quick Stats) */
+    /* Kompakt porteføljeoversikt – tabellformat */
     .portfolio-overview {
       display: flex; flex-direction: column; gap: 16px; margin-bottom: 16px;
     }
@@ -156,37 +156,41 @@
       border-bottom: 1px solid var(--border);
       display: flex; align-items: center; gap: 8px;
     }
-    .portfolio-grid {
-      display: grid; grid-template-columns: 90px 1fr 1fr 1fr;
-      font-size: 0.85rem;
+    .portfolio-table {
+      width: 100%; border-collapse: collapse; font-size: 0.85rem;
     }
-    .portfolio-header {
-      background: var(--surface); border-bottom: 1px solid var(--border);
-      font-weight: 600; font-size: 0.72rem; color: var(--muted);
+    .portfolio-table thead th {
+      padding: 8px 12px; font-size: 0.72rem; font-weight: 700;
       text-transform: uppercase; letter-spacing: 0.04em;
+      color: var(--muted); background: var(--surface);
+      border-bottom: 2px solid var(--border); text-align: right;
     }
-    .portfolio-header .perf-overview-cell { padding: 8px 10px; }
-    .portfolio-row { border-bottom: 1px solid var(--border); }
-    .portfolio-row:last-child { border-bottom: none; }
-    .portfolio-row:hover { background: var(--surface); }
-    .portfolio-label {
-      padding: 10px 12px; font-weight: 600; color: var(--text);
-      display: flex; align-items: center; font-size: 0.82rem;
+    .portfolio-table thead th:first-child {
+      text-align: left; width: 80px;
     }
-    .perf-overview-cell {
-      padding: 10px 8px; text-align: center; font-variant-numeric: tabular-nums;
-      font-weight: 600; display: flex; flex-direction: column; gap: 2px;
-      border-left: 1px solid var(--border); justify-content: center;
+    .portfolio-table thead th.marielle { color: var(--marielle); }
+    .portfolio-table thead th.kenneth { color: var(--kenneth); }
+    .portfolio-table thead th.total { color: var(--text); background: rgba(59, 130, 246, 0.04); }
+    .portfolio-table tbody td {
+      padding: 10px 12px; text-align: right;
+      border-bottom: 1px solid var(--border);
+      font-variant-numeric: tabular-nums; vertical-align: middle;
     }
-    .perf-overview-cell .pct { font-size: 0.88rem; font-weight: 700; }
-    .perf-overview-cell .kr { font-size: 0.68rem; font-weight: 500; opacity: 0.85; }
-    .perf-overview-cell.marielle { color: var(--marielle); }
-    .perf-overview-cell.kenneth { color: var(--kenneth); }
-    .perf-overview-cell.total { color: var(--text); background: rgba(59, 130, 246, 0.04); }
-    .perf-overview-cell.pos .pct { color: var(--ok); }
-    .perf-overview-cell.neg .pct { color: var(--danger); }
-    .perf-overview-cell.neutral .pct { color: var(--muted); }
-    .perf-overview-cell.empty { color: var(--muted); opacity: 0.5; }
+    .portfolio-table tbody td:first-child {
+      text-align: left; font-weight: 600; color: var(--text); font-size: 0.82rem;
+    }
+    .portfolio-table tbody tr:last-child td { border-bottom: none; }
+    .portfolio-table tbody tr:hover { background: var(--surface); }
+    .portfolio-table .marielle-cell { color: var(--marielle); font-weight: 600; }
+    .portfolio-table .kenneth-cell { color: var(--kenneth); font-weight: 600; }
+    .portfolio-table .total-cell { color: var(--text); font-weight: 600; background: rgba(59, 130, 246, 0.04); }
+    .portfolio-table .pos { color: var(--ok); }
+    .portfolio-table .neg { color: var(--danger); }
+    .portfolio-table .neutral { color: var(--muted); }
+    .portfolio-table .kr-sub {
+      display: block; font-size: 0.68rem; font-weight: 500;
+      opacity: 0.85; margin-top: 2px;
+    }
 
     .monthly-detail-panel { display: none; margin-top: 16px; padding: 16px; background: var(--surface-alt); border: 1px solid var(--border); border-radius: var(--radius-lg); animation: panelIn 0.2s ease; }
     .monthly-detail-panel.visible { display: block; }
@@ -348,10 +352,11 @@
       .news-item { flex-direction: column; }
       .news-item-thumb, .news-item-thumb-placeholder { width: 100%; height: 140px; }
       .modal { padding: 16px; }
-      .portfolio-grid { grid-template-columns: 70px 1fr 1fr 1fr; font-size: 0.75rem; }
-      .perf-overview-cell .pct { font-size: 0.78rem; }
-      .perf-overview-cell .kr { font-size: 0.62rem; }
-      .portfolio-label { padding: 8px 6px; font-size: 0.75rem; }
+      .portfolio-table { font-size: 0.75rem; }
+      .portfolio-table thead th { padding: 6px 8px; font-size: 0.68rem; }
+      .portfolio-table tbody td { padding: 8px 6px; }
+      .portfolio-table thead th:first-child { width: 60px; }
+      .portfolio-table .kr-sub { font-size: 0.62rem; }
     }
     @media (max-width: 480px) {
       .header-actions { grid-template-columns: 1fr; }
@@ -1233,7 +1238,7 @@
       renderDepositHistory();
     }
 
-    // 🆕 Kompakt porteføljeoversikt (erstatter Quick Stats)
+    // 🆕 Kompakt porteføljeoversikt – tabellformat
     function renderPortfolioOverview() {
       const container = document.getElementById("portfolioOverview");
       if (!container) return;
@@ -1251,24 +1256,25 @@
           const k = map["Kenneth"][p];
           const t = map["Totalt"][p];
 
-          const cell = (data, ownerClass) => {
+          const cell = (data, cls) => {
             const pct = data.ref > 0 ? (data.diff / data.ref) * 100 : null;
-            const cls = pct === null ? "neutral" : (data.diff >= 0 ? "pos" : "neg");
-            const pctStr = pct !== null ? fmtChangePct(pct) : "–";
+            const sign = pct === null ? "" : (data.diff >= 0 ? "+" : "");
+            const pctStr = pct !== null ? `${sign}${fmtPct(pct)}` : "–";
             const krStr = data.ref > 0 ? fmtChangeNOK(data.diff) : "–";
-            return `<div class="perf-overview-cell ${ownerClass} ${cls}">
-              <span class="pct">${pctStr}</span>
-              <span class="kr">${krStr}</span>
-            </div>`;
+            const colorCls = pct === null ? "neutral" : (data.diff >= 0 ? "pos" : "neg");
+            return `<td class="${cls} ${colorCls}">
+              ${pctStr}
+              <span class="kr-sub">${krStr}</span>
+            </td>`;
           };
 
           return `
-            <div class="portfolio-row">
-              <div class="portfolio-label">${periodLabels[p]}</div>
-              ${cell(m, "marielle")}
-              ${cell(k, "kenneth")}
-              ${cell(t, "total")}
-            </div>
+            <tr>
+              <td>${periodLabels[p]}</td>
+              ${cell(m, "marielle-cell")}
+              ${cell(k, "kenneth-cell")}
+              ${cell(t, "total-cell")}
+            </tr>
           `;
         }).join("");
 
@@ -1277,15 +1283,19 @@
             <div class="portfolio-section-title">
               ${getAssetIcon(iconType)} ${title}
             </div>
-            <div class="portfolio-grid">
-              <div class="portfolio-header">
-                <div class="perf-overview-cell" style="border-left:none;"></div>
-                <div class="perf-overview-cell marielle"><span class="pct">Marielle</span></div>
-                <div class="perf-overview-cell kenneth"><span class="pct">Kenneth</span></div>
-                <div class="perf-overview-cell total"><span class="pct">Totalt</span></div>
-              </div>
-              ${rows}
-            </div>
+            <table class="portfolio-table">
+              <thead>
+                <tr>
+                  <th></th>
+                  <th class="marielle">Marielle</th>
+                  <th class="kenneth">Kenneth</th>
+                  <th class="total">Totalt</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows}
+              </tbody>
+            </table>
           </div>
         `;
       };

@@ -54,11 +54,9 @@
     .banner { display: none; background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-border); border-radius: var(--radius-lg); padding: 14px 18px; margin-bottom: 20px; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; box-shadow: var(--shadow-sm); }
     .banner.visible { display: flex; animation: slideDown 0.3s ease; }
     @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
-
     .grid-kpi { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
     @media (max-width: 900px) { .grid-kpi { grid-template-columns: repeat(2, 1fr); } }
     @media (max-width: 480px) { .grid-kpi { grid-template-columns: 1fr; } }
-
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px; box-shadow: var(--shadow); margin-bottom: 16px; transition: box-shadow 0.2s ease; }
     .card:hover { box-shadow: var(--shadow-md); }
     .kpi-card { position: relative; overflow: hidden; }
@@ -69,7 +67,6 @@
     .kpi-sub { font-size: 0.85rem; color: var(--muted); margin-top: 6px; font-weight: 500; }
     .kpi-sub.positive { color: var(--ok); }
     .kpi-sub.negative { color: var(--danger); }
-
     .kpi-sub-owners { display: flex; flex-direction: column; gap: 3px; margin-top: 6px; font-size: 0.78rem; color: var(--muted); font-weight: 500; }
     .kpi-owner-row { display: flex; align-items: center; gap: 5px; font-variant-numeric: tabular-nums; }
     .kpi-owner-row .owner-name { font-weight: 600; color: var(--text); font-size: 0.75rem; }
@@ -77,7 +74,6 @@
     .kpi-owner-row.pos .owner-amount { color: var(--ok); }
     .kpi-owner-row.neg .owner-amount { color: var(--danger); }
     .kpi-owner-row.neutral .owner-amount { color: var(--muted); }
-
     .controls-row { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
     .slider-box { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; background: var(--surface-alt); padding: 12px 16px; border-radius: var(--radius); border: 1px solid var(--border); }
     .slider-box label { margin: 0; font-weight: 600; color: var(--text); }
@@ -144,7 +140,6 @@
     .owner-dot.k { background: var(--kenneth); }
     .owner-dot.m { background: var(--marielle); }
     .owner-dot.u { background: var(--ufordelt); }
-
     .quick-stats-filters { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; align-items: center; }
     .quick-stats-select { padding: 7px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text); font-size: 0.85rem; font-weight: 500; cursor: pointer; transition: all 0.15s ease; }
     .quick-stats-select:hover { border-color: var(--primary); }
@@ -160,7 +155,6 @@
     .quick-stat-box.pos .quick-stat-pct { color: var(--ok); }
     .quick-stat-box.neg .quick-stat-pct { color: var(--danger); }
     .quick-stat-box.neutral .quick-stat-pct { color: var(--muted); }
-
     .monthly-detail-panel { display: none; margin-top: 16px; padding: 16px; background: var(--surface-alt); border: 1px solid var(--border); border-radius: var(--radius-lg); animation: panelIn 0.2s ease; }
     .monthly-detail-panel.visible { display: block; }
     .monthly-detail-panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 8px; }
@@ -176,11 +170,9 @@
     .monthly-detail-item-symbol { font-size: 0.75rem; color: var(--muted); white-space: nowrap; }
     .monthly-detail-item-amount { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text); white-space: nowrap; }
     .monthly-detail-empty { text-align: center; padding: 20px; color: var(--muted); font-style: italic; }
-
     .bar-col { cursor: pointer; }
     .bar-col.selected .bar-stack { outline: 2px solid var(--primary); outline-offset: 2px; }
     .bar-col:hover .bar-total { color: var(--primary); font-weight: 700; }
-
     .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
     .badge-kenneth { background: var(--kenneth-light); color: var(--kenneth); }
     .badge-marielle { background: var(--marielle-light); color: var(--marielle); }
@@ -269,6 +261,36 @@
     .news-search-card .news-item-title { margin-bottom: 8px; }
     .news-search-card .news-search-buttons { display: flex; gap: 6px; flex-wrap: wrap; }
 
+    /* Transaksjonshistorikk */
+    .tx-summary { display: flex; flex-wrap: wrap; gap: 16px; padding: 12px 14px; background: var(--surface-alt); border-radius: var(--radius); margin-top: 12px; font-size: 0.85rem; }
+    .tx-summary-item { display: flex; flex-direction: column; gap: 2px; }
+    .tx-summary-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; font-weight: 600; letter-spacing: 0.05em; }
+    .tx-summary-value { font-weight: 700; font-variant-numeric: tabular-nums; }
+    .tx-type-buy { color: var(--ok); font-weight: 600; }
+    .tx-type-sell { color: var(--danger); font-weight: 600; }
+    .tx-realized.pos { color: var(--ok); font-weight: 600; }
+    .tx-realized.neg { color: var(--danger); font-weight: 600; }
+
+    /* Modal */
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); z-index: 1000; align-items: center; justify-content: center; padding: 20px; }
+    .modal-backdrop.open { display: flex; animation: fadeIn 0.2s ease; }
+    .modal { background: var(--surface); border-radius: var(--radius-lg); padding: 24px; max-width: 500px; width: 100%; max-height: 90vh; overflow-y: auto; box-shadow: var(--shadow-md); }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .modal-header h3 { margin: 0; font-size: 1.1rem; font-weight: 700; }
+    .modal-close { background: none; border: none; padding: 4px 8px; font-size: 1.2rem; cursor: pointer; color: var(--muted); }
+    .modal-close:hover { color: var(--text); }
+    .modal-body { display: flex; flex-direction: column; gap: 12px; }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); }
+    .radio-group { display: flex; gap: 8px; }
+    .radio-group label { display: flex; align-items: center; gap: 6px; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius); cursor: pointer; transition: all 0.15s ease; margin: 0; font-size: 0.85rem; font-weight: 500; }
+    .radio-group input[type="radio"] { width: auto; }
+    .radio-group label:has(input:checked) { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
+    .tx-total-preview { padding: 10px; background: var(--surface-alt); border-radius: var(--radius); font-size: 0.85rem; display: flex; justify-content: space-between; }
+    .tx-total-preview strong { font-variant-numeric: tabular-nums; }
+
+    /* Inline avg price input */
+    .avg-price-input { width: 80px; text-align: right; padding: 4px 6px; font-size: 0.85rem; }
+
     @media (max-width: 768px) {
       .container { padding: 16px 12px 60px; }
       header { gap: 12px; margin-bottom: 24px; }
@@ -296,6 +318,7 @@
       .rec-legend { gap: 10px; font-size: 0.7rem; padding: 8px 10px; }
       .news-item { flex-direction: column; }
       .news-item-thumb, .news-item-thumb-placeholder { width: 100%; height: 140px; }
+      .modal { padding: 16px; }
     }
     @media (max-width: 480px) {
       .header-actions { grid-template-columns: 1fr; }
@@ -415,10 +438,7 @@
         <span class="subtitle" id="newsSubtitle">Siste nytt om dine aksjer</span>
       </div>
       <div id="newsList" class="news-list">
-        <div class="news-loading">
-          <div class="spinner"></div>
-          <div>Laster nyheter…</div>
-        </div>
+        <div class="news-loading"><div class="spinner"></div><div>Laster nyheter…</div></div>
       </div>
       <div class="news-refresh-info">
         <span id="newsLastUpdated">Ikke oppdatert ennå</span>
@@ -544,14 +564,53 @@
         <table>
           <thead>
             <tr>
-              <th>Aksje</th><th>Eier</th><th class="num">Antall</th><th class="num">Kr/aksje</th><th class="num">Siste kurs</th>
-              <th>Anbefaling</th><th class="num">Kursmål</th><th class="num">Oppside</th><th class="num">Yield</th>
-              <th class="num">Estimert (brutto)</th><th>Utbyttemåneder</th><th></th>
+              <th>Aksje</th>
+              <th>Eier</th>
+              <th class="num">Antall</th>
+              <th class="num">Snittpris</th>
+              <th class="num">Siste kurs</th>
+              <th class="num">Urealisert</th>
+              <th>Anbefaling</th>
+              <th class="num">Kursmål</th>
+              <th class="num">Oppside</th>
+              <th class="num">Yield</th>
+              <th class="num">Estimert (brutto)</th>
+              <th>Utbyttemåneder</th>
+              <th></th>
             </tr>
           </thead>
           <tbody id="holdingsBody"></tbody>
         </table>
       </div>
+    </div>
+
+    <!-- Transaksjonshistorikk -->
+    <div class="card">
+      <div class="section-header">
+        <h2>📈 Transaksjonshistorikk</h2>
+        <button class="primary" onclick="openTxModal()">➕ Ny transaksjon</button>
+      </div>
+      <div class="table-wrap">
+        <table style="min-width:800px;">
+          <thead>
+            <tr>
+              <th>Dato</th>
+              <th>Aksje</th>
+              <th>Type</th>
+              <th class="num">Antall</th>
+              <th class="num">Pris/aksje</th>
+              <th class="num">Sum</th>
+              <th class="num">Provisjon</th>
+              <th class="num">Realisert</th>
+              <th>Konto</th>
+              <th>Merknad</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="txBody"></tbody>
+        </table>
+      </div>
+      <div class="tx-summary" id="txSummary"></div>
     </div>
 
     <div class="card">
@@ -568,6 +627,71 @@
     <footer>Personlig oversikt · Schema v2 · Synkroniseres automatisk mellom PC og mobil via Vercel Blob.</footer>
   </div>
 
+  <!-- Modal for ny transaksjon -->
+  <div class="modal-backdrop" id="txModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>➕ Ny transaksjon</h3>
+        <button class="modal-close" onclick="closeTxModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div>
+          <label for="txDate">Dato</label>
+          <input id="txDate" type="date" />
+        </div>
+        <div>
+          <label for="txHolding">Aksje</label>
+          <select id="txHolding"></select>
+        </div>
+        <div>
+          <label>Type</label>
+          <div class="radio-group">
+            <label><input type="radio" name="txType" value="buy" checked onchange="updateTxPreview()" /> 🟢 Kjøp</label>
+            <label><input type="radio" name="txType" value="sell" onchange="updateTxPreview()" /> 🔴 Salg</label>
+          </div>
+        </div>
+        <div class="form-grid" style="margin-bottom:0;">
+          <div>
+            <label for="txQuantity">Antall</label>
+            <input id="txQuantity" type="number" min="0" step="1" placeholder="100" oninput="updateTxPreview()" />
+          </div>
+          <div>
+            <label for="txPrice">Pris/aksje (kr)</label>
+            <input id="txPrice" type="number" min="0" step="0.01" placeholder="280,00" oninput="updateTxPreview()" />
+          </div>
+          <div>
+            <label for="txCommission">Provisjon (kr)</label>
+            <input id="txCommission" type="number" min="0" step="1" placeholder="49" value="0" oninput="updateTxPreview()" />
+          </div>
+          <div>
+            <label for="txAccount">Konto</label>
+            <select id="txAccount">
+              <option value="ASK">ASK</option>
+              <option value="AF">AF</option>
+              <option value="IKZ">IKZ</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label for="txNote">Merknad (valgfritt)</label>
+          <input id="txNote" placeholder="f.eks. Månedsparing" />
+        </div>
+        <div class="tx-total-preview">
+          <span>Sum:</span>
+          <strong id="txTotalPreview">0 kr</strong>
+        </div>
+        <div class="tx-total-preview" id="txRealizedPreview" style="display:none;">
+          <span>Estimert realisert gevinst/tap:</span>
+          <strong id="txRealizedValue">0 kr</strong>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button onclick="closeTxModal()">Avbryt</button>
+        <button class="primary" onclick="saveTransaction()">💾 Lagre transaksjon</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const STORAGE_KEY = "aksjer_oversikt_2027_v2";
     const SCHEMA_VERSION = 3;
@@ -575,11 +699,11 @@
     const TAX_RATE_DIVIDEND = 0.3784;
 
     const DEFAULT_HOLDINGS = [
-      { "id": "enh-u", "symbol": "ENH.OL", "name": "SED Energy Holdings", "owner": "Ufordelt", "account": "ASK", "taxType": "utbytte", "shares": 4067, "dividendPerShare": 0, "months": [], "recommendation": "Sterk kjøp", "targetPrice": 8.50 },
-      { "id": "epr-u", "symbol": "EPR.OL", "name": "EPR", "owner": "Ufordelt", "account": "ASK", "taxType": "utbytte", "shares": 124, "dividendPerShare": 0, "months": [], "recommendation": "Ingen", "targetPrice": null },
-      { "id": "idex-u", "symbol": "IDEX.OL", "name": "IDEX", "owner": "Ufordelt", "account": "ASK", "taxType": "utbytte", "shares": 1, "dividendPerShare": 0, "months": [], "recommendation": "Ingen", "targetPrice": null },
-      { "id": "pen-u", "symbol": "PEN.OL", "name": "Panoro Energy", "owner": "Ufordelt", "account": "AF", "taxType": "innbetalt", "shares": 814, "dividendPerShare": 0, "months": [], "recommendation": "Sterk kjøp", "targetPrice": 45.60 },
-      { "id": "prot-u", "symbol": "PROT.OL", "name": "Protector Forsikring", "owner": "Ufordelt", "account": "ASK", "taxType": "utbytte", "shares": 21, "dividendPerShare": 0, "months": [], "recommendation": "Hold", "targetPrice": 557.50 }
+      { "id": "enh-u", "symbol": "ENH.OL", "name": "SED Energy Holdings", "owner": "Ufordelt", "account": "ASK", "taxType": "utbytte", "shares": 4067, "dividendPerShare": 0, "months": [], "recommendation": "Sterk kjøp", "targetPrice": 8.50, "avgPrice": null },
+      { "id": "epr-u", "symbol": "EPR.OL", "name": "EPR", "owner": "Ufordelt", "account": "ASK", "taxType": "utbytte", "shares": 124, "dividendPerShare": 0, "months": [], "recommendation": "Ingen", "targetPrice": null, "avgPrice": null },
+      { "id": "idex-u", "symbol": "IDEX.OL", "name": "IDEX", "owner": "Ufordelt", "account": "ASK", "taxType": "utbytte", "shares": 1, "dividendPerShare": 0, "months": [], "recommendation": "Ingen", "targetPrice": null, "avgPrice": null },
+      { "id": "pen-u", "symbol": "PEN.OL", "name": "Panoro Energy", "owner": "Ufordelt", "account": "AF", "taxType": "innbetalt", "shares": 814, "dividendPerShare": 0, "months": [], "recommendation": "Sterk kjøp", "targetPrice": 45.60, "avgPrice": null },
+      { "id": "prot-u", "symbol": "PROT.OL", "name": "Protector Forsikring", "owner": "Ufordelt", "account": "ASK", "taxType": "utbytte", "shares": 21, "dividendPerShare": 0, "months": [], "recommendation": "Hold", "targetPrice": 557.50, "avgPrice": null }
     ];
 
     const INITIAL_QUOTES = {
@@ -598,7 +722,8 @@
     let state = {
       schemaVersion: SCHEMA_VERSION, scenario: 1, ownerFilter: "Alle",
       holdings: [], funds: [], fundDeposits: [], quotes: {},
-      quotesUpdatedAt: null, cloudUpdatedAt: null
+      quotesUpdatedAt: null, cloudUpdatedAt: null,
+      transactions: [] // 🆕 Nytt: transaksjonshistorikk
     };
     let newSelectedMonths = [4];
     let selectedMonth = null;
@@ -632,6 +757,17 @@
     function ownerDot(o) {
       const k = o === "Kenneth" ? "k" : o === "Marielle" ? "m" : "u";
       return `<span class="owner-dot ${k}"></span>`;
+    }
+
+    // 🆕 Beregn urealisert avkastning for en holding
+    function calcUnrealized(h) {
+      const q = state.quotes[h.symbol];
+      const price = q && typeof q.price === "number" ? q.price : null;
+      const avgPrice = h.avgPrice !== null && h.avgPrice !== undefined && !Number.isNaN(h.avgPrice) ? Number(h.avgPrice) : null;
+      if (price === null || avgPrice === null || avgPrice <= 0) return null;
+      const diff = (price - avgPrice) * h.shares;
+      const pct = ((price - avgPrice) / avgPrice) * 100;
+      return { diff, pct, price, avgPrice };
     }
 
     function buildAggBuckets() {
@@ -717,11 +853,13 @@
           dividendPerShare: Number(h.dividendPerShare) || 0,
           months: Array.isArray(h.months) ? h.months.filter(m => m >= 1 && m <= 12) : [],
           recommendation: ["Sterk kjøp", "Kjøp", "Hold", "Selg", "Ingen"].includes(h.recommendation) ? h.recommendation : "Ingen",
-          targetPrice: (h.targetPrice !== null && h.targetPrice !== undefined && h.targetPrice !== "") ? Number(h.targetPrice) : null
+          targetPrice: (h.targetPrice !== null && h.targetPrice !== undefined && h.targetPrice !== "") ? Number(h.targetPrice) : null,
+          avgPrice: (h.avgPrice !== null && h.avgPrice !== undefined && !Number.isNaN(h.avgPrice)) ? Number(h.avgPrice) : null
         }));
         state.holdings = migrated.length ? migrated : structuredClone(DEFAULT_HOLDINGS);
         state.funds = Array.isArray(parsed.funds) ? parsed.funds : [];
         state.fundDeposits = Array.isArray(parsed.fundDeposits) ? parsed.fundDeposits : [];
+        state.transactions = Array.isArray(parsed.transactions) ? parsed.transactions : []; // 🆕
         state.scenario = Number(parsed.scenario) || 1;
         state.quotes = (parsed.quotes && Object.keys(parsed.quotes).length) ? parsed.quotes : structuredClone(INITIAL_QUOTES);
         state.quotesUpdatedAt = parsed.quotesUpdatedAt || null;
@@ -751,6 +889,7 @@
           if (data.state.holdings.length > 0 || state.holdings.length === 0) state.holdings = data.state.holdings;
           if (Array.isArray(data.state.funds) && (data.state.funds.length > 0 || state.funds.length === 0)) state.funds = data.state.funds;
           if (Array.isArray(data.state.fundDeposits) && (data.state.fundDeposits.length > 0 || state.fundDeposits.length === 0)) state.fundDeposits = data.state.fundDeposits;
+          if (Array.isArray(data.state.transactions)) state.transactions = data.state.transactions; // 🆕
           state.scenario = Number(data.state.scenario) || state.scenario || 1;
           state.cloudUpdatedAt = data.state.updatedAt || null;
           saveState(false, true); render();
@@ -767,7 +906,7 @@
         const res = await fetch("/api/state", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ schemaVersion: SCHEMA_VERSION, scenario: state.scenario, holdings: state.holdings, funds: state.funds, fundDeposits: state.fundDeposits, baseUpdatedAt: state.cloudUpdatedAt })
+          body: JSON.stringify({ schemaVersion: SCHEMA_VERSION, scenario: state.scenario, holdings: state.holdings, funds: state.funds, fundDeposits: state.fundDeposits, transactions: state.transactions, baseUpdatedAt: state.cloudUpdatedAt })
         });
         if (res.status === 409) {
           const conflictData = await res.json();
@@ -796,8 +935,8 @@
       state.schemaVersion = SCHEMA_VERSION;
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
         schemaVersion: state.schemaVersion, scenario: state.scenario, holdings: state.holdings,
-        funds: state.funds, fundDeposits: state.fundDeposits, quotes: state.quotes,
-        quotesUpdatedAt: state.quotesUpdatedAt, cloudUpdatedAt: state.cloudUpdatedAt,
+        funds: state.funds, fundDeposits: state.fundDeposits, transactions: state.transactions,
+        quotes: state.quotes, quotesUpdatedAt: state.quotesUpdatedAt, cloudUpdatedAt: state.cloudUpdatedAt,
         holdingsOrder: state.holdingsOrder, perfOrder: state.perfOrder,
         sortMode: state.sortMode, columns: state.columns
       }));
@@ -903,7 +1042,7 @@
       state.holdings.push({
         id: `${symbol}-${Date.now()}`, symbol: symbol.includes(".") ? symbol : `${symbol}.OL`,
         name, owner, account, taxType, shares, dividendPerShare,
-        months: [...newSelectedMonths], recommendation, targetPrice
+        months: [...newSelectedMonths], recommendation, targetPrice, avgPrice: null
       });
       ["newSymbol", "newName", "newShares", "newDiv", "newTarget"].forEach(id => document.getElementById(id).value = "");
       document.getElementById("newRec").value = "Ingen";
@@ -923,6 +1062,15 @@
       if (!h) return;
       if (field === "shares" || field === "dividendPerShare") h[field] = Number(value) || 0;
       else if (field === "targetPrice") h[field] = value === "" ? null : Number(value);
+      else if (field === "avgPrice") {
+        // 🆕 Redigerbar snittpris
+        const newAvg = value === "" ? null : Number(value);
+        if (newAvg !== null && (Number.isNaN(newAvg) || newAvg < 0)) {
+          alert("Ugyldig snittpris");
+          return;
+        }
+        h.avgPrice = newAvg;
+      }
       else h[field] = value;
       saveState(); render();
     }
@@ -1201,7 +1349,218 @@
       });
     }
 
-    // Nyhetsfeed
+    // 🆕 Transaksjonshistorikk
+    function openTxModal() {
+      const modal = document.getElementById("txModal");
+      const holdingSelect = document.getElementById("txHolding");
+      const dateInput = document.getElementById("txDate");
+
+      // Default dato = i dag
+      dateInput.value = new Date().toISOString().slice(0, 10);
+
+      // Fyll dropdown med holdings
+      holdingSelect.innerHTML = "";
+      if (state.holdings.length === 0) {
+        holdingSelect.innerHTML = `<option value="">Ingen aksjer – legg til først</option>`;
+      } else {
+        state.holdings.forEach(h => {
+          const opt = document.createElement("option");
+          opt.value = h.id;
+          opt.textContent = `${h.name} (${h.symbol}) – ${h.owner}`;
+          holdingSelect.appendChild(opt);
+        });
+      }
+
+      // Nullstill felt
+      document.getElementById("txQuantity").value = "";
+      document.getElementById("txPrice").value = "";
+      document.getElementById("txCommission").value = "0";
+      document.getElementById("txNote").value = "";
+      document.querySelector('input[name="txType"][value="buy"]').checked = true;
+
+      updateTxPreview();
+      modal.classList.add("open");
+    }
+
+    function closeTxModal() {
+      document.getElementById("txModal").classList.remove("open");
+    }
+
+    function updateTxPreview() {
+      const quantity = Number(document.getElementById("txQuantity").value) || 0;
+      const price = Number(document.getElementById("txPrice").value) || 0;
+      const commission = Number(document.getElementById("txCommission").value) || 0;
+      const type = document.querySelector('input[name="txType"]:checked')?.value || "buy";
+      const holdingId = document.getElementById("txHolding").value;
+
+      const sum = quantity * price;
+      const totalWithCommission = type === "buy" ? sum + commission : sum - commission;
+      document.getElementById("txTotalPreview").textContent = fmtNOK(totalWithCommission);
+
+      // 🆕 Vis estimert realisert gevinst ved salg
+      const realizedPreview = document.getElementById("txRealizedPreview");
+      const realizedValue = document.getElementById("txRealizedValue");
+      if (type === "sell" && holdingId && quantity > 0 && price > 0) {
+        const h = state.holdings.find(x => x.id === holdingId);
+        if (h && h.avgPrice !== null && h.avgPrice > 0) {
+          const realized = (price - h.avgPrice) * quantity - commission;
+          realizedValue.textContent = fmtChangeNOK(realized);
+          realizedValue.className = realized >= 0 ? "pos" : "neg";
+          realizedPreview.style.display = "flex";
+        } else {
+          realizedPreview.style.display = "none";
+        }
+      } else {
+        realizedPreview.style.display = "none";
+      }
+    }
+
+    function saveTransaction() {
+      const date = document.getElementById("txDate").value;
+      const holdingId = document.getElementById("txHolding").value;
+      const type = document.querySelector('input[name="txType"]:checked')?.value;
+      const quantity = Number(document.getElementById("txQuantity").value) || 0;
+      const price = Number(document.getElementById("txPrice").value) || 0;
+      const commission = Number(document.getElementById("txCommission").value) || 0;
+      const account = document.getElementById("txAccount").value;
+      const note = document.getElementById("txNote").value.trim();
+
+      if (!date) { alert("Velg dato"); return; }
+      if (!holdingId) { alert("Velg aksje"); return; }
+      if (quantity <= 0) { alert("Antall må være større enn 0"); return; }
+      if (price <= 0) { alert("Pris må være større enn 0"); return; }
+
+      const h = state.holdings.find(x => x.id === holdingId);
+      if (!h) { alert("Aksje ikke funnet"); return; }
+
+      // Validering for salg
+      if (type === "sell" && quantity > h.shares) {
+        if (!confirm(`Du eier kun ${h.shares} aksjer, men prøver å selge ${quantity}. Fortsett likevel?`)) return;
+      }
+
+      // Beregn realisert gevinst ved salg
+      let realized = null;
+      if (type === "sell" && h.avgPrice !== null && h.avgPrice > 0) {
+        realized = (price - h.avgPrice) * quantity - commission;
+      }
+
+      // Oppdater snittpris ved kjøp (vektet gjennomsnitt)
+      if (type === "buy") {
+        const oldTotal = h.shares * (h.avgPrice || 0);
+        const newTotal = quantity * price;
+        const newShares = h.shares + quantity;
+        h.avgPrice = Math.round(((oldTotal + newTotal) / newShares) * 100) / 100;
+        h.shares = newShares;
+      } else if (type === "sell") {
+        h.shares = Math.max(0, h.shares - quantity);
+        // Snittpris endres IKKE ved salg
+      }
+
+      // Lagre transaksjon
+      if (!Array.isArray(state.transactions)) state.transactions = [];
+      state.transactions.unshift({
+        id: `tx-${Date.now()}`,
+        date,
+        holdingId,
+        symbol: h.symbol,
+        name: h.name,
+        owner: h.owner,
+        type,
+        quantity,
+        price,
+        commission,
+        account,
+        note,
+        realized,
+        createdAt: Date.now()
+      });
+
+      saveState(true);
+      closeTxModal();
+      render();
+    }
+
+    function deleteTransaction(id) {
+      if (!confirm("Slett denne transaksjonen? Snittpris og antall vil IKKE automatisk reverseres – du må manuelt justere.")) return;
+      state.transactions = state.transactions.filter(t => t.id !== id);
+      saveState(true);
+      render();
+    }
+
+    function renderTransactions() {
+      const tbody = document.getElementById("txBody");
+      const summary = document.getElementById("txSummary");
+      if (!tbody || !summary) return;
+
+      // Filtrer etter eier-filter
+      const filtered = state.ownerFilter === "Alle"
+        ? state.transactions
+        : state.transactions.filter(t => t.owner === state.ownerFilter);
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="11" style="color:var(--muted);text-align:center;">Ingen transaksjoner ennå. Klikk "➕ Ny transaksjon" for å legge til.</td></tr>`;
+        summary.innerHTML = "";
+        return;
+      }
+
+      // Sorter etter dato (nyest først)
+      const sorted = [...filtered].sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
+
+      tbody.innerHTML = sorted.map(tx => {
+        const sum = tx.quantity * tx.price;
+        const totalWithCommission = tx.type === "buy" ? sum + tx.commission : sum - tx.commission;
+        const typeBadge = tx.type === "buy"
+          ? `<span class="badge badge-buy">Kjøp</span>`
+          : `<span class="badge badge-sell">Salg</span>`;
+        const realizedHtml = tx.realized !== null && tx.realized !== undefined
+          ? `<span class="tx-realized ${tx.realized >= 0 ? 'pos' : 'neg'}">${fmtChangeNOK(tx.realized)}</span>`
+          : `<span style="color:var(--muted);">–</span>`;
+
+        return `
+          <tr>
+            <td>${tx.date || "–"}</td>
+            <td><strong>${tx.name}</strong><div style="font-size:0.72rem;color:var(--muted);">${tx.symbol}</div></td>
+            <td>${typeBadge}</td>
+            <td class="num">${tx.quantity}</td>
+            <td class="num">${fmtPrice(tx.price)}</td>
+            <td class="num">${fmtNOK(totalWithCommission)}</td>
+            <td class="num">${tx.commission > 0 ? fmtNOK(tx.commission) : "–"}</td>
+            <td class="num">${realizedHtml}</td>
+            <td><span class="badge badge-${tx.owner.toLowerCase()}">${tx.owner}</span></td>
+            <td style="font-size:0.82rem;color:var(--muted);">${tx.note || "–"}</td>
+            <td><button class="sm danger" onclick="deleteTransaction('${tx.id}')">Slett</button></td>
+          </tr>
+        `;
+      }).join("");
+
+      // Sammendrag
+      const totalBuy = filtered.filter(t => t.type === "buy").reduce((s, t) => s + t.quantity * t.price + t.commission, 0);
+      const totalSell = filtered.filter(t => t.type === "sell").reduce((s, t) => s + t.quantity * t.price - t.commission, 0);
+      const totalRealized = filtered.filter(t => t.realized !== null).reduce((s, t) => s + t.realized, 0);
+      const hasRealized = filtered.some(t => t.realized !== null);
+
+      summary.innerHTML = `
+        <div class="tx-summary-item">
+          <span class="tx-summary-label">Transaksjoner</span>
+          <span class="tx-summary-value">${filtered.length} stk</span>
+        </div>
+        <div class="tx-summary-item">
+          <span class="tx-summary-label">Totalt kjøpt</span>
+          <span class="tx-summary-value" style="color:var(--ok);">${fmtNOK(totalBuy)}</span>
+        </div>
+        <div class="tx-summary-item">
+          <span class="tx-summary-label">Totalt solgt</span>
+          <span class="tx-summary-value" style="color:var(--danger);">${fmtNOK(totalSell)}</span>
+        </div>
+        ${hasRealized ? `
+        <div class="tx-summary-item">
+          <span class="tx-summary-label">Realisert gevinst/tap</span>
+          <span class="tx-summary-value ${totalRealized >= 0 ? 'pos' : 'neg'}">${fmtChangeNOK(totalRealized)}</span>
+        </div>
+        ` : ""}
+      `;
+    }
+
     async function fetchNews(forceRefresh = false) {
       const newsList = document.getElementById("newsList");
       const subtitle = document.getElementById("newsSubtitle");
@@ -1248,7 +1607,6 @@
       const holdingMap = {};
       state.holdings.forEach(h => { holdingMap[h.symbol] = h.name; });
 
-      // 🆕 Client-side filter: kun nyheter fra siste 7 dager
       const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
       const now = Date.now();
       const freshNews = newsData.filter(item => {
@@ -1299,7 +1657,6 @@
         return;
       }
 
-      // Vis kun ferske nyheter
       newsList.innerHTML = freshNews.map(item => {
         const holdingName = holdingMap[item.symbol] || item.symbol;
         const thumbHtml = item.thumbnail
@@ -1424,6 +1781,7 @@
       renderQuickStats();
       renderFunds();
       renderPerformance();
+      renderTransactions(); // 🆕
       if (state.quotesUpdatedAt) {
         const mins = Math.max(0, Math.round((Date.now() - state.quotesUpdatedAt) / 60000));
         document.getElementById("quoteStatus").textContent = `Siste kursoppdatering: for ${mins} min siden.`;
@@ -1496,7 +1854,13 @@
     }
 
     function exportJSON() {
-      const blob = new Blob([JSON.stringify({ schemaVersion: SCHEMA_VERSION, exportedAt: new Date().toISOString(), scenario: state.scenario, holdings: state.holdings }, null, 2)], { type: "application/json" });
+      const blob = new Blob([JSON.stringify({
+        schemaVersion: SCHEMA_VERSION,
+        exportedAt: new Date().toISOString(),
+        scenario: state.scenario,
+        holdings: state.holdings,
+        transactions: state.transactions
+      }, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = "aksjeoversikt-2027-backup.json";
@@ -1512,6 +1876,7 @@
           const data = JSON.parse(reader.result);
           if (Array.isArray(data.holdings)) {
             state.holdings = data.holdings;
+            if (Array.isArray(data.transactions)) state.transactions = data.transactions;
             state.scenario = Number(data.scenario) || 1;
             saveState(true); render();
           } else { alert("Ugyldig JSON-fil."); }
@@ -1521,8 +1886,17 @@
     }
 
     function exportCSV() {
-      const header = ["Symbol", "Navn", "Eier", "Konto", "Skattetype", "Antall", "UtbyttePerAksje", "Anbefaling", "Kursmal", "Maneder"];
-      const rows = state.holdings.map(h => [h.symbol, `"${(h.name || "").replace(/"/g, '""')}"`, h.owner, h.account, h.taxType, h.shares, h.dividendPerShare, h.recommendation || "Ingen", h.targetPrice !== null && h.targetPrice !== undefined ? h.targetPrice : "", `"${h.months.join(",")}"`]);
+      const header = ["Symbol", "Navn", "Eier", "Konto", "Skattetype", "Antall", "Snittpris", "UtbyttePerAksje", "Anbefaling", "Kursmal", "Maneder"];
+      const rows = state.holdings.map(h => [
+        h.symbol,
+        `"${(h.name || "").replace(/"/g, '""')}"`,
+        h.owner, h.account, h.taxType, h.shares,
+        h.avgPrice !== null ? h.avgPrice : "",
+        h.dividendPerShare,
+        h.recommendation || "Ingen",
+        h.targetPrice !== null && h.targetPrice !== undefined ? h.targetPrice : "",
+        `"${h.months.join(",")}"`
+      ]);
       const csv = [header.join(";"), ...rows.map(r => r.join(";"))].join("\n");
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a");
@@ -1534,6 +1908,7 @@
     function resetDefaults() {
       if (!confirm("Vil du tilbakestille alle tall til standard?")) return;
       state.holdings = structuredClone(DEFAULT_HOLDINGS);
+      state.transactions = [];
       state.scenario = 1;
       saveState(true); render();
     }
@@ -1565,13 +1940,16 @@
         selectedMonth = null;
         renderMonthlyDetail();
       }
+      // Lukk modal ved klikk utenfor
+      if (e.target.id === "txModal") closeTxModal();
     });
 
     const TABLE_COL_DEFS = {
       holdings: [
         { id: "owner", label: "Eier" },
         { id: "shares", label: "Antall" },
-        { id: "div", label: "Kr/aksje" },
+        { id: "avgPrice", label: "Snittpris" },
+        { id: "unrealized", label: "Urealisert" },
         { id: "price", label: "Siste kurs" },
         { id: "rec", label: "Anbefaling" },
         { id: "target", label: "Kursmål" },
@@ -1802,17 +2180,27 @@
           const upsidePct = (price && price > 0 && target && target > 0) ? ((target - price) / price) * 100 : null;
           const rec = h.recommendation || "Ingen";
           const recClass = (rec === "Sterk kjøp" || rec === "Kjøp") ? "badge-buy" : (rec === "Hold" ? "badge-hold" : (rec === "Selg" ? "badge-sell" : "badge-none"));
+
+          // 🆕 Urealisert avkastning
+          const unrealized = calcUnrealized(h);
+          const unrealizedHtml = unrealized
+            ? `<div style="text-align:right;"><div class="${unrealized.diff >= 0 ? 'pos' : 'neg'}" style="font-weight:600;">${fmtChangeNOK(unrealized.diff)}</div><div class="perf-sub ${unrealized.pct >= 0 ? 'pos' : 'neg'}">${fmtChangePct(unrealized.pct)}</div></div>`
+            : `<div style="text-align:right;color:var(--muted);font-size:0.8rem;">–</div>`;
+
           const chipsHtml = MONTHS.map((label, mIdx) => {
             const m = mIdx + 1;
             const cls = h.months.includes(m) ? "chip selected" : "chip";
             return `<span class="${cls}" onclick="toggleMonth('${h.id}', ${m})">${label}</span>`;
           }).join("");
 
+          const avgPriceVal = h.avgPrice !== null ? h.avgPrice : "";
+
           const cells = {
             owner: `<td><select onchange="updateField('${h.id}', 'owner', this.value)" style="min-width:100px;"><option value="Kenneth" ${h.owner === "Kenneth" ? "selected" : ""}>Kenneth</option><option value="Marielle" ${h.owner === "Marielle" ? "selected" : ""}>Marielle</option><option value="Ufordelt" ${h.owner === "Ufordelt" ? "selected" : ""}>Ufordelt</option></select></td>`,
             shares: `<td class="num"><input type="number" min="0" step="1" value="${h.shares}" style="width:76px;text-align:right;" onchange="updateField('${h.id}', 'shares', this.value)" /></td>`,
-            div: `<td class="num"><input type="number" min="0" step="0.01" value="${h.dividendPerShare}" style="width:82px;text-align:right;" onchange="updateField('${h.id}', 'dividendPerShare', this.value)" /></td>`,
+            avgPrice: `<td class="num"><input type="number" min="0" step="0.01" value="${avgPriceVal}" placeholder="–" class="avg-price-input" onchange="updateField('${h.id}', 'avgPrice', this.value)" title="Snitt innkjøpspris" /></td>`,
             price: `<td class="num">${price !== null ? fmtPrice(price) : "–"}</td>`,
+            unrealized: `<td class="num">${unrealizedHtml}</td>`,
             rec: `<td><div style="display:flex;flex-direction:column;gap:4px;min-width:108px;"><span class="badge ${recClass}" style="text-align:center;">${rec}${q && q.analystCount ? ` (${q.analystCount})` : ""}</span><select onchange="updateField('${h.id}', 'recommendation', this.value)" style="padding:3px 6px;font-size:0.76rem;"><option value="Sterk kjøp" ${rec === "Sterk kjøp" ? "selected" : ""}>Sterk kjøp</option><option value="Kjøp" ${rec === "Kjøp" ? "selected" : ""}>Kjøp</option><option value="Hold" ${rec === "Hold" ? "selected" : ""}>Hold</option><option value="Selg" ${rec === "Selg" ? "selected" : ""}>Selg</option><option value="Ingen" ${rec === "Ingen" ? "selected" : ""}>Ingen</option></select></div></td>`,
             target: `<td class="num"><input type="number" min="0" step="0.01" value="${target !== null ? target : ""}" placeholder="–" style="width:78px;text-align:right;" onchange="updateField('${h.id}', 'targetPrice', this.value)" /></td>`,
             upside: `<td class="num ${upsidePct !== null ? (upsidePct >= 0 ? "pos" : "neg") : ""}"><strong>${upsidePct !== null ? ((upsidePct > 0 ? "+" : "") + fmtPct(upsidePct)) : "–"}</strong></td>`,

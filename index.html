@@ -70,21 +70,10 @@
     .kpi-sub.positive { color: var(--ok); }
     .kpi-sub.negative { color: var(--danger); }
 
-    /* KPI eier-oppdeling */
-    .kpi-sub-owners {
-      display: flex; flex-direction: column; gap: 3px;
-      margin-top: 6px; font-size: 0.78rem; color: var(--muted); font-weight: 500;
-    }
-    .kpi-owner-row {
-      display: flex; align-items: center; gap: 5px;
-      font-variant-numeric: tabular-nums;
-    }
-    .kpi-owner-row .owner-name {
-      font-weight: 600; color: var(--text); font-size: 0.75rem;
-    }
-    .kpi-owner-row .owner-amount {
-      margin-left: auto; font-weight: 600; font-size: 0.75rem;
-    }
+    .kpi-sub-owners { display: flex; flex-direction: column; gap: 3px; margin-top: 6px; font-size: 0.78rem; color: var(--muted); font-weight: 500; }
+    .kpi-owner-row { display: flex; align-items: center; gap: 5px; font-variant-numeric: tabular-nums; }
+    .kpi-owner-row .owner-name { font-weight: 600; color: var(--text); font-size: 0.75rem; }
+    .kpi-owner-row .owner-amount { margin-left: auto; font-weight: 600; font-size: 0.75rem; }
     .kpi-owner-row.pos .owner-amount { color: var(--ok); }
     .kpi-owner-row.neg .owner-amount { color: var(--danger); }
     .kpi-owner-row.neutral .owner-amount { color: var(--muted); }
@@ -156,7 +145,6 @@
     .owner-dot.m { background: var(--marielle); }
     .owner-dot.u { background: var(--ufordelt); }
 
-    /* Quick Stats */
     .quick-stats-filters { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; align-items: center; }
     .quick-stats-select { padding: 7px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text); font-size: 0.85rem; font-weight: 500; cursor: pointer; transition: all 0.15s ease; }
     .quick-stats-select:hover { border-color: var(--primary); }
@@ -173,7 +161,6 @@
     .quick-stat-box.neg .quick-stat-pct { color: var(--danger); }
     .quick-stat-box.neutral .quick-stat-pct { color: var(--muted); }
 
-    /* Måned-detalj panel */
     .monthly-detail-panel { display: none; margin-top: 16px; padding: 16px; background: var(--surface-alt); border: 1px solid var(--border); border-radius: var(--radius-lg); animation: panelIn 0.2s ease; }
     .monthly-detail-panel.visible { display: block; }
     .monthly-detail-panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 8px; }
@@ -253,6 +240,65 @@
     details.section-collapse > summary::after { content: "▼ Skjul / vis"; font-size: 0.8rem; color: var(--muted); font-weight: 500; }
     details.section-collapse[open] > summary::after { content: "▲ Skjul / vis"; }
     footer { text-align: center; font-size: 0.85rem; color: var(--muted); margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--border); }
+
+    /* Nyhetsfeed CSS */
+    .news-list { display: flex; flex-direction: column; gap: 8px; max-height: 500px; overflow-y: auto; }
+    .news-item {
+      display: flex; gap: 12px; padding: 12px; background: var(--surface-alt);
+      border: 1px solid var(--border); border-radius: var(--radius);
+      transition: all 0.15s ease; text-decoration: none; color: inherit;
+    }
+    .news-item:hover { border-color: var(--primary); box-shadow: var(--shadow-sm); transform: translateX(2px); }
+    .news-item-thumb {
+      width: 80px; height: 60px; border-radius: 6px; object-fit: cover;
+      flex-shrink: 0; background: var(--border);
+    }
+    .news-item-thumb-placeholder {
+      width: 80px; height: 60px; border-radius: 6px; flex-shrink: 0;
+      background: var(--border); display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem; opacity: 0.5;
+    }
+    .news-item-content { flex: 1; min-width: 0; }
+    .news-item-title {
+      font-size: 0.88rem; font-weight: 600; color: var(--text);
+      margin-bottom: 4px; line-height: 1.3;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .news-item-meta {
+      display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+      font-size: 0.72rem; color: var(--muted);
+    }
+    .news-item-publisher {
+      font-weight: 600; padding: 2px 6px; border-radius: 4px;
+      background: var(--primary-light); color: var(--primary);
+    }
+    .news-item-symbol {
+      font-weight: 700; color: var(--kenneth);
+      font-family: ui-monospace, monospace;
+    }
+    .news-loading {
+      text-align: center; padding: 40px 20px; color: var(--muted);
+    }
+    .news-loading .spinner {
+      display: inline-block; width: 24px; height: 24px;
+      border: 3px solid var(--border); border-top-color: var(--primary);
+      border-radius: 50%; animation: spin 0.8s linear infinite;
+      margin-bottom: 8px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .news-empty {
+      text-align: center; padding: 40px 20px; color: var(--muted); font-style: italic;
+    }
+    .news-refresh-info {
+      font-size: 0.75rem; color: var(--muted); margin-top: 10px;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 8px;
+    }
+    .news-refresh-info button {
+      padding: 4px 10px; font-size: 0.75rem; min-height: auto;
+    }
+
     @media (max-width: 768px) {
       .container { padding: 16px 12px 60px; }
       header { gap: 12px; margin-bottom: 24px; }
@@ -278,6 +324,8 @@
       .sticky-col .ticker-text { font-size: 0.65rem !important; }
       .row-move-btns { display: none !important; }
       .rec-legend { gap: 10px; font-size: 0.7rem; padding: 8px 10px; }
+      .news-item { flex-direction: column; }
+      .news-item-thumb, .news-item-thumb-placeholder { width: 100%; height: 140px; }
     }
     @media (max-width: 480px) {
       .header-actions { grid-template-columns: 1fr; }
@@ -302,6 +350,7 @@
         <button id="syncExdayBtn">🔄 Hent betalingsmåneder</button>
         <button id="syncCloudBtn">☁️ Synk nå</button>
         <button id="refreshQuotesBtn" class="primary">📈 Oppdater kurser</button>
+        <button id="refreshNewsBtn">📰 Oppdater nyheter</button>
         <button id="themeBtn">🌙 Mørk / lys</button>
       </div>
     </header>
@@ -318,16 +367,8 @@
         <div class="kpi-label">Endring i dag (aksjer + fond)</div>
         <div class="kpi-value" id="kpiDayChange">–</div>
         <div class="kpi-sub-owners" id="kpiOwnerChanges">
-          <div class="kpi-owner-row neutral">
-            <span class="owner-dot k"></span>
-            <span class="owner-name">Kenneth</span>
-            <span class="owner-amount">–</span>
-          </div>
-          <div class="kpi-owner-row neutral">
-            <span class="owner-dot m"></span>
-            <span class="owner-name">Marielle</span>
-            <span class="owner-amount">–</span>
-          </div>
+          <div class="kpi-owner-row neutral"><span class="owner-dot k"></span><span class="owner-name">Kenneth</span><span class="owner-amount">–</span></div>
+          <div class="kpi-owner-row neutral"><span class="owner-dot m"></span><span class="owner-name">Marielle</span><span class="owner-amount">–</span></div>
         </div>
       </div>
       <div class="card kpi-card">
@@ -394,6 +435,24 @@
         <span class="rec-legend-item"><span class="owner-dot k"></span>Kenneth</span>
         <span class="rec-legend-item"><span class="owner-dot m"></span>Marielle</span>
         <span style="margin-left:auto;opacity:0.7;">💡 Hover for detaljer</span>
+      </div>
+    </div>
+
+    <!-- Nyhetsfeed -->
+    <div class="card">
+      <div class="section-header">
+        <h2>📰 Nyheter fra porteføljen</h2>
+        <span class="subtitle" id="newsSubtitle">Siste nytt om dine aksjer</span>
+      </div>
+      <div id="newsList" class="news-list">
+        <div class="news-loading">
+          <div class="spinner"></div>
+          <div>Laster nyheter…</div>
+        </div>
+      </div>
+      <div class="news-refresh-info">
+        <span id="newsLastUpdated">Ikke oppdatert ennå</span>
+        <button class="sm" onclick="fetchNews(true)">🔄 Oppdater nå</button>
       </div>
     </div>
 
@@ -529,6 +588,7 @@
       <h2 style="margin:0 0 8px;font-size:1.05rem;">🔗 Følg oppdateringer</h2>
       <ul class="links-list">
         <li><a href="https://newsweb.oslobors.no/" target="_blank" rel="noopener">📰 Euronext NewsWeb – børsmeldinger</a></li>
+        <li><a href="https://live.euronext.com/nb/markets/oslo/equities/company-news" target="_blank" rel="noopener">🌐 Euronext Oslo – selskapsnyheter</a></li>
         <li><a href="https://www.dnb.no/en/about-us/investor-relations/shares-and-shareholders/dividend" target="_blank" rel="noopener">🏦 DNB – utbyttehistorikk</a></li>
         <li><a href="https://www.bluenord.com/investors/share-information" target="_blank" rel="noopener">🛢️ BlueNord – kapitalutdelinger</a></li>
         <li><a href="https://www.panoroenergy.com/investors/" target="_blank" rel="noopener">⛽ Panoro Energy – investorinformasjon</a></li>
@@ -572,6 +632,8 @@
     };
     let newSelectedMonths = [4];
     let selectedMonth = null;
+    let newsData = [];
+    let newsLastUpdated = null;
 
     function fmtNOK(n) { if (n === null || n === undefined || Number.isNaN(n)) return "–"; return new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(n) + " kr"; }
     function fmtPct(n) { if (n === null || n === undefined || Number.isNaN(n)) return "–"; return new Intl.NumberFormat("nb-NO", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n) + " %"; }
@@ -602,7 +664,6 @@
       return `<span class="owner-dot ${k}"></span>`;
     }
 
-    // Felles funksjon for å bygge aggregerte buckets (brukes av både render() og renderQuickStats())
     function buildAggBuckets() {
       const owners = ["Totalt", "Kenneth", "Marielle", "Ufordelt"];
       const periods = ["day", "week", "month", "m3", "m6", "year"];
@@ -1048,7 +1109,6 @@
       renderDepositHistory();
     }
 
-    // Quick Stats – 6 bokser med filtre
     function renderQuickStats() {
       const row = document.getElementById("quickStatsRow");
       if (!row) return;
@@ -1081,7 +1141,6 @@
       }).join("");
     }
 
-    // Bygger kun tabellen
     function renderPerformance() {
       const tbody = document.getElementById("perfTableBody");
       if (!tbody) return;
@@ -1172,6 +1231,83 @@
       });
     }
 
+    // Nyhetsfeed
+    async function fetchNews(forceRefresh = false) {
+      const newsList = document.getElementById("newsList");
+      const subtitle = document.getElementById("newsSubtitle");
+      const lastUpdated = document.getElementById("newsLastUpdated");
+
+      // Vis loading
+      if (newsData.length === 0) {
+        newsList.innerHTML = `<div class="news-loading"><div class="spinner"></div><div>Laster nyheter…</div></div>`;
+      }
+      if (subtitle) subtitle.textContent = "Henter nyheter…";
+
+      const symbols = state.holdings.map(h => h.symbol).filter(Boolean);
+      if (symbols.length === 0) {
+        newsList.innerHTML = `<div class="news-empty">Ingen aksjer i porteføljen ennå.</div>`;
+        if (subtitle) subtitle.textContent = "Ingen nyheter";
+        return;
+      }
+
+      try {
+        const res = await fetch(`/api/news?force=${forceRefresh ? 1 : 0}&symbols=${encodeURIComponent(symbols.join(","))}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        newsData = data.news || [];
+        newsLastUpdated = Date.now();
+
+        if (lastUpdated) {
+          const mins = Math.max(0, Math.round((Date.now() - newsLastUpdated) / 60000));
+          lastUpdated.textContent = `Sist oppdatert: for ${mins} min siden`;
+        }
+        if (subtitle) subtitle.textContent = `${newsData.length} nyheter · Sist oppdatert ${new Date(newsLastUpdated).toLocaleTimeString("nb-NO")}`;
+
+        renderNews();
+      } catch (err) {
+        console.error("Kunne ikke hente nyheter:", err);
+        newsList.innerHTML = `<div class="news-empty">Kunne ikke laste nyheter. Prøv igjen senere.<br><small style="color:var(--muted);">${err.message}</small></div>`;
+        if (subtitle) subtitle.textContent = "Feil ved lasting av nyheter";
+      }
+    }
+
+    function renderNews() {
+      const newsList = document.getElementById("newsList");
+      if (!newsList) return;
+
+      if (newsData.length === 0) {
+        newsList.innerHTML = `<div class="news-empty">Ingen nyheter funnet for dine aksjer ennå.</div>`;
+        return;
+      }
+
+      // Bygg oppslagstablå for aksje-navn
+      const holdingMap = {};
+      state.holdings.forEach(h => { holdingMap[h.symbol] = h.name; });
+
+      newsList.innerHTML = newsData.map(item => {
+        const holdingName = holdingMap[item.symbol] || item.symbol;
+        const thumbHtml = item.thumbnail
+          ? `<img class="news-item-thumb" src="${item.thumbnail}" alt="" loading="lazy" onerror="this.outerHTML='<div class=\\'news-item-thumb-placeholder\\'>📰</div>'" />`
+          : `<div class="news-item-thumb-placeholder">📰</div>`;
+
+        return `
+          <a class="news-item" href="${item.link}" target="_blank" rel="noopener">
+            ${thumbHtml}
+            <div class="news-item-content">
+              <div class="news-item-title">${item.title}</div>
+              <div class="news-item-meta">
+                <span class="news-item-symbol">${item.symbol}</span>
+                <span style="color:var(--muted);">·</span>
+                <span class="news-item-publisher">${item.publisher}</span>
+                <span style="color:var(--muted);">·</span>
+                <span>${item.timeAgo}</span>
+              </div>
+            </div>
+          </a>
+        `;
+      }).join("");
+    }
+
     function render() {
       const filtered = state.ownerFilter === "Alle" ? state.holdings : state.holdings.filter(h => h.owner === state.ownerFilter);
       let totalGross = 0, totalNet = 0, totalValue = 0, hasQuotes = false;
@@ -1202,7 +1338,6 @@
       document.getElementById("scenarioLabel").textContent = `${state.scenario.toFixed(2).replace(".", ",")}×`;
       document.getElementById("scenarioSlider").value = state.scenario;
 
-      // KPI: Endring i dag med eier-oppdeling
       const { totalAgg } = buildAggBuckets();
       const totDay = totalAgg["Totalt"].day;
       const dayPct = totDay.ref > 0 ? (totDay.diff / totDay.ref) * 100 : null;
@@ -1389,6 +1524,7 @@
 
     document.getElementById("scenarioSlider").addEventListener("input", e => { state.scenario = Number(e.target.value); saveState(); render(); });
     document.getElementById("refreshQuotesBtn").addEventListener("click", fetchQuotes);
+    document.getElementById("refreshNewsBtn").addEventListener("click", () => fetchNews(true));
     document.getElementById("syncCloudBtn").addEventListener("click", async () => { await loadFromCloud(); });
     document.getElementById("syncExdayBtn").addEventListener("click", syncExdayMonths);
     document.getElementById("themeBtn").addEventListener("click", () => {
@@ -1403,8 +1539,10 @@
     loadState();
     renderNewMonthChips();
     render();
+    fetchNews(); // Hent nyheter ved last
     loadFromCloud().then(() => fetchQuotes());
     setInterval(fetchQuotes, 15 * 60 * 1000);
+    setInterval(() => fetchNews(false), 30 * 60 * 1000); // Oppdater nyheter hvert 30. minutt
 
     document.addEventListener("click", (e) => {
       if (!e.target.closest(".bar-col") && !e.target.closest(".monthly-detail-panel") && selectedMonth !== null) {

@@ -760,7 +760,7 @@
       return { diff, pct, price, avgPrice };
     }
 
-    // 🆕 Aksje-urealisert-linje (% + kr)
+    // Aksje-urealisert-linje (% + kr)
     function buildUnrealizedLine(h) {
       const u = calcUnrealized(h);
       if (!u) return "";
@@ -771,7 +771,7 @@
       return `<span class="perf-sub ${cls}" style="font-weight:600;">${pctStr} ${sign}${kr} kr</span>`;
     }
 
-    // 🆕 Fond-urealisert: markedsverdi (amount) − innbetalt (invested)
+    // Fond-urealisert: markedsverdi (amount) − innbetalt (invested)
     function calcFundUnrealized(f) {
       const amount = Number(f.amount) || 0;
       const invested = (f.invested !== null && f.invested !== undefined && !Number.isNaN(f.invested)) ? Number(f.invested) : null;
@@ -781,7 +781,7 @@
       return { diff, pct, amount, invested };
     }
 
-    // 🆕 Fond-urealisert-linje (% + kr)
+    // Fond-urealisert-linje (% + kr)
     function buildFundUnrealizedLine(f) {
       const fu = calcFundUnrealized(f);
       if (!fu) return "";
@@ -897,7 +897,7 @@
             f.lastAppliedDate = today;
             delete f.lastAppliedDayRef;
           }
-          // 🆕 Migrering: sett innbetalt = beløp nå hvis feltet mangler (nøytralt utgangspunkt)
+          // Migrering: sett innbetalt = beløp nå hvis feltet mangler (nøytralt utgangspunkt)
           if (f.invested === undefined || f.invested === null) {
             f.invested = Number(f.amount) || 0;
           }
@@ -1102,7 +1102,7 @@
       saveState(); render();
     }
 
-    // 🆕 addFund: sett invested = amount ved opprettelse
+    // addFund: sett invested = amount ved opprettelse
     function addFund() {
       const name = document.getElementById("newFundName").value.trim();
       const symbol = document.getElementById("newFundSymbol").value.trim().toUpperCase();
@@ -1116,7 +1116,7 @@
       if (symbol) fetchQuotes();
     }
 
-    // 🆕 updateFundField: håndter invested-feltet
+    // updateFundField: håndter invested-feltet
     function updateFundField(id, field, value) {
       const f = state.funds.find(x => x.id === id);
       if (!f) return;
@@ -1155,7 +1155,7 @@
       if (prev && state.funds.some(f => f.id === prev)) sel.value = prev;
     }
 
-    // 🆕 applyFundDeposit: øk BÅDE amount og invested (ekte innskudd)
+    // applyFundDeposit: øk BÅDE amount og invested (ekte innskudd)
     function applyFundDeposit() {
       const sel = document.getElementById("depositFundSelect");
       const input = document.getElementById("depositAmountInput");
@@ -1178,7 +1178,7 @@
       saveState(true); render();
     }
 
-    // 🆕 applyMarketChangeToFunds: endrer KUN amount (kursendring = urealisert), invested er uberørt
+    // applyMarketChangeToFunds: endrer KUN amount (kursendring = urealisert), invested er uberørt
     function applyMarketChangeToFunds() {
       const today = new Date().toISOString().slice(0, 10);
       let changed = false;
@@ -1224,7 +1224,7 @@
       });
     }
 
-    // 🆕 renderFunds: to nye kolonner (Innbetalt + Urealisert)
+    // renderFunds: to nye kolonner (Innbetalt + Urealisert)
     function renderFunds() {
       const tbody = document.getElementById("fundsBody");
       if (!tbody) return;
@@ -1365,11 +1365,14 @@
             `</div>`
           : `<span class="badge badge-${g.entries[0].owner.toLowerCase()}">${g.entries[0].owner}</span>`;
 
+        // 🆕 Verdi-kolonnen: beløp + urealisert-linje per eier
         const valuesHtml = g.entries.length > 1
           ? `<div style="display:flex;flex-direction:column;gap:2px;align-items:flex-end;">` +
-            g.entries.map(f => `<div class="perf-sub" style="font-weight:600;color:var(--text);">${ownerDot(f.owner)}${new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(Number(f.amount) || 0)} kr</div>`).join("") +
+            g.entries.map(f => {
+              return `<div class="perf-sub" style="font-weight:600;color:var(--text);">${ownerDot(f.owner)}${new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(Number(f.amount) || 0)} kr</div>` + buildFundUnrealizedLine(f);
+            }).join("") +
             `</div>`
-          : fmtNOK(totalVal);
+          : fmtNOK(totalVal) + buildFundUnrealizedLine(g.entries[0]);
 
         const fundCellHtml = (p) => {
           const ref = getRef(q, p);
@@ -1829,7 +1832,7 @@
 
     function exportCSV() {
       const header = ["Symbol", "Navn", "Eier", "Konto", "Skattetype", "Antall", "Snittpris", "UtbyttePerAksje", "Anbefaling", "Kursmal", "Maneder"];
-      const rows = state.holdings.map(h => [h.symbol, `"${(h.name || "").replace(/"/g, '""')}"`, h.owner, h.account, h.taxType, h.shares, h.dividendPerShare, h.recommendation || "Ingen", h.targetPrice !== null && h.targetPrice !== undefined ? h.targetPrice : "", `"${h.months.join(",")}"`]);
+      const rows = state.holdings.map(h => [h.symbol, `"${(h.name || "").replace(/"/g, '""')}"`, h.owner, h.account, h.taxType, h.shares, h.avgPrice !== null ? h.avgPrice : "", h.dividendPerShare, h.recommendation || "Ingen", h.targetPrice !== null && h.targetPrice !== undefined ? h.targetPrice : "", `"${h.months.join(",")}"`]);
       const csv = [header.join(";"), ...rows.map(r => r.join(";"))].join("\n");
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a");
@@ -2172,11 +2175,16 @@
               g.entries.map(f => `<span class="badge badge-${f.owner.toLowerCase()}">${f.owner}</span>`).join("") +
               `</div>`
             : `<span class="badge badge-${g.entries[0].owner.toLowerCase()}">${g.entries[0].owner}</span>`;
+
+          // 🆕 Verdi-kolonnen: beløp + urealisert-linje per eier
           const valuesHtml = g.entries.length > 1
             ? `<div style="display:flex;flex-direction:column;gap:2px;align-items:flex-end;">` +
-              g.entries.map(f => `<div class="perf-sub" style="font-weight:600;color:var(--text);">${ownerDot(f.owner)}${new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(Number(f.amount) || 0)} kr</div>`).join("") +
+              g.entries.map(f => {
+                return `<div class="perf-sub" style="font-weight:600;color:var(--text);">${ownerDot(f.owner)}${new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(Number(f.amount) || 0)} kr</div>` + buildFundUnrealizedLine(f);
+              }).join("") +
               `</div>`
-            : fmtNOK(totalVal);
+            : fmtNOK(totalVal) + buildFundUnrealizedLine(g.entries[0]);
+
           const fundCellHtml = (p) => {
             const ref = getRef(q, p);
             if (price === null || ref === null || totalVal <= 0) return `<td class="num perf-cell">–</td>`;
@@ -2196,6 +2204,7 @@
             }).join("");
             return `<td class="num perf-cell ${cls}" style="vertical-align:middle;"><strong>${fmtChangePct(pct)}</strong><div style="display:flex;flex-direction:column;gap:2px;margin-top:2px;">${amountsHtml}</div></td>`;
           };
+
           perfRows.push({
             key: `fund:${g.symbol || g.name}`, name: g.name, sub: `Fond${g.symbol ? " · " + g.symbol : ""}`, price, recDot: "",
             assetIcon: getAssetIcon("fund"),

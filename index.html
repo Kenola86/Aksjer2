@@ -70,6 +70,25 @@
     .kpi-sub.positive { color: var(--ok); }
     .kpi-sub.negative { color: var(--danger); }
 
+    /* KPI eier-oppdeling */
+    .kpi-sub-owners {
+      display: flex; flex-direction: column; gap: 3px;
+      margin-top: 6px; font-size: 0.78rem; color: var(--muted); font-weight: 500;
+    }
+    .kpi-owner-row {
+      display: flex; align-items: center; gap: 5px;
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-owner-row .owner-name {
+      font-weight: 600; color: var(--text); font-size: 0.75rem;
+    }
+    .kpi-owner-row .owner-amount {
+      margin-left: auto; font-weight: 600; font-size: 0.75rem;
+    }
+    .kpi-owner-row.pos .owner-amount { color: var(--ok); }
+    .kpi-owner-row.neg .owner-amount { color: var(--danger); }
+    .kpi-owner-row.neutral .owner-amount { color: var(--muted); }
+
     .controls-row { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
     .slider-box { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; background: var(--surface-alt); padding: 12px 16px; border-radius: var(--radius); border: 1px solid var(--border); }
     .slider-box label { margin: 0; font-weight: 600; color: var(--text); }
@@ -194,7 +213,6 @@
     .bar-label { font-size: 0.75rem; color: var(--muted); margin-top: 8px; font-weight: 600; }
     .legend { display: flex; gap: 20px; font-size: 0.85rem; margin-top: 16px; flex-wrap: wrap; justify-content: center; }
     .dot { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: middle; }
-    .perf-row-label { font-size: 0.8rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
     .perf-cell { white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 500; }
     .perf-sub { display: block; font-size: 0.75rem; color: var(--muted); font-weight: 400; }
     .pos { color: var(--ok); }
@@ -299,7 +317,18 @@
         <span class="kpi-icon">📈</span>
         <div class="kpi-label">Endring i dag (aksjer + fond)</div>
         <div class="kpi-value" id="kpiDayChange">–</div>
-        <div class="kpi-sub" id="kpiPeriodChange">1 uke: – · 1 mnd: –</div>
+        <div class="kpi-sub-owners" id="kpiOwnerChanges">
+          <div class="kpi-owner-row neutral">
+            <span class="owner-dot k"></span>
+            <span class="owner-name">Kenneth</span>
+            <span class="owner-amount">–</span>
+          </div>
+          <div class="kpi-owner-row neutral">
+            <span class="owner-dot m"></span>
+            <span class="owner-name">Marielle</span>
+            <span class="owner-amount">–</span>
+          </div>
+        </div>
       </div>
       <div class="card kpi-card">
         <span class="kpi-icon">📊</span>
@@ -571,6 +600,74 @@
     function ownerDot(o) {
       const k = o === "Kenneth" ? "k" : o === "Marielle" ? "m" : "u";
       return `<span class="owner-dot ${k}"></span>`;
+    }
+
+    // Felles funksjon for å bygge aggregerte buckets (brukes av både render() og renderQuickStats())
+    function buildAggBuckets() {
+      const owners = ["Totalt", "Kenneth", "Marielle", "Ufordelt"];
+      const periods = ["day", "week", "month", "m3", "m6", "year"];
+      const makeBucketMap = () => {
+        const m = {};
+        owners.forEach(o => { m[o] = { value: 0, day: { ref: 0, diff: 0 }, week: { ref: 0, diff: 0 }, month: { ref: 0, diff: 0 }, m3: { ref: 0, diff: 0 }, m6: { ref: 0, diff: 0 }, year: { ref: 0, diff: 0 } }; });
+        return m;
+      };
+      const stocksAgg = makeBucketMap();
+      const fundsAgg = makeBucketMap();
+      const totalAgg = makeBucketMap();
+
+      const getRef = (q, p) => {
+        const r = q?.perf?.[p]?.refPrice;
+        if (typeof r === "number" && r > 0) return r;
+        if (p === "day" && typeof q?.previousClose === "number" && q.previousClose > 0) return q.previousClose;
+        return null;
+      };
+
+      state.holdings.forEach(h => {
+        const q = state.quotes[h.symbol];
+        if (!q || typeof q.price !== "number") return;
+        const val = h.shares * q.price;
+        const keys = ["Totalt", h.owner];
+        keys.forEach(k => {
+          if (!stocksAgg[k]) return;
+          stocksAgg[k].value += val;
+          totalAgg[k].value += val;
+          periods.forEach(p => {
+            const ref = getRef(q, p);
+            if (ref !== null) {
+              const refVal = h.shares * ref;
+              const diff = val - refVal;
+              stocksAgg[k][p].ref += refVal; stocksAgg[k][p].diff += diff;
+              totalAgg[k][p].ref += refVal; totalAgg[k][p].diff += diff;
+            }
+          });
+        });
+      });
+
+      state.funds.forEach(f => {
+        const val = Number(f.amount) || 0;
+        const q = f.symbol ? state.quotes[f.symbol] : null;
+        const price = q && typeof q.price === "number" ? q.price : null;
+        const keys = ["Totalt", f.owner];
+        keys.forEach(k => {
+          if (!fundsAgg[k]) return;
+          fundsAgg[k].value += val;
+          totalAgg[k].value += val;
+          if (price !== null && val > 0) {
+            periods.forEach(p => {
+              const ref = getRef(q, p);
+              if (ref !== null) {
+                const pct = (price - ref) / ref;
+                const refVal = val / (1 + pct);
+                const diff = val - refVal;
+                fundsAgg[k][p].ref += refVal; fundsAgg[k][p].diff += diff;
+                totalAgg[k][p].ref += refVal; totalAgg[k][p].diff += diff;
+              }
+            });
+          }
+        });
+      });
+
+      return { stocksAgg, fundsAgg, totalAgg, owners, periods, getRef };
     }
 
     function loadState() {
@@ -951,80 +1048,17 @@
       renderDepositHistory();
     }
 
-    // Quick Stats – erstatter de 12 store kortene
+    // Quick Stats – 6 bokser med filtre
     function renderQuickStats() {
       const row = document.getElementById("quickStatsRow");
       if (!row) return;
 
       const type = document.getElementById("qsType")?.value || "total";
       const owner = document.getElementById("qsOwner")?.value || "Alle";
-
-      const owners = ["Totalt", "Kenneth", "Marielle", "Ufordelt"];
-      const periods = ["day", "week", "month", "m3", "m6", "year"];
       const periodLabels = { day: "1 dag", week: "1 uke", month: "1 mnd", m3: "3 mnd", m6: "6 mnd", year: "1 år" };
+      const periods = ["day", "week", "month", "m3", "m6", "year"];
 
-      const makeBucketMap = () => {
-        const m = {};
-        owners.forEach(o => { m[o] = { value: 0, day: { ref: 0, diff: 0 }, week: { ref: 0, diff: 0 }, month: { ref: 0, diff: 0 }, m3: { ref: 0, diff: 0 }, m6: { ref: 0, diff: 0 }, year: { ref: 0, diff: 0 } }; });
-        return m;
-      };
-
-      const stocksAgg = makeBucketMap();
-      const fundsAgg = makeBucketMap();
-      const totalAgg = makeBucketMap();
-
-      const getRef = (q, p) => {
-        const r = q?.perf?.[p]?.refPrice;
-        if (typeof r === "number" && r > 0) return r;
-        if (p === "day" && typeof q?.previousClose === "number" && q.previousClose > 0) return q.previousClose;
-        return null;
-      };
-
-      state.holdings.forEach(h => {
-        const q = state.quotes[h.symbol];
-        if (!q || typeof q.price !== "number") return;
-        const val = h.shares * q.price;
-        const keys = ["Totalt", h.owner];
-        keys.forEach(k => {
-          if (!stocksAgg[k]) return;
-          stocksAgg[k].value += val;
-          totalAgg[k].value += val;
-          periods.forEach(p => {
-            const ref = getRef(q, p);
-            if (ref !== null) {
-              const refVal = h.shares * ref;
-              const diff = val - refVal;
-              stocksAgg[k][p].ref += refVal; stocksAgg[k][p].diff += diff;
-              totalAgg[k][p].ref += refVal; totalAgg[k][p].diff += diff;
-            }
-          });
-        });
-      });
-
-      state.funds.forEach(f => {
-        const val = Number(f.amount) || 0;
-        const q = f.symbol ? state.quotes[f.symbol] : null;
-        const price = q && typeof q.price === "number" ? q.price : null;
-        const keys = ["Totalt", f.owner];
-        keys.forEach(k => {
-          if (!fundsAgg[k]) return;
-          fundsAgg[k].value += val;
-          totalAgg[k].value += val;
-          if (price !== null && val > 0) {
-            periods.forEach(p => {
-              const ref = getRef(q, p);
-              if (ref !== null) {
-                const pct = (price - ref) / ref;
-                const refVal = val / (1 + pct);
-                const diff = val - refVal;
-                fundsAgg[k][p].ref += refVal; fundsAgg[k][p].diff += diff;
-                totalAgg[k][p].ref += refVal; totalAgg[k][p].diff += diff;
-              }
-            });
-          }
-        });
-      });
-
+      const { stocksAgg, fundsAgg, totalAgg } = buildAggBuckets();
       const map = type === "stocks" ? stocksAgg : type === "funds" ? fundsAgg : totalAgg;
       const ownerKey = owner === "Alle" ? "Totalt" : owner;
       const data = map[ownerKey];
@@ -1047,7 +1081,7 @@
       }).join("");
     }
 
-    // Forenklet – bygger kun tabellen (quick-stats tar oversikten)
+    // Bygger kun tabellen
     function renderPerformance() {
       const tbody = document.getElementById("perfTableBody");
       if (!tbody) return;
@@ -1167,6 +1201,46 @@
       document.getElementById("kpiYield").textContent = hasQuotes && totalValue > 0 ? `Direkteavkastning: ${fmtPct((totalGross / totalValue) * 100)}` : "Direkteavkastning: –";
       document.getElementById("scenarioLabel").textContent = `${state.scenario.toFixed(2).replace(".", ",")}×`;
       document.getElementById("scenarioSlider").value = state.scenario;
+
+      // KPI: Endring i dag med eier-oppdeling
+      const { totalAgg } = buildAggBuckets();
+      const totDay = totalAgg["Totalt"].day;
+      const dayPct = totDay.ref > 0 ? (totDay.diff / totDay.ref) * 100 : null;
+      const kpiDay = document.getElementById("kpiDayChange");
+      if (kpiDay) {
+        if (dayPct !== null) {
+          kpiDay.textContent = `${fmtChangePct(dayPct)} (${fmtChangeNOK(totDay.diff)})`;
+          kpiDay.className = `kpi-value ${totDay.diff >= 0 ? "pos" : "neg"}`;
+        } else {
+          kpiDay.textContent = "–";
+          kpiDay.className = "kpi-value";
+        }
+      }
+
+      const kpiOwners = document.getElementById("kpiOwnerChanges");
+      if (kpiOwners) {
+        const kDay = totalAgg["Kenneth"].day;
+        const mDay = totalAgg["Marielle"].day;
+        const kPct = kDay.ref > 0 ? (kDay.diff / kDay.ref) * 100 : null;
+        const mPct = mDay.ref > 0 ? (mDay.diff / mDay.ref) * 100 : null;
+        const kCls = kPct === null ? "neutral" : (kDay.diff >= 0 ? "pos" : "neg");
+        const mCls = mPct === null ? "neutral" : (mDay.diff >= 0 ? "pos" : "neg");
+        const kStr = kPct !== null ? `${fmtChangePct(kPct)} ${fmtChangeNOK(kDay.diff)}` : "–";
+        const mStr = mPct !== null ? `${fmtChangePct(mPct)} ${fmtChangeNOK(mDay.diff)}` : "–";
+
+        kpiOwners.innerHTML = `
+          <div class="kpi-owner-row ${kCls}">
+            <span class="owner-dot k"></span>
+            <span class="owner-name">Kenneth</span>
+            <span class="owner-amount">${kStr}</span>
+          </div>
+          <div class="kpi-owner-row ${mCls}">
+            <span class="owner-dot m"></span>
+            <span class="owner-name">Marielle</span>
+            <span class="owner-amount">${mStr}</span>
+          </div>
+        `;
+      }
 
       const banner = document.getElementById("unassignedBanner");
       if (unassignedGross > 0) {

@@ -54,13 +54,14 @@
     .banner { display: none; background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-border); border-radius: var(--radius-lg); padding: 14px 18px; margin-bottom: 20px; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; box-shadow: var(--shadow-sm); }
     .banner.visible { display: flex; animation: slideDown 0.3s ease; }
     @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
-    .grid-kpi { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
-    @media (max-width: 900px) { .grid-kpi { grid-template-columns: repeat(2, 1fr); } }
+    .grid-kpi { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+    @media (max-width: 1100px) { .grid-kpi { grid-template-columns: repeat(2, 1fr); } }
     @media (max-width: 480px) { .grid-kpi { grid-template-columns: 1fr; } }
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px; box-shadow: var(--shadow); margin-bottom: 16px; transition: box-shadow 0.2s ease; }
     .card:hover { box-shadow: var(--shadow-md); }
     .kpi-card { position: relative; overflow: hidden; }
     .kpi-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--primary), var(--kenneth)); }
+    .kpi-card.ask-card::before { background: linear-gradient(90deg, var(--fund-color), var(--primary)); }
     .kpi-icon { font-size: 1.5rem; margin-bottom: 8px; display: block; }
     .kpi-label { font-size: 0.8rem; color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
     .kpi-value { font-size: 1.75rem; font-weight: 700; margin-top: 4px; letter-spacing: -0.025em; font-variant-numeric: tabular-nums; }
@@ -74,6 +75,15 @@
     .kpi-owner-row.pos .owner-amount { color: var(--ok); }
     .kpi-owner-row.neg .owner-amount { color: var(--danger); }
     .kpi-owner-row.neutral .owner-amount { color: var(--muted); }
+    .kpi-detail { margin-top: 8px; font-size: 0.78rem; color: var(--muted); }
+    .kpi-detail-row { display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px dashed var(--border); }
+    .kpi-detail-row:last-child { border-bottom: none; }
+    .kpi-detail-row .label { color: var(--muted); }
+    .kpi-detail-row .value { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text); }
+    .kpi-detail-row .value.pos { color: var(--ok); }
+    .kpi-detail-row .value.neg { color: var(--danger); }
+    .kpi-edit-btn { margin-top: 8px; padding: 4px 8px; font-size: 0.72rem; background: var(--surface-alt); border: 1px solid var(--border); border-radius: var(--radius); cursor: pointer; color: var(--muted); }
+    .kpi-edit-btn:hover { background: var(--primary-light); color: var(--primary); border-color: var(--primary); }
     .controls-row { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
     .slider-box { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; background: var(--surface-alt); padding: 12px 16px; border-radius: var(--radius); border: 1px solid var(--border); }
     .slider-box label { margin: 0; font-weight: 600; color: var(--text); }
@@ -140,8 +150,6 @@
     .owner-dot.k { background: var(--kenneth); }
     .owner-dot.m { background: var(--marielle); }
     .owner-dot.u { background: var(--ufordelt); }
-
-    /* Kompakt porteføljeoversikt */
     .portfolio-overview { display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; }
     .portfolio-section { background: var(--surface-alt); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
     .portfolio-section-title { font-size: 0.72rem; font-weight: 700; color: var(--text); text-transform: uppercase; letter-spacing: 0.08em; padding: 8px 12px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 6px; }
@@ -164,7 +172,6 @@
     .portfolio-table .neg { color: var(--danger); }
     .portfolio-table .neutral { color: var(--muted); }
     .portfolio-table .kr-sub { display: block; font-size: 0.65rem; font-weight: 500; opacity: 0.85; margin-top: 1px; line-height: 1.1; }
-
     .monthly-detail-panel { display: none; margin-top: 16px; padding: 16px; background: var(--surface-alt); border: 1px solid var(--border); border-radius: var(--radius-lg); animation: panelIn 0.2s ease; }
     .monthly-detail-panel.visible { display: block; }
     .monthly-detail-panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 8px; }
@@ -245,7 +252,6 @@
     details.section-collapse > summary::after { content: "▼ Skjul / vis"; font-size: 0.8rem; color: var(--muted); font-weight: 500; }
     details.section-collapse[open] > summary::after { content: "▲ Skjul / vis"; }
     footer { text-align: center; font-size: 0.85rem; color: var(--muted); margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--border); }
-
     .news-list { display: flex; flex-direction: column; gap: 8px; max-height: 500px; overflow-y: auto; }
     .news-item { display: flex; gap: 12px; padding: 12px; background: var(--surface-alt); border: 1px solid var(--border); border-radius: var(--radius); transition: all 0.15s ease; text-decoration: none; color: inherit; }
     .news-item:hover { border-color: var(--primary); box-shadow: var(--shadow-sm); transform: translateX(2px); }
@@ -272,14 +278,12 @@
     .news-search-card:hover { border-color: var(--primary); box-shadow: var(--shadow-sm); }
     .news-search-card .news-item-title { margin-bottom: 8px; }
     .news-search-card .news-search-buttons { display: flex; gap: 6px; flex-wrap: wrap; }
-
     .tx-summary { display: flex; flex-wrap: wrap; gap: 16px; padding: 12px 14px; background: var(--surface-alt); border-radius: var(--radius); margin-top: 12px; font-size: 0.85rem; }
     .tx-summary-item { display: flex; flex-direction: column; gap: 2px; }
     .tx-summary-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; font-weight: 600; letter-spacing: 0.05em; }
     .tx-summary-value { font-weight: 700; font-variant-numeric: tabular-nums; }
     .tx-realized.pos { color: var(--ok); font-weight: 600; }
     .tx-realized.neg { color: var(--danger); font-weight: 600; }
-
     .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); z-index: 1000; align-items: center; justify-content: center; padding: 20px; }
     .modal-backdrop.open { display: flex; animation: fadeIn 0.2s ease; }
     .modal { background: var(--surface); border-radius: var(--radius-lg); padding: 24px; max-width: 500px; width: 100%; max-height: 90vh; overflow-y: auto; box-shadow: var(--shadow-md); }
@@ -296,7 +300,6 @@
     .tx-total-preview { padding: 10px; background: var(--surface-alt); border-radius: var(--radius); font-size: 0.85rem; display: flex; justify-content: space-between; }
     .tx-total-preview strong { font-variant-numeric: tabular-nums; }
     .avg-price-input { width: 80px; text-align: right; padding: 4px 6px; font-size: 0.85rem; }
-
     @media (max-width: 768px) {
       .container { padding: 16px 12px 60px; }
       header { gap: 12px; margin-bottom: 24px; }
@@ -389,6 +392,14 @@
           <div class="kpi-owner-row neutral"><span class="owner-dot k"></span><span class="owner-name">Kenneth</span><span class="owner-amount">–</span></div>
           <div class="kpi-owner-row neutral"><span class="owner-dot m"></span><span class="owner-name">Marielle</span><span class="owner-amount">–</span></div>
         </div>
+      </div>
+      <div class="card kpi-card ask-card">
+        <span class="kpi-icon">💳</span>
+        <div class="kpi-label">ASK Skatteoversikt</div>
+        <div class="kpi-value" id="askTaxFreeRemaining" style="color: var(--ok);">–</div>
+        <div class="kpi-sub" style="font-size:0.72rem;">Skattefritt uttak igjen</div>
+        <div class="kpi-detail" id="askDetails"></div>
+        <button class="kpi-edit-btn" onclick="openAskSettings()">⚙️ Innstillinger</button>
       </div>
       <div class="card kpi-card">
         <span class="kpi-icon">💰</span>
@@ -627,6 +638,45 @@
     <footer>Personlig oversikt · Schema v2 · Synkroniseres automatisk mellom PC og mobil via Vercel Blob.</footer>
   </div>
 
+  <!-- ASK Innstillinger Modal -->
+  <div class="modal-backdrop" id="askModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>💳 ASK Skatteinnstillinger</h3>
+        <button class="modal-close" onclick="closeAskModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div>
+          <label for="askTaxFreeInput">Gjenstående skattefritt uttak (kr)</label>
+          <input id="askTaxFreeInput" type="number" min="0" step="100" placeholder="f.eks. 245000" />
+          <div style="font-size:0.75rem;color:var(--muted);margin-top:4px;">Hvor mye kan du ta ut skattefritt i dag? Oppdateres automatisk ved fremtidige innskudd/uttak.</div>
+        </div>
+        <div>
+          <label for="askScreeningRateInput">Skjermingsrente etter skatt (%)</label>
+          <input id="askScreeningRateInput" type="number" min="0" max="20" step="0.01" placeholder="f.eks. 2.4" />
+          <div style="font-size:0.75rem;color:var(--muted);margin-top:4px;">Risikofri rente etter skatt. 2025-nivå: ca 2.4%.</div>
+        </div>
+        <div>
+          <label for="askStartDateInput">Portefølje startdato (for posisjoner uten transaksjonshistorikk)</label>
+          <input id="askStartDateInput" type="date" />
+          <div style="font-size:0.75rem;color:var(--muted);margin-top:4px;">Brukes for å beregne skjerming på eksisterende beholdning.</div>
+        </div>
+        <div style="padding:10px;background:var(--surface-alt);border-radius:var(--radius);font-size:0.82rem;color:var(--muted);">
+          <strong style="color:var(--text);">ℹ️ Hvordan det virker:</strong><br>
+          • Innskudd øker skattefritt rom automatisk<br>
+          • Uttak reduserer skattefritt rom automatisk<br>
+          • Skjermingsfradrag beregnes fra transaksjonsdatoer<br>
+          • Skatt ved gevinst: 22% av (gevinst − skjerming)
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button onclick="closeAskModal()">Avbryt</button>
+        <button class="primary" onclick="saveAskSettings()">💾 Lagre innstillinger</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Transaksjon Modal -->
   <div class="modal-backdrop" id="txModal">
     <div class="modal">
       <div class="modal-header">
@@ -662,9 +712,12 @@
 
   <script>
     const STORAGE_KEY = "aksjer_oversikt_2027_v2";
-    const SCHEMA_VERSION = 3;
+    const SCHEMA_VERSION = 4;
     const MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Des"];
     const TAX_RATE_DIVIDEND = 0.3784;
+    const TAX_RATE_GAIN = 0.22;
+    const DEFAULT_SCREENING_RATE = 0.024;
+    const DEFAULT_PORTFOLIO_START = "2023-01-01";
 
     const DEFAULT_HOLDINGS = [
       { "id": "enh-u", "symbol": "ENH.OL", "name": "SED Energy Holdings", "owner": "Ufordelt", "account": "ASK", "taxType": "utbytte", "shares": 4067, "dividendPerShare": 0, "months": [], "recommendation": "Sterk kjøp", "targetPrice": 8.50, "avgPrice": null },
@@ -717,7 +770,10 @@
     let state = {
       schemaVersion: SCHEMA_VERSION, scenario: 1, ownerFilter: "Alle",
       holdings: [], funds: [], fundDeposits: [], transactions: [], quotes: {},
-      quotesUpdatedAt: null, cloudUpdatedAt: null
+      quotesUpdatedAt: null, cloudUpdatedAt: null,
+      askTaxFreeRemaining: 0,
+      askScreeningRate: DEFAULT_SCREENING_RATE,
+      askPortfolioStart: DEFAULT_PORTFOLIO_START
     };
     let newSelectedMonths = [4];
     let selectedMonth = null;
@@ -805,6 +861,147 @@
       const pctStr = sign + new Intl.NumberFormat("nb-NO", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(u.pct) + " %";
       const kr = new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(Math.round(u.diff));
       return `<span class="perf-sub ${cls}" style="font-weight:600;" title="Basert på kurs fra kl ${fmtTime(u.at)}">${pctStr} ${sign}${kr} kr</span>`;
+    }
+
+    // 🆕 ASK Skatteberegning
+    function calcAskTax() {
+      const screeningRate = state.askScreeningRate || DEFAULT_SCREENING_RATE;
+      const portfolioStart = state.askPortfolioStart || DEFAULT_PORTFOLIO_START;
+      const now = Date.now();
+      const startDate = new Date(portfolioStart).getTime();
+
+      // Total innskutt kapital
+      let totalInvested = 0;
+      state.holdings.forEach(h => {
+        const avg = (h.avgPrice !== null && h.avgPrice !== undefined && !Number.isNaN(h.avgPrice)) ? Number(h.avgPrice) : 0;
+        totalInvested += avg * h.shares;
+      });
+      state.funds.forEach(f => {
+        totalInvested += Number(f.invested) || 0;
+      });
+
+      // Nåværende markedsverdi
+      let totalMarketValue = 0;
+      state.holdings.forEach(h => {
+        const q = state.quotes[h.symbol];
+        const price = q && typeof q.price === "number" ? q.price : null;
+        if (price !== null) totalMarketValue += h.shares * price;
+      });
+      state.funds.forEach(f => {
+        totalMarketValue += Number(f.amount) || 0;
+      });
+
+      // Urealisert gevinst
+      const unrealizedGain = totalMarketValue - totalInvested;
+
+      // Skjermingsfradrag fra transaksjoner
+      let screeningDeduction = 0;
+
+      // Fra aksje-transaksjoner (kjøp)
+      (state.transactions || []).forEach(tx => {
+        if (tx.type === "buy") {
+          const txDate = new Date(tx.date).getTime();
+          if (!isNaN(txDate)) {
+            const daysOwned = Math.max(0, (now - txDate) / (1000 * 60 * 60 * 24));
+            const investedAmount = tx.quantity * tx.price + (tx.commission || 0);
+            screeningDeduction += investedAmount * screeningRate * (daysOwned / 365);
+          }
+        }
+      });
+
+      // Fra fond-innskudd
+      (state.fundDeposits || []).forEach(dep => {
+        const depDate = new Date(dep.date).getTime();
+        if (!isNaN(depDate)) {
+          const daysOwned = Math.max(0, (now - depDate) / (1000 * 60 * 60 * 24));
+          screeningDeduction += dep.amount * screeningRate * (daysOwned / 365);
+        }
+      });
+
+      // For holdings uten transaksjoner, bruk portfolioStart
+      state.holdings.forEach(h => {
+        const hasTransactions = (state.transactions || []).some(tx => tx.holdingId === h.id && tx.type === "buy");
+        if (!hasTransactions && h.avgPrice && h.shares > 0) {
+          const investedAmount = h.avgPrice * h.shares;
+          const daysOwned = Math.max(0, (now - startDate) / (1000 * 60 * 60 * 24));
+          screeningDeduction += investedAmount * screeningRate * (daysOwned / 365);
+        }
+      });
+
+      state.funds.forEach(f => {
+        const hasDeposits = (state.fundDeposits || []).some(dep => dep.fundId === f.id);
+        if (!hasDeposits && f.invested > 0) {
+          const daysOwned = Math.max(0, (now - startDate) / (1000 * 60 * 60 * 24));
+          screeningDeduction += f.invested * screeningRate * (daysOwned / 365);
+        }
+      });
+
+      // Skattepliktig gevinst ved full realisasjon
+      const taxableGain = Math.max(0, unrealizedGain - screeningDeduction);
+      const estimatedTax = taxableGain * TAX_RATE_GAIN;
+
+      return {
+        taxFreeRemaining: state.askTaxFreeRemaining || 0,
+        totalInvested,
+        totalMarketValue,
+        unrealizedGain,
+        screeningDeduction,
+        taxableGain,
+        estimatedTax,
+        afterTaxValue: totalMarketValue - estimatedTax
+      };
+    }
+
+    function renderAskKpi() {
+      const ask = calcAskTax();
+      const el = document.getElementById("askTaxFreeRemaining");
+      const details = document.getElementById("askDetails");
+      if (!el || !details) return;
+
+      el.textContent = fmtNOK(ask.taxFreeRemaining);
+      el.style.color = ask.taxFreeRemaining > 0 ? "var(--ok)" : "var(--danger)";
+
+      const gainClass = ask.unrealizedGain >= 0 ? "pos" : "neg";
+      const gainSign = ask.unrealizedGain >= 0 ? "+" : "";
+
+      details.innerHTML = `
+        <div class="kpi-detail-row"><span class="label">Innskutt kapital</span><span class="value">${fmtNOK(ask.totalInvested)}</span></div>
+        <div class="kpi-detail-row"><span class="label">Markedsverdi</span><span class="value">${fmtNOK(ask.totalMarketValue)}</span></div>
+        <div class="kpi-detail-row"><span class="label">Urealisert gevinst</span><span class="value ${gainClass}">${gainSign}${fmtNOK(ask.unrealizedGain)}</span></div>
+        <div class="kpi-detail-row"><span class="label">Skjermingsfradrag</span><span class="value">${fmtNOK(ask.screeningDeduction)}</span></div>
+        <div class="kpi-detail-row" style="border-top:1px solid var(--border);padding-top:6px;margin-top:4px;">
+          <span class="label" style="font-weight:600;">Ved full realisasjon:</span>
+          <span></span>
+        </div>
+        <div class="kpi-detail-row"><span class="label">Skattepliktig gevinst</span><span class="value">${fmtNOK(ask.taxableGain)}</span></div>
+        <div class="kpi-detail-row"><span class="label">Estimert skatt (22%)</span><span class="value neg">${fmtNOK(ask.estimatedTax)}</span></div>
+        <div class="kpi-detail-row"><span class="label">Etter skatt</span><span class="value">${fmtNOK(ask.afterTaxValue)}</span></div>
+      `;
+    }
+
+    function openAskSettings() {
+      document.getElementById("askTaxFreeInput").value = state.askTaxFreeRemaining || 0;
+      document.getElementById("askScreeningRateInput").value = ((state.askScreeningRate || DEFAULT_SCREENING_RATE) * 100).toFixed(2);
+      document.getElementById("askStartDateInput").value = state.askPortfolioStart || DEFAULT_PORTFOLIO_START;
+      document.getElementById("askModal").classList.add("open");
+    }
+
+    function closeAskModal() {
+      document.getElementById("askModal").classList.remove("open");
+    }
+
+    function saveAskSettings() {
+      const taxFree = Number(document.getElementById("askTaxFreeInput").value) || 0;
+      const rate = (Number(document.getElementById("askScreeningRateInput").value) || DEFAULT_SCREENING_RATE * 100) / 100;
+      const start = document.getElementById("askStartDateInput").value || DEFAULT_PORTFOLIO_START;
+
+      state.askTaxFreeRemaining = taxFree;
+      state.askScreeningRate = rate;
+      state.askPortfolioStart = start;
+
+      saveState(true);
+      closeAskModal();
+      renderAskKpi();
     }
 
     function buildAggBuckets() {
@@ -901,6 +1098,9 @@
         state.perfOrder = parsed.perfOrder || [];
         state.sortMode = parsed.sortMode || { holdings: "manual", perf: "manual" };
         state.columns = parsed.columns || null;
+        state.askTaxFreeRemaining = parsed.askTaxFreeRemaining || 0;
+        state.askScreeningRate = parsed.askScreeningRate ?? DEFAULT_SCREENING_RATE;
+        state.askPortfolioStart = parsed.askPortfolioStart || DEFAULT_PORTFOLIO_START;
         const today = new Date().toISOString().slice(0, 10);
         state.funds.forEach(f => {
           if (f.lastAppliedDayRef && !f.lastAppliedDate) { f.lastAppliedDate = today; delete f.lastAppliedDayRef; }
@@ -923,6 +1123,9 @@
           if (Array.isArray(data.state.transactions)) state.transactions = data.state.transactions;
           state.scenario = Number(data.state.scenario) || state.scenario || 1;
           state.cloudUpdatedAt = data.state.updatedAt || null;
+          if (data.state.askTaxFreeRemaining !== undefined) state.askTaxFreeRemaining = data.state.askTaxFreeRemaining;
+          if (data.state.askScreeningRate !== undefined) state.askScreeningRate = data.state.askScreeningRate;
+          if (data.state.askPortfolioStart !== undefined) state.askPortfolioStart = data.state.askPortfolioStart;
           recomputeUnrealizedSnapshots();
           saveState(false, true); render();
           statusEl.textContent = "Synkronisert fra skyen (" + new Date(data.state.updatedAt).toLocaleTimeString("nb-NO") + ").";
@@ -938,7 +1141,15 @@
         const res = await fetch("/api/state", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ schemaVersion: SCHEMA_VERSION, scenario: state.scenario, holdings: state.holdings, funds: state.funds, fundDeposits: state.fundDeposits, transactions: state.transactions, baseUpdatedAt: state.cloudUpdatedAt })
+          body: JSON.stringify({
+            schemaVersion: SCHEMA_VERSION, scenario: state.scenario,
+            holdings: state.holdings, funds: state.funds, fundDeposits: state.fundDeposits,
+            transactions: state.transactions,
+            askTaxFreeRemaining: state.askTaxFreeRemaining,
+            askScreeningRate: state.askScreeningRate,
+            askPortfolioStart: state.askPortfolioStart,
+            baseUpdatedAt: state.cloudUpdatedAt
+          })
         });
         if (res.status === 409) {
           const conflictData = await res.json();
@@ -971,7 +1182,10 @@
         funds: state.funds, fundDeposits: state.fundDeposits, transactions: state.transactions,
         quotes: state.quotes, quotesUpdatedAt: state.quotesUpdatedAt, cloudUpdatedAt: state.cloudUpdatedAt,
         holdingsOrder: state.holdingsOrder, perfOrder: state.perfOrder,
-        sortMode: state.sortMode, columns: state.columns
+        sortMode: state.sortMode, columns: state.columns,
+        askTaxFreeRemaining: state.askTaxFreeRemaining,
+        askScreeningRate: state.askScreeningRate,
+        askPortfolioStart: state.askPortfolioStart
       }));
       if (showAlert) document.getElementById("quoteStatus").textContent = "Endringer lagret lokalt – synkroniserer…";
       if (!skipCloud) saveToCloud(showAlert);
@@ -1167,6 +1381,8 @@
       fund.amount = Math.round((before + deposit) * 100) / 100;
       const beforeInv = Number(fund.invested) || 0;
       fund.invested = Math.round((beforeInv + deposit) * 100) / 100;
+      // 🆕 Øk skattefritt uttak med innskuddet
+      state.askTaxFreeRemaining = (state.askTaxFreeRemaining || 0) + deposit;
       if (!Array.isArray(state.fundDeposits)) state.fundDeposits = [];
       state.fundDeposits.unshift({
         id: `dep-${Date.now()}`, date: new Date().toISOString().slice(0, 10),
@@ -1505,7 +1721,14 @@
         const newShares = h.shares + quantity;
         h.avgPrice = Math.round(((oldTotal + newTotal) / newShares) * 100) / 100;
         h.shares = newShares;
-      } else if (type === "sell") { h.shares = Math.max(0, h.shares - quantity); }
+        // 🆕 Øk skattefritt uttak med innskuddet (kostpris)
+        state.askTaxFreeRemaining = (state.askTaxFreeRemaining || 0) + newTotal + commission;
+      } else if (type === "sell") {
+        h.shares = Math.max(0, h.shares - quantity);
+        // 🆕 Reduser skattefritt uttak med uttaksbeløpet (salgsverdi)
+        const saleValue = quantity * price;
+        state.askTaxFreeRemaining = Math.max(0, (state.askTaxFreeRemaining || 0) - saleValue);
+      }
       if (!Array.isArray(state.transactions)) state.transactions = [];
       state.transactions.unshift({ id: `tx-${Date.now()}`, date, holdingId, symbol: h.symbol, name: h.name, owner: h.owner, type, quantity, price, commission, account, note, realized, createdAt: Date.now() });
       recomputeUnrealizedSnapshots();
@@ -1566,11 +1789,9 @@
         if (q && typeof q.price === "number") { totalValue += h.shares * q.price; hasQuotes = true; }
       });
 
-      // 🆕 Inkluder fond i totalverdien (aksjer + fond)
       state.funds.forEach(f => { totalValue += Number(f.amount) || 0; });
       const hasAnyValue = hasQuotes || state.funds.length > 0;
 
-      // 🆕 Beregn porteføljeverdi per eier (aksjer + fond)
       const ownerValue = { Kenneth: 0, Marielle: 0, Ufordelt: 0 };
       state.holdings.forEach(h => {
         const q = state.quotes[h.symbol];
@@ -1589,7 +1810,6 @@
       document.getElementById("scenarioLabel").textContent = `${state.scenario.toFixed(2).replace(".", ",")}×`;
       document.getElementById("scenarioSlider").value = state.scenario;
 
-      // 🆕 Oppdater eier-oppdeling for porteføljeverdi (inkluderer Ufordelt hvis finnes)
       const kpiValueOwners = document.getElementById("kpiValueOwners");
       if (kpiValueOwners) {
         const uRow = ownerValue.Ufordelt > 0
@@ -1623,6 +1843,9 @@
           <div class="kpi-owner-row ${kCls}"><span class="owner-dot k"></span><span class="owner-name">Kenneth</span><span class="owner-amount">${kStr}</span></div>
           <div class="kpi-owner-row ${mCls}"><span class="owner-dot m"></span><span class="owner-name">Marielle</span><span class="owner-amount">${mStr}</span></div>`;
       }
+
+      // 🆕 Render ASK KPI
+      renderAskKpi();
 
       const banner = document.getElementById("unassignedBanner");
       if (unassignedGross > 0) { banner.classList.add("visible"); document.getElementById("unassignedText").textContent = `Du har ${fmtNOK(unassignedGross)} i estimert utbytte som er satt til «Ufordelt».`; }
@@ -1705,7 +1928,7 @@
     }
 
     function exportJSON() {
-      const blob = new Blob([JSON.stringify({ schemaVersion: SCHEMA_VERSION, exportedAt: new Date().toISOString(), scenario: state.scenario, holdings: state.holdings, funds: state.funds, transactions: state.transactions }, null, 2)], { type: "application/json" });
+      const blob = new Blob([JSON.stringify({ schemaVersion: SCHEMA_VERSION, exportedAt: new Date().toISOString(), scenario: state.scenario, holdings: state.holdings, funds: state.funds, transactions: state.transactions, askTaxFreeRemaining: state.askTaxFreeRemaining, askScreeningRate: state.askScreeningRate, askPortfolioStart: state.askPortfolioStart }, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = "aksjeoversikt-2027-backup.json";
@@ -1724,6 +1947,9 @@
             if (Array.isArray(data.funds)) state.funds = data.funds;
             if (Array.isArray(data.transactions)) state.transactions = data.transactions;
             state.scenario = Number(data.scenario) || 1;
+            if (data.askTaxFreeRemaining !== undefined) state.askTaxFreeRemaining = data.askTaxFreeRemaining;
+            if (data.askScreeningRate !== undefined) state.askScreeningRate = data.askScreeningRate;
+            if (data.askPortfolioStart !== undefined) state.askPortfolioStart = data.askPortfolioStart;
             recomputeUnrealizedSnapshots();
             saveState(true); render();
           } else { alert("Ugyldig JSON-fil."); }
@@ -1777,6 +2003,7 @@
     document.addEventListener("click", (e) => {
       if (!e.target.closest(".bar-col") && !e.target.closest(".monthly-detail-panel") && selectedMonth !== null) { selectedMonth = null; renderMonthlyDetail(); }
       if (e.target.id === "txModal") closeTxModal();
+      if (e.target.id === "askModal") closeAskModal();
     });
 
     function ensureTableCustomizationState() {

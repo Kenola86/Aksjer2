@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>🆕 v8 – Kenneth og Marielles Porteføljeoversikt</title>
+  <title>🆕 v9 – Kenneth og Marielles Porteføljeoversikt</title>
   <style>
     :root {
       --bg: #f8fafc; --surface: #ffffff; --surface-alt: #f1f5f9;
@@ -279,7 +279,7 @@
     .tx-realized.neg { color: var(--danger); font-weight: 600; }
     .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); z-index: 1000; align-items: center; justify-content: center; padding: 20px; }
     .modal-backdrop.open { display: flex; animation: fadeIn 0.2s ease; }
-    .modal { background: var(--surface); border-radius: var(--radius-lg); padding: 24px; max-width: 500px; width: 100%; max-height: 90vh; overflow-y: auto; box-shadow: var(--shadow-md); }
+    .modal { background: var(--surface); border-radius: var(--radius-lg); padding: 24px; max-width: 600px; width: 100%; max-height: 90vh; overflow-y: auto; box-shadow: var(--shadow-md); }
     .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
     .modal-header h3 { margin: 0; font-size: 1.1rem; font-weight: 700; }
     .modal-close { background: none; border: none; padding: 4px 8px; font-size: 1.2rem; cursor: pointer; color: var(--muted); }
@@ -305,6 +305,16 @@
     ::-webkit-scrollbar-track { background: var(--surface-alt); }
     ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
     ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+    /* ASK detalj-modal */
+    .ask-detail-section { margin-bottom: 16px; }
+    .ask-detail-section h4 { margin: 0 0 8px; font-size: 0.85rem; color: var(--text); font-weight: 700; border-bottom: 1px solid var(--border); padding-bottom: 4px; }
+    .ask-detail-item { display: flex; justify-content: space-between; padding: 4px 0; font-size: 0.8rem; }
+    .ask-detail-item .name { color: var(--muted); flex: 1; }
+    .ask-detail-item .amount { font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+    .ask-detail-total { display: flex; justify-content: space-between; padding: 6px 0; font-size: 0.85rem; font-weight: 700; border-top: 2px solid var(--border); margin-top: 4px; }
+    .ask-formula { background: var(--surface-alt); padding: 10px; border-radius: var(--radius); font-size: 0.78rem; color: var(--muted); margin-top: 8px; font-family: ui-monospace, monospace; }
+    .ask-formula strong { color: var(--text); }
 
     #perfTableBody .m-header,
     #perfTableBody .m-periods { display: none; }
@@ -333,203 +343,56 @@
       .news-item-thumb, .news-item-thumb-placeholder { width: 100%; height: 140px; }
       .modal { padding: 16px; }
 
-      /* 🆕 Porteføljeutvikling: Grid-basert layout for krystallklar justering */
       #perfTable { min-width: auto !important; }
       #perfTable thead { display: none; }
-      #perfTableBody tr {
-        display: block !important;
-        padding: 0 !important;
-        border-bottom: 1px solid var(--border);
-      }
+      #perfTableBody tr { display: block !important; padding: 0 !important; border-bottom: 1px solid var(--border); }
       #perfTableBody tr:hover { background: transparent; }
       #perfTableBody .d-cell { display: none !important; }
       #perfTableBody .m-header,
       #perfTableBody .m-periods { display: block !important; }
 
-      #perfTableBody .m-header {
-        padding: 10px 10px 8px !important;
-        border-bottom: none;
-      }
-      #perfTableBody .m-header-inner {
-        display: grid !important;
-        grid-template-columns: 1fr auto;
-        gap: 10px;
-        align-items: flex-start;
-      }
-      #perfTableBody .m-header-left {
-        min-width: 0;
-      }
-      #perfTableBody .m-header-left strong {
-        font-size: 0.92rem;
-        display: flex;
-        align-items: center;
-        gap: 4px;
-        line-height: 1.25;
-        word-wrap: break-word;
-        overflow-wrap: break-word;
-      }
-      /* Fjern anbefalings-prikk fra mobil for renere layout */
+      #perfTableBody .m-header { padding: 10px 10px 8px !important; border-bottom: none; }
+      #perfTableBody .m-header-inner { display: grid !important; grid-template-columns: 1fr auto; gap: 10px; align-items: flex-start; }
+      #perfTableBody .m-header-left { min-width: 0; }
+      #perfTableBody .m-header-left strong { font-size: 0.92rem; display: flex; align-items: center; gap: 4px; line-height: 1.25; word-wrap: break-word; overflow-wrap: break-word; }
       #perfTableBody .m-header-left strong .rec-dot { display: none; }
-      #perfTableBody .m-header-left .ticker-line {
-        margin-top: 3px;
-        font-size: 0.72rem;
-        gap: 4px;
-      }
+      #perfTableBody .m-header-left .ticker-line { margin-top: 3px; font-size: 0.72rem; gap: 4px; }
       #perfTableBody .m-header-left .ticker-line .ticker-sym { display: none; }
-      #perfTableBody .m-header-left .ticker-line .ticker-price::before {
-        content: "Kurs: ";
-        color: var(--muted);
-        font-weight: 500;
-      }
-      #perfTableBody .m-header-left .ticker-line .ticker-price {
-        font-weight: 700;
-        color: var(--text);
-        font-size: 0.78rem;
-      }
-      #perfTableBody .m-header-right {
-        text-align: right;
-        min-width: 110px;
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-      }
-      #perfTableBody .m-owner-row {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-end;
-        gap: 1px;
-        padding-bottom: 4px;
-      }
-      #perfTableBody .m-owner-row + .m-owner-row {
-        border-top: 1px dashed var(--border);
-        padding-top: 4px;
-      }
-      #perfTableBody .m-owner-top {
-        display: flex;
-        align-items: center;
-        gap: 5px;
-        justify-content: flex-end;
-      }
-      #perfTableBody .m-value {
-        font-size: 0.92rem;
-        font-weight: 700;
-        font-variant-numeric: tabular-nums;
-        color: var(--text);
-        white-space: nowrap;
-      }
+      #perfTableBody .m-header-left .ticker-line .ticker-price::before { content: "Kurs: "; color: var(--muted); font-weight: 500; }
+      #perfTableBody .m-header-left .ticker-line .ticker-price { font-weight: 700; color: var(--text); font-size: 0.78rem; }
+      #perfTableBody .m-header-right { text-align: right; min-width: 110px; display: flex; flex-direction: column; gap: 2px; }
+      #perfTableBody .m-owner-row { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; padding-bottom: 4px; }
+      #perfTableBody .m-owner-row + .m-owner-row { border-top: 1px dashed var(--border); padding-top: 4px; }
+      #perfTableBody .m-owner-top { display: flex; align-items: center; gap: 5px; justify-content: flex-end; }
+      #perfTableBody .m-value { font-size: 0.92rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text); white-space: nowrap; }
       #perfTableBody .m-owner-badge { flex-shrink: 0; }
       #perfTableBody .m-owner-badge .badge { padding: 1px 5px; font-size: 0.6rem; }
-      #perfTableBody .m-unrealized {
-        font-size: 0.75rem;
-        font-weight: 600;
-        font-variant-numeric: tabular-nums;
-        white-space: nowrap;
-      }
+      #perfTableBody .m-unrealized { font-size: 0.75rem; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
       #perfTableBody .m-unrealized.pos { color: var(--ok); }
       #perfTableBody .m-unrealized.neg { color: var(--danger); }
 
-      #perfTableBody .m-periods {
-        padding: 4px 0 8px !important;
-        border-bottom: 1px solid var(--border);
-      }
-      #perfTableBody .m-periods-scroll {
-        display: grid;
-        grid-template-columns: repeat(6, 1fr);
-        gap: 0;
-      }
-      #perfTableBody .m-period {
-        text-align: center;
-        padding: 3px 2px;
-        border-right: 1px solid var(--border);
-        display: flex;
-        flex-direction: column;
-        gap: 1px;
-        min-width: 0;
-      }
+      #perfTableBody .m-periods { padding: 4px 0 8px !important; border-bottom: 1px solid var(--border); }
+      #perfTableBody .m-periods-scroll { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0; }
+      #perfTableBody .m-period { text-align: center; padding: 3px 2px; border-right: 1px solid var(--border); display: flex; flex-direction: column; gap: 1px; min-width: 0; }
       #perfTableBody .m-period:last-child { border-right: none; }
-      #perfTableBody .m-period .p-label {
-        font-size: 0.58rem;
-        color: var(--muted);
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.02em;
-      }
-      #perfTableBody .m-period .p-pct {
-        font-size: 0.72rem;
-        font-weight: 700;
-        font-variant-numeric: tabular-nums;
-        line-height: 1.2;
-      }
-      #perfTableBody .m-period .p-kr {
-        font-size: 0.6rem;
-        color: var(--muted);
-        font-variant-numeric: tabular-nums;
-        line-height: 1.2;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 3px;
-        flex-wrap: wrap;
-      }
-      #perfTableBody .m-period .p-pct.pos,
-      #perfTableBody .m-period .p-kr.pos { color: var(--ok); }
-      #perfTableBody .m-period .p-pct.neg,
-      #perfTableBody .m-period .p-kr.neg { color: var(--danger); }
+      #perfTableBody .m-period .p-label { font-size: 0.58rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.02em; }
+      #perfTableBody .m-period .p-pct { font-size: 0.72rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; }
+      #perfTableBody .m-period .p-kr { font-size: 0.6rem; color: var(--muted); font-variant-numeric: tabular-nums; line-height: 1.2; display: flex; align-items: center; justify-content: center; gap: 3px; flex-wrap: wrap; }
+      #perfTableBody .m-period .p-pct.pos, #perfTableBody .m-period .p-kr.pos { color: var(--ok); }
+      #perfTableBody .m-period .p-pct.neg, #perfTableBody .m-period .p-kr.neg { color: var(--danger); }
 
-      #perfTableBody .drag-handle,
-      #perfTableBody .row-move-btns { display: none !important; }
+      #perfTableBody .drag-handle, #perfTableBody .row-move-btns { display: none !important; }
 
-      /* Mine aksjer: kort-layout */
       #holdingsTable { min-width: auto !important; }
       #holdingsTable thead { display: none; }
-      #holdingsBody tr {
-        display: block;
-        margin-bottom: 12px;
-        border: 1px solid var(--border);
-        border-radius: var(--radius-lg);
-        padding: 12px;
-        background: var(--surface);
-      }
-      #holdingsBody td {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 6px 0;
-        border: none;
-        flex-wrap: wrap;
-      }
-      #holdingsBody td::before {
-        content: attr(data-label);
-        font-weight: 600;
-        color: var(--muted);
-        font-size: 0.75rem;
-        margin-right: 8px;
-      }
-      #holdingsBody td.sticky-col {
-        position: static;
-        box-shadow: none;
-        padding-bottom: 12px;
-        border-bottom: 1px solid var(--border);
-        margin-bottom: 8px;
-        flex-direction: column;
-        align-items: flex-start;
-      }
+      #holdingsBody tr { display: block; margin-bottom: 12px; border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 12px; background: var(--surface); }
+      #holdingsBody td { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border: none; flex-wrap: wrap; }
+      #holdingsBody td::before { content: attr(data-label); font-weight: 600; color: var(--muted); font-size: 0.75rem; margin-right: 8px; }
+      #holdingsBody td.sticky-col { position: static; box-shadow: none; padding-bottom: 12px; border-bottom: 1px solid var(--border); margin-bottom: 8px; flex-direction: column; align-items: flex-start; }
       #holdingsBody td.sticky-col::before { display: none; }
       #holdingsBody td input, #holdingsBody td select { width: auto; min-width: 100px; }
-
-      #holdingsBody .month-chips {
-        display: grid !important;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 4px;
-        min-width: auto !important;
-        width: 100%;
-      }
-      #holdingsBody .month-chips .chip {
-        text-align: center;
-        padding: 5px 2px;
-        font-size: 0.72rem;
-        flex: none;
-      }
+      #holdingsBody .month-chips { display: grid !important; grid-template-columns: repeat(4, 1fr); gap: 4px; min-width: auto !important; width: 100%; }
+      #holdingsBody .month-chips .chip { text-align: center; padding: 5px 2px; font-size: 0.72rem; flex: none; }
 
       #fundsBody td, #fundsBody th { padding: 6px 4px !important; font-size: 0.72rem !important; }
       #fundsBody input { font-size: 0.72rem !important; padding: 6px 4px !important; }
@@ -552,7 +415,7 @@
   <div class="container">
     <header>
       <div>
-        <h1>📊 Kenneth og Marielles Porteføljeoversikt <span class="version-tag">v8</span></h1>
+        <h1>📊 Kenneth og Marielles Porteføljeoversikt <span class="version-tag">v9</span></h1>
         <p class="subtitle">Utbytte, beholdning, skattetype og scenario-stresstest · Alle beløp i NOK</p>
       </div>
       <div class="header-actions">
@@ -594,7 +457,10 @@
         <div class="kpi-value" id="askTaxFreeRemaining" style="color: var(--ok);">–</div>
         <div class="kpi-sub" style="font-size:0.72rem;">Skattefritt uttak igjen</div>
         <div class="kpi-detail" id="askDetails"></div>
-        <button class="kpi-edit-btn" onclick="openAskSettings()">⚙️ Innstillinger</button>
+        <div style="display:flex;gap:6px;margin-top:8px;">
+          <button class="kpi-edit-btn" onclick="openAskDetails()" style="flex:1;">📊 Vis detaljer</button>
+          <button class="kpi-edit-btn" onclick="openAskSettings()" style="flex:1;">⚙️ Innstillinger</button>
+        </div>
       </div>
       <div class="card kpi-card">
         <span class="kpi-icon">💰</span>
@@ -830,7 +696,21 @@
       </ul>
     </div>
 
-    <footer>Personlig oversikt · <strong>v8</strong> · Synkroniseres automatisk mellom PC og mobil via Vercel Blob.</footer>
+    <footer>Personlig oversikt · <strong>v9</strong> · Synkroniseres automatisk mellom PC og mobil via Vercel Blob.</footer>
+  </div>
+
+  <!-- ASK Detaljer Modal -->
+  <div class="modal-backdrop" id="askDetailsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>📊 ASK Skatteberegning – Detaljer</h3>
+        <button class="modal-close" onclick="closeAskDetailsModal()">✕</button>
+      </div>
+      <div class="modal-body" id="askDetailsContent"></div>
+      <div class="modal-footer">
+        <button onclick="closeAskDetailsModal()">Lukk</button>
+      </div>
+    </div>
   </div>
 
   <div class="modal-backdrop" id="askModal">
@@ -905,7 +785,7 @@
 
   <script>
     const STORAGE_KEY = "aksjer_oversikt_2027_v2";
-    const SCHEMA_VERSION = 8;
+    const SCHEMA_VERSION = 9;
     const MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Des"];
     const TAX_RATE_DIVIDEND = 0.3784;
     const TAX_RATE_WITHDRAWAL = 0.3784;
@@ -1061,6 +941,7 @@
       return `<span class="perf-sub ${cls}" style="font-weight:600;" title="Basert på kurs fra kl ${fmtTime(u.at)}">${pctStr} ${sign}${kr} kr</span>`;
     }
 
+    // 🆕 ASK-beregning med detaljert breakdown
     function calcAskTax() {
       const screeningRate = state.askScreeningRate || DEFAULT_SCREENING_RATE;
       const portfolioStart = state.askPortfolioStart || DEFAULT_PORTFOLIO_START;
@@ -1068,26 +949,51 @@
       const startDate = new Date(portfolioStart).getTime();
 
       let totalInvested = 0;
+      const stockInvestedDetails = [];
       state.holdings.forEach(h => {
         const avg = (h.avgPrice !== null && h.avgPrice !== undefined && !Number.isNaN(h.avgPrice)) ? Number(h.avgPrice) : 0;
-        totalInvested += avg * h.shares;
+        const invested = avg * h.shares;
+        totalInvested += invested;
+        if (h.shares > 0 && avg > 0) {
+          stockInvestedDetails.push({ name: h.name, symbol: h.symbol, invested, shares: h.shares, avgPrice: avg });
+        }
       });
+
+      const fundInvestedDetails = [];
       state.funds.forEach(f => {
-        totalInvested += Number(f.invested) || 0;
+        const invested = Number(f.invested) || 0;
+        totalInvested += invested;
+        if (invested > 0) {
+          fundInvestedDetails.push({ name: f.name, invested, owner: f.owner });
+        }
       });
 
       let totalMarketValue = 0;
+      const stockValueDetails = [];
       state.holdings.forEach(h => {
         const q = state.quotes[h.symbol];
         const price = q && typeof q.price === "number" ? q.price : null;
-        if (price !== null) totalMarketValue += h.shares * price;
+        const value = price !== null ? h.shares * price : 0;
+        totalMarketValue += value;
+        if (h.shares > 0) {
+          stockValueDetails.push({ name: h.name, symbol: h.symbol, value, price: price || 0, shares: h.shares });
+        }
       });
+
+      const fundValueDetails = [];
       state.funds.forEach(f => {
-        totalMarketValue += Number(f.amount) || 0;
+        const value = Number(f.amount) || 0;
+        totalMarketValue += value;
+        if (value > 0) {
+          fundValueDetails.push({ name: f.name, value, owner: f.owner });
+        }
       });
 
       const unrealizedGain = totalMarketValue - totalInvested;
+
+      // Skjermingsfradrag - detaljert
       let screeningDeduction = 0;
+      const screeningDetails = [];
 
       (state.transactions || []).forEach(tx => {
         if (tx.type === "buy") {
@@ -1095,7 +1001,15 @@
           if (!isNaN(txDate)) {
             const daysOwned = Math.max(0, (now - txDate) / (1000 * 60 * 60 * 24));
             const investedAmount = tx.quantity * tx.price + (tx.commission || 0);
-            screeningDeduction += investedAmount * screeningRate * (daysOwned / 365);
+            const deduction = investedAmount * screeningRate * (daysOwned / 365);
+            screeningDeduction += deduction;
+            screeningDetails.push({
+              type: "Transaksjon",
+              name: `${tx.name} (${tx.date})`,
+              amount: investedAmount,
+              days: Math.round(daysOwned),
+              deduction
+            });
           }
         }
       });
@@ -1104,7 +1018,15 @@
         const depDate = new Date(dep.date).getTime();
         if (!isNaN(depDate)) {
           const daysOwned = Math.max(0, (now - depDate) / (1000 * 60 * 60 * 24));
-          screeningDeduction += dep.amount * screeningRate * (daysOwned / 365);
+          const deduction = dep.amount * screeningRate * (daysOwned / 365);
+          screeningDeduction += deduction;
+          screeningDetails.push({
+            type: "Fond-innskudd",
+            name: `${dep.fundName} (${dep.date})`,
+            amount: dep.amount,
+            days: Math.round(daysOwned),
+            deduction
+          });
         }
       });
 
@@ -1113,7 +1035,15 @@
         if (!hasTransactions && h.avgPrice && h.shares > 0) {
           const investedAmount = h.avgPrice * h.shares;
           const daysOwned = Math.max(0, (now - startDate) / (1000 * 60 * 60 * 24));
-          screeningDeduction += investedAmount * screeningRate * (daysOwned / 365);
+          const deduction = investedAmount * screeningRate * (daysOwned / 365);
+          screeningDeduction += deduction;
+          screeningDetails.push({
+            type: "Aksje (manuell)",
+            name: `${h.name} (fra ${portfolioStart})`,
+            amount: investedAmount,
+            days: Math.round(daysOwned),
+            deduction
+          });
         }
       });
 
@@ -1121,7 +1051,15 @@
         const hasDeposits = (state.fundDeposits || []).some(dep => dep.fundId === f.id);
         if (!hasDeposits && f.invested > 0) {
           const daysOwned = Math.max(0, (now - startDate) / (1000 * 60 * 60 * 24));
-          screeningDeduction += f.invested * screeningRate * (daysOwned / 365);
+          const deduction = f.invested * screeningRate * (daysOwned / 365);
+          screeningDeduction += deduction;
+          screeningDetails.push({
+            type: "Fond (manuell)",
+            name: `${f.name} (fra ${portfolioStart})`,
+            amount: f.invested,
+            days: Math.round(daysOwned),
+            deduction
+          });
         }
       });
 
@@ -1130,7 +1068,25 @@
       const taxableGain = Math.max(0, taxableWithdrawal - screeningDeduction);
       const estimatedTax = taxableGain * TAX_RATE_WITHDRAWAL;
 
-      return { taxFreeRemaining, totalInvested, totalMarketValue, unrealizedGain, screeningDeduction, taxableWithdrawal, taxableGain, estimatedTax, afterTaxValue: totalMarketValue - estimatedTax };
+      return {
+        taxFreeRemaining,
+        totalInvested,
+        totalMarketValue,
+        unrealizedGain,
+        screeningDeduction,
+        screeningDetails,
+        stockInvestedDetails,
+        fundInvestedDetails,
+        stockValueDetails,
+        fundValueDetails,
+        taxableWithdrawal,
+        taxableGain,
+        estimatedTax,
+        afterTaxValue: totalMarketValue - estimatedTax,
+        screeningRate,
+        portfolioStart,
+        daysSinceStart: Math.max(0, Math.round((now - startDate) / (1000 * 60 * 60 * 24)))
+      };
     }
 
     function renderAskKpi() {
@@ -1151,9 +1107,94 @@
           <span class="label" style="font-weight:600;">Ved full uttak:</span><span></span>
         </div>
         <div class="kpi-detail-row"><span class="label">Skattepliktig uttak</span><span class="value">${fmtNOK(ask.taxableWithdrawal)}</span></div>
+        <div class="kpi-detail-row"><span class="label">Etter skjerming</span><span class="value">${fmtNOK(ask.taxableGain)}</span></div>
         <div class="kpi-detail-row"><span class="label">Estimert skatt (37,84%)</span><span class="value neg">${fmtNOK(ask.estimatedTax)}</span></div>
         <div class="kpi-detail-row"><span class="label">Etter skatt</span><span class="value">${fmtNOK(ask.afterTaxValue)}</span></div>`;
     }
+
+    // 🆕 Vis detaljert breakdown i modal
+    function openAskDetails() {
+      const ask = calcAskTax();
+      const content = document.getElementById("askDetailsContent");
+
+      let html = '';
+
+      // Formel-oversikt
+      html += `<div class="ask-detail-section">
+        <h4>📐 Beregningsformler</h4>
+        <div class="ask-formula">
+          <strong>Skattepliktig uttak</strong> = Markedsverdi − Skattefritt uttak igjen<br>
+          = ${fmtNOK(ask.totalMarketValue)} − ${fmtNOK(ask.taxFreeRemaining)}<br>
+          = <strong>${fmtNOK(ask.taxableWithdrawal)}</strong><br><br>
+          <strong>Etter skjerming</strong> = Skattepliktig uttak − Skjermingsfradrag<br>
+          = ${fmtNOK(ask.taxableWithdrawal)} − ${fmtNOK(ask.screeningDeduction)}<br>
+          = <strong>${fmtNOK(ask.taxableGain)}</strong><br><br>
+          <strong>Skatt</strong> = Etter skjerming × 37,84%<br>
+          = ${fmtNOK(ask.taxableGain)} × 0,3784<br>
+          = <strong>${fmtNOK(ask.estimatedTax)}</strong><br><br>
+          <strong>Etter skatt</strong> = Markedsverdi − Skatt<br>
+          = ${fmtNOK(ask.totalMarketValue)} − ${fmtNOK(ask.estimatedTax)}<br>
+          = <strong>${fmtNOK(ask.afterTaxValue)}</strong>
+        </div>
+      </div>`;
+
+      // Innskutt kapital breakdown
+      html += `<div class="ask-detail-section">
+        <h4>💰 Innskutt kapital: ${fmtNOK(ask.totalInvested)}</h4>`;
+      if (ask.stockInvestedDetails.length > 0) {
+        html += `<div style="font-size:0.75rem;color:var(--muted);margin-bottom:4px;">Aksjer:</div>`;
+        ask.stockInvestedDetails.forEach(d => {
+          html += `<div class="ask-detail-item"><span class="name">${d.name} (${d.shares} × ${fmtPrice(d.avgPrice)})</span><span class="amount">${fmtNOK(d.invested)}</span></div>`;
+        });
+      }
+      if (ask.fundInvestedDetails.length > 0) {
+        html += `<div style="font-size:0.75rem;color:var(--muted);margin:8px 0 4px;">Fond:</div>`;
+        ask.fundInvestedDetails.forEach(d => {
+          html += `<div class="ask-detail-item"><span class="name">${d.name} (${d.owner})</span><span class="amount">${fmtNOK(d.invested)}</span></div>`;
+        });
+      }
+      html += `</div>`;
+
+      // Markedsverdi breakdown
+      html += `<div class="ask-detail-section">
+        <h4>📊 Markedsverdi: ${fmtNOK(ask.totalMarketValue)}</h4>`;
+      if (ask.stockValueDetails.length > 0) {
+        html += `<div style="font-size:0.75rem;color:var(--muted);margin-bottom:4px;">Aksjer:</div>`;
+        ask.stockValueDetails.forEach(d => {
+          html += `<div class="ask-detail-item"><span class="name">${d.name} (${d.shares} × ${fmtPrice(d.price)})</span><span class="amount">${fmtNOK(d.value)}</span></div>`;
+        });
+      }
+      if (ask.fundValueDetails.length > 0) {
+        html += `<div style="font-size:0.75rem;color:var(--muted);margin:8px 0 4px;">Fond:</div>`;
+        ask.fundValueDetails.forEach(d => {
+          html += `<div class="ask-detail-item"><span class="name">${d.name} (${d.owner})</span><span class="amount">${fmtNOK(d.value)}</span></div>`;
+        });
+      }
+      html += `</div>`;
+
+      // Skjermingsfradrag breakdown
+      html += `<div class="ask-detail-section">
+        <h4>🛡️ Skjermingsfradrag: ${fmtNOK(ask.screeningDeduction)}</h4>
+        <div style="font-size:0.75rem;color:var(--muted);margin-bottom:8px;">
+          Skjermingsrente: ${(ask.screeningRate * 100).toFixed(2)}% · Startdato: ${ask.portfolioStart} · ${ask.daysSinceStart} dager
+        </div>`;
+      if (ask.screeningDetails.length === 0) {
+        html += `<div style="font-size:0.8rem;color:var(--muted);font-style:italic;">Ingen skjerming beregnet. Legg til transaksjoner eller fond-innskudd for å beregne skjerming.</div>`;
+      } else {
+        ask.screeningDetails.forEach(d => {
+          html += `<div class="ask-detail-item">
+            <span class="name">${d.type}: ${d.name}<br><span style="font-size:0.7rem;">${fmtNOK(d.amount)} × ${(ask.screeningRate * 100).toFixed(2)}% × ${d.days}/365</span></span>
+            <span class="amount">${fmtNOK(d.deduction)}</span>
+          </div>`;
+        });
+      }
+      html += `</div>`;
+
+      content.innerHTML = html;
+      document.getElementById("askDetailsModal").classList.add("open");
+    }
+
+    function closeAskDetailsModal() { document.getElementById("askDetailsModal").classList.remove("open"); }
 
     function openAskSettings() {
       document.getElementById("askTaxFreeInput").value = state.askTaxFreeRemaining || 0;
@@ -1704,7 +1745,6 @@
         { key: "year", label: "1 år" }
       ];
 
-      // --- AKSJER ---
       const filtered = state.ownerFilter === "Alle" ? state.holdings : state.holdings.filter(h => h.owner === state.ownerFilter);
       tbody.innerHTML = "";
       filtered.forEach(h => {
@@ -1771,7 +1811,6 @@
         tbody.appendChild(tr);
       });
 
-      // --- FOND ---
       const filteredFunds = state.ownerFilter === "Alle" ? state.funds : state.funds.filter(f => f.owner === state.ownerFilter);
       const fundGroups = [];
       const fundGroupMap = {};
@@ -2279,6 +2318,7 @@
       if (!e.target.closest(".bar-col") && !e.target.closest(".monthly-detail-panel") && selectedMonth !== null) { selectedMonth = null; renderMonthlyDetail(); }
       if (e.target.id === "txModal") closeTxModal();
       if (e.target.id === "askModal") closeAskModal();
+      if (e.target.id === "askDetailsModal") closeAskDetailsModal();
     });
 
     function ensureTableCustomizationState() {

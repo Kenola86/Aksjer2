@@ -335,6 +335,57 @@
       .portfolio-table tbody td:first-child { padding-left: 8px; font-size: 0.72rem; }
       .portfolio-table .kr-sub { font-size: 0.6rem; }
       .portfolio-section-title { padding: 6px 10px; font-size: 0.68rem; }
+      
+      /* 🆕 Mine aksjer som kort på mobil */
+      #holdingsBody {
+        display: block;
+      }
+      #holdingsBody tr {
+        display: block;
+        margin-bottom: 12px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 12px;
+        background: var(--surface);
+      }
+      #holdingsBody td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 6px 0;
+        border: none;
+        flex-wrap: wrap;
+      }
+      #holdingsBody td::before {
+        content: attr(data-label);
+        font-weight: 600;
+        color: var(--muted);
+        font-size: 0.75rem;
+        margin-right: 8px;
+      }
+      #holdingsBody td.sticky-col {
+        position: static;
+        box-shadow: none;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 8px;
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      #holdingsBody td.sticky-col::before {
+        display: none;
+      }
+      #holdingsBody thead {
+        display: none;
+      }
+      #holdingsBody td input,
+      #holdingsBody td select {
+        width: auto;
+        min-width: 100px;
+      }
+      #holdingsBody .month-chips {
+        justify-content: flex-end;
+      }
     }
     @media (max-width: 480px) {
       .header-actions { grid-template-columns: 1fr; }
@@ -887,7 +938,6 @@
       });
 
       const unrealizedGain = totalMarketValue - totalInvested;
-
       let screeningDeduction = 0;
 
       (state.transactions || []).forEach(tx => {
@@ -1472,7 +1522,6 @@
       renderDepositHistory();
     }
 
-    // 🆕 Oppdatert med utskrevne periode-labels
     function renderPortfolioOverview() {
       const container = document.getElementById("portfolioOverview");
       if (!container) return;
@@ -2140,23 +2189,23 @@
           const chipsHtml = MONTHS.map((label, mIdx) => { const m = mIdx + 1; const cls = h.months.includes(m) ? "chip selected" : "chip"; return `<span class="${cls}" onclick="toggleMonth('${h.id}', ${m})">${label}</span>`; }).join("");
           const avgPriceVal = h.avgPrice !== null ? h.avgPrice : "";
           const cells = {
-            owner: `<td><select onchange="updateField('${h.id}', 'owner', this.value)" style="min-width:100px;"><option value="Kenneth" ${h.owner === "Kenneth" ? "selected" : ""}>Kenneth</option><option value="Marielle" ${h.owner === "Marielle" ? "selected" : ""}>Marielle</option><option value="Ufordelt" ${h.owner === "Ufordelt" ? "selected" : ""}>Ufordelt</option></select></td>`,
-            shares: `<td class="num"><input type="number" min="0" step="1" value="${h.shares}" style="width:76px;text-align:right;" onchange="updateField('${h.id}', 'shares', this.value)" /></td>`,
-            avgPrice: `<td class="num"><input type="number" min="0" step="0.01" value="${avgPriceVal}" placeholder="–" class="avg-price-input" onchange="updateField('${h.id}', 'avgPrice', this.value)" title="Snitt innkjøpspris" /></td>`,
-            price: `<td class="num">${price !== null ? fmtPrice(price) : "–"}</td>`,
-            unrealized: `<td class="num">${buildUnrealizedLine(h) || `<span style="color:var(--muted);font-size:0.8rem;">–</span>`}</td>`,
-            rec: `<td><div style="display:flex;flex-direction:column;gap:4px;min-width:108px;"><span class="badge ${recClass}" style="text-align:center;">${rec}${q && q.analystCount ? ` (${q.analystCount})` : ""}</span><select onchange="updateField('${h.id}', 'recommendation', this.value)" style="padding:3px 6px;font-size:0.76rem;"><option value="Sterk kjøp" ${rec === "Sterk kjøp" ? "selected" : ""}>Sterk kjøp</option><option value="Kjøp" ${rec === "Kjøp" ? "selected" : ""}>Kjøp</option><option value="Hold" ${rec === "Hold" ? "selected" : ""}>Hold</option><option value="Selg" ${rec === "Selg" ? "selected" : ""}>Selg</option><option value="Ingen" ${rec === "Ingen" ? "selected" : ""}>Ingen</option></select></div></td>`,
-            target: `<td class="num"><input type="number" min="0" step="0.01" value="${target !== null ? target : ""}" placeholder="–" style="width:78px;text-align:right;" onchange="updateField('${h.id}', 'targetPrice', this.value)" /></td>`,
-            upside: `<td class="num ${upsidePct !== null ? (upsidePct >= 0 ? "pos" : "neg") : ""}"><strong>${upsidePct !== null ? ((upsidePct > 0 ? "+" : "") + fmtPct(upsidePct)) : "–"}</strong></td>`,
-            yield: `<td class="num">${yieldPct !== null ? fmtPct(yieldPct) : "–"}</td>`,
-            gross: `<td class="num"><strong>${fmtNOK(gross)}</strong></td>`,
-            months: `<td><div class="month-chips" style="min-width:220px;">${chipsHtml}</div></td>`,
-            actions: `<td><button class="sm danger" onclick="deleteHolding('${h.id}')">Slett</button></td>`
+            owner: `<td data-label="Eier"><select onchange="updateField('${h.id}', 'owner', this.value)" style="min-width:100px;"><option value="Kenneth" ${h.owner === "Kenneth" ? "selected" : ""}>Kenneth</option><option value="Marielle" ${h.owner === "Marielle" ? "selected" : ""}>Marielle</option><option value="Ufordelt" ${h.owner === "Ufordelt" ? "selected" : ""}>Ufordelt</option></select></td>`,
+            shares: `<td class="num" data-label="Antall"><input type="number" min="0" step="1" value="${h.shares}" style="width:76px;text-align:right;" onchange="updateField('${h.id}', 'shares', this.value)" /></td>`,
+            avgPrice: `<td class="num" data-label="Snittpris"><input type="number" min="0" step="0.01" value="${avgPriceVal}" placeholder="–" class="avg-price-input" onchange="updateField('${h.id}', 'avgPrice', this.value)" title="Snitt innkjøpspris" /></td>`,
+            price: `<td class="num" data-label="Siste kurs">${price !== null ? fmtPrice(price) : "–"}</td>`,
+            unrealized: `<td class="num" data-label="Urealisert">${buildUnrealizedLine(h) || `<span style="color:var(--muted);font-size:0.8rem;">–</span>`}</td>`,
+            rec: `<td data-label="Anbefaling"><div style="display:flex;flex-direction:column;gap:4px;min-width:108px;"><span class="badge ${recClass}" style="text-align:center;">${rec}${q && q.analystCount ? ` (${q.analystCount})` : ""}</span><select onchange="updateField('${h.id}', 'recommendation', this.value)" style="padding:3px 6px;font-size:0.76rem;"><option value="Sterk kjøp" ${rec === "Sterk kjøp" ? "selected" : ""}>Sterk kjøp</option><option value="Kjøp" ${rec === "Kjøp" ? "selected" : ""}>Kjøp</option><option value="Hold" ${rec === "Hold" ? "selected" : ""}>Hold</option><option value="Selg" ${rec === "Selg" ? "selected" : ""}>Selg</option><option value="Ingen" ${rec === "Ingen" ? "selected" : ""}>Ingen</option></select></div></td>`,
+            target: `<td class="num" data-label="Kursmål"><input type="number" min="0" step="0.01" value="${target !== null ? target : ""}" placeholder="–" style="width:78px;text-align:right;" onchange="updateField('${h.id}', 'targetPrice', this.value)" /></td>`,
+            upside: `<td class="num" data-label="Oppside" style="${upsidePct !== null ? (upsidePct >= 0 ? 'color:var(--ok)' : 'color:var(--danger)') : ''}"><strong>${upsidePct !== null ? ((upsidePct > 0 ? "+" : "") + fmtPct(upsidePct)) : "–"}</strong></td>`,
+            yield: `<td class="num" data-label="Yield">${yieldPct !== null ? fmtPct(yieldPct) : "–"}</td>`,
+            gross: `<td class="num" data-label="Estimert (brutto)"><strong>${fmtNOK(gross)}</strong></td>`,
+            months: `<td data-label="Utbyttemåneder"><div class="month-chips" style="min-width:220px;">${chipsHtml}</div></td>`,
+            actions: `<td data-label="Handling"><button class="sm danger" onclick="deleteHolding('${h.id}')">Slett</button></td>`
           };
           const tr = document.createElement("tr");
           tr.dataset.rowIdx = String(idx);
           const moveBtns = `<span class="row-move-btns"><button type="button" ${idx === 0 ? "disabled" : ""} onclick="moveTableRow('holdings', state.holdingsOrder.indexOf('${h.id}'), state.holdingsOrder.indexOf('${h.id}')-1)">↑</button><button type="button" ${idx === list.length - 1 ? "disabled" : ""} onclick="moveTableRow('holdings', state.holdingsOrder.indexOf('${h.id}'), state.holdingsOrder.indexOf('${h.id}')+1)">↓</button></span>`;
-          tr.innerHTML = `<td class="sticky-col"><span class="drag-handle" title="Dra for å flytte">⋮⋮</span>${moveBtns}<strong>${getAssetIcon("stock")}${h.name}${getRecDot(h.recommendation)}</strong><div class="ticker-text">${h.symbol}</div></td>` + hCols.map(c => cells[c] || "").join("");
+          tr.innerHTML = `<td class="sticky-col" data-label=""><span class="drag-handle" title="Dra for å flytte">⋮⋮</span>${moveBtns}<strong>${getAssetIcon("stock")}${h.name}${getRecDot(h.recommendation)}</strong><div class="ticker-text">${h.symbol}</div></td>` + hCols.map(c => cells[c] || "").join("");
           hBody.appendChild(tr);
         });
         attachDragHandlers(hBody, "holdings", rowKeys);

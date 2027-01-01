@@ -304,6 +304,7 @@
 
     /* 🆕 Badge med K/M initialer på mobil */
     .badge-short { display: none; }
+    .badge-full { display: inline; }
 
     @media (max-width: 768px) {
       .container { padding: 16px 12px 60px; }
@@ -335,32 +336,98 @@
       .portfolio-table .kr-sub { font-size: 0.6rem; }
       .portfolio-section-title { padding: 6px 10px; font-size: 0.68rem; }
 
-      /* 🆕 Kompakt porteføljeutvikling-tabell på mobil */
-      #perfTableBody { font-size: 0.72rem; }
-      #perfTableBody td, #perfTableBody th { padding: 4px 4px !important; }
-      #perfTableBody .sticky-col { min-width: 95px !important; max-width: 120px !important; padding: 4px 4px !important; }
-      #perfTableBody .sticky-col strong { font-size: 0.72rem !important; }
-      #perfTableBody .asset-icon { width: 12px !important; height: 12px !important; margin-right: 2px !important; }
-      #perfTableBody .asset-icon svg { width: 9px !important; height: 9px !important; }
-      #perfTableBody .drag-handle { display: none !important; }
-      #perfTableBody .row-move-btns { display: none !important; }
-      #perfTableBody .rec-dot { width: 6px !important; height: 6px !important; margin-left: 2px !important; }
-      #perfTableBody td.num { font-size: 0.7rem !important; padding: 3px 3px !important; }
-      #perfTableBody td.num strong { font-size: 0.72rem !important; }
-      #perfTableBody .perf-sub { font-size: 0.6rem !important; }
-      #perfTableBody .perf-cell { font-size: 0.7rem !important; }
-
-      /* 🆕 Kurs-linje kompakt på mobil */
-      .ticker-line { font-size: 0.6rem; gap: 6px; }
-      .ticker-line .ticker-price { font-size: 0.7rem; }
-
-      /* 🆕 Eier-kolonne: K/M initialer, kompakt badge */
-      #perfTableBody td:nth-child(2) { padding: 4px 2px !important; text-align: center; }
-      #perfTableBody .badge { padding: 2px 6px !important; font-size: 0.6rem !important; letter-spacing: 0.02em; min-width: 22px; text-align: center; }
+      /* 🆕 Nordnet-stil: Kompakt porteføljeutvikling på mobil */
+      #perfTableBody { font-size: 0.62rem; }
+      #perfTableBody td, #perfTableBody th { padding: 3px 2px !important; }
+      
+      #perfTableBody .sticky-col {
+        min-width: 85px !important;
+        max-width: 100px !important;
+        padding: 4px 3px !important;
+      }
+      
+      #perfTableBody .sticky-col strong {
+        font-size: 0.68rem !important;
+        line-height: 1.1;
+      }
+      
+      #perfTableBody .ticker-line {
+        font-size: 0.55rem;
+        gap: 4px;
+        margin-top: 1px;
+      }
+      
+      #perfTableBody .ticker-line .ticker-price {
+        font-size: 0.62rem;
+      }
+      
+      #perfTableBody .asset-icon {
+        width: 10px !important;
+        height: 10px !important;
+        margin-right: 2px !important;
+      }
+      
+      #perfTableBody .asset-icon svg {
+        width: 8px !important;
+        height: 8px !important;
+      }
+      
+      #perfTableBody .drag-handle,
+      #perfTableBody .row-move-btns {
+        display: none !important;
+      }
+      
+      #perfTableBody .rec-dot {
+        width: 5px !important;
+        height: 5px !important;
+        margin-left: 2px !important;
+      }
+      
+      /* Eier: K/M badge */
+      #perfTableBody td:nth-child(2) {
+        padding: 3px 1px !important;
+        text-align: center;
+      }
+      
+      #perfTableBody .badge {
+        padding: 1px 3px !important;
+        font-size: 0.55rem !important;
+        min-width: 18px;
+        text-align: center;
+      }
+      
       .badge-full { display: none; }
       .badge-short { display: inline; }
-
-      /* 🆕 Mine aksjer som kort på mobil */
+      
+      /* Tall-kolonner */
+      #perfTableBody td.num {
+        font-size: 0.6rem !important;
+        padding: 3px 2px !important;
+      }
+      
+      #perfTableBody td.num strong {
+        font-size: 0.62rem !important;
+      }
+      
+      #perfTableBody .perf-cell {
+        font-size: 0.6rem !important;
+      }
+      
+      #perfTableBody .perf-cell strong {
+        font-size: 0.62rem !important;
+      }
+      
+      #perfTableBody .perf-sub {
+        font-size: 0.52rem !important;
+        margin-top: 0 !important;
+      }
+      
+      /* Fond verdier kompakt */
+      #perfTableBody td.num > div {
+        gap: 1px !important;
+      }
+      
+      /* Mine aksjer som kort på mobil */
       #holdingsBody { display: block; }
       #holdingsBody tr {
         display: block;
@@ -403,6 +470,7 @@
       }
       #holdingsBody .month-chips { justify-content: flex-end; }
     }
+    
     @media (max-width: 480px) {
       .header-actions { grid-template-columns: 1fr; }
       .header-actions #refreshQuotesBtn { grid-column: span 1; }
@@ -411,7 +479,19 @@
       .portfolio-table thead th:first-child { width: 60px; }
       .portfolio-table tbody td { padding: 5px 5px; }
       .portfolio-table .kr-sub { display: none; }
+      
+      /* Enda mer kompakt på veldig små skjermer */
+      #perfTableBody { font-size: 0.58rem; }
+      #perfTableBody td, #perfTableBody th { padding: 2px 1px !important; }
+      #perfTableBody .sticky-col { min-width: 75px !important; max-width: 90px !important; }
+      #perfTableBody .sticky-col strong { font-size: 0.62rem !important; }
+      #perfTableBody .ticker-line { font-size: 0.5rem; }
+      #perfTableBody .ticker-line .ticker-price { font-size: 0.58rem; }
+      #perfTableBody td.num { font-size: 0.55rem !important; }
+      #perfTableBody .perf-cell strong { font-size: 0.58rem !important; }
+      #perfTableBody .perf-sub { font-size: 0.48rem !important; }
     }
+    
     @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
     .card { animation: fadeIn 0.3s ease; }
     ::-webkit-scrollbar { width: 8px; height: 8px; }
@@ -875,7 +955,6 @@
       return `<span class="owner-dot ${k}"></span>`;
     }
 
-    // 🆕 Eier-badge med K/M initialer på mobil
     function ownerBadge(o) {
       const short = o === "Kenneth" ? "K" : o === "Marielle" ? "M" : "U";
       return `<span class="badge badge-${o.toLowerCase()}"><span class="badge-full">${o}</span><span class="badge-short">${short}</span></span>`;

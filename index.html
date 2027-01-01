@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kenneth og Marielles aksjeoversikt 2027</title>
+  <title>Kenneth og Marielles Porteføljeoversikt</title>
   <style>
     :root {
       --bg: #f8fafc; --surface: #ffffff; --surface-alt: #f1f5f9;
@@ -157,7 +157,7 @@
     .portfolio-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
     .portfolio-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; min-width: 320px; }
     .portfolio-table thead th { padding: 6px 8px; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); background: var(--surface); border-bottom: 2px solid var(--border); text-align: right; white-space: nowrap; }
-    .portfolio-table thead th:first-child { text-align: left; width: 60px; padding-left: 10px; }
+    .portfolio-table thead th:first-child { text-align: left; width: 80px; padding-left: 10px; }
     .portfolio-table thead th.marielle { color: var(--marielle); }
     .portfolio-table thead th.kenneth { color: var(--kenneth); }
     .portfolio-table thead th.total { color: var(--text); background: rgba(59, 130, 246, 0.04); }
@@ -330,7 +330,7 @@
       .modal { padding: 16px; }
       .portfolio-table { font-size: 0.72rem; min-width: 280px; }
       .portfolio-table thead th { padding: 5px 6px; font-size: 0.62rem; }
-      .portfolio-table thead th:first-child { width: 50px; padding-left: 8px; }
+      .portfolio-table thead th:first-child { width: 70px; padding-left: 8px; }
       .portfolio-table tbody td { padding: 6px 6px; }
       .portfolio-table tbody td:first-child { padding-left: 8px; font-size: 0.72rem; }
       .portfolio-table .kr-sub { font-size: 0.6rem; }
@@ -341,7 +341,7 @@
       .header-actions #refreshQuotesBtn { grid-column: span 1; }
       .portfolio-table { font-size: 0.68rem; min-width: 260px; }
       .portfolio-table thead th { padding: 4px 5px; font-size: 0.58rem; }
-      .portfolio-table thead th:first-child { width: 45px; }
+      .portfolio-table thead th:first-child { width: 60px; }
       .portfolio-table tbody td { padding: 5px 5px; }
       .portfolio-table .kr-sub { display: none; }
     }
@@ -357,7 +357,7 @@
   <div class="container">
     <header>
       <div>
-        <h1>📊 Kenneth og Marielles aksjeoversikt 2027</h1>
+        <h1>📊 Kenneth og Marielles Porteføljeoversikt</h1>
         <p class="subtitle">Utbytte, beholdning, skattetype og scenario-stresstest · Alle beløp i NOK</p>
       </div>
       <div class="header-actions">
@@ -713,7 +713,7 @@
     const SCHEMA_VERSION = 4;
     const MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Des"];
     const TAX_RATE_DIVIDEND = 0.3784;
-    const TAX_RATE_WITHDRAWAL = 0.3784; // 37,84% skatt på uttak over innskutt kapital i ASK
+    const TAX_RATE_WITHDRAWAL = 0.3784;
     const DEFAULT_SCREENING_RATE = 0.024;
     const DEFAULT_PORTFOLIO_START = "2023-01-01";
 
@@ -861,14 +861,12 @@
       return `<span class="perf-sub ${cls}" style="font-weight:600;" title="Basert på kurs fra kl ${fmtTime(u.at)}">${pctStr} ${sign}${kr} kr</span>`;
     }
 
-    // 🆕 ASK Skatteberegning (korrigert)
     function calcAskTax() {
       const screeningRate = state.askScreeningRate || DEFAULT_SCREENING_RATE;
       const portfolioStart = state.askPortfolioStart || DEFAULT_PORTFOLIO_START;
       const now = Date.now();
       const startDate = new Date(portfolioStart).getTime();
 
-      // Total innskutt kapital
       let totalInvested = 0;
       state.holdings.forEach(h => {
         const avg = (h.avgPrice !== null && h.avgPrice !== undefined && !Number.isNaN(h.avgPrice)) ? Number(h.avgPrice) : 0;
@@ -878,7 +876,6 @@
         totalInvested += Number(f.invested) || 0;
       });
 
-      // Nåværende markedsverdi
       let totalMarketValue = 0;
       state.holdings.forEach(h => {
         const q = state.quotes[h.symbol];
@@ -889,10 +886,8 @@
         totalMarketValue += Number(f.amount) || 0;
       });
 
-      // Urealisert gevinst
       const unrealizedGain = totalMarketValue - totalInvested;
 
-      // Skjermingsfradrag fra transaksjoner
       let screeningDeduction = 0;
 
       (state.transactions || []).forEach(tx => {
@@ -931,14 +926,9 @@
         }
       });
 
-      // 🆕 Skattepliktig uttak = Markedsverdi − Skattefritt uttak igjen
       const taxFreeRemaining = state.askTaxFreeRemaining || 0;
       const taxableWithdrawal = Math.max(0, totalMarketValue - taxFreeRemaining);
-
-      // Skjermingsfradrag reduserer skattepliktig beløp
       const taxableGain = Math.max(0, taxableWithdrawal - screeningDeduction);
-
-      // 🆕 37,84% skatt på uttak over innskutt kapital
       const estimatedTax = taxableGain * TAX_RATE_WITHDRAWAL;
 
       return {
@@ -1383,7 +1373,6 @@
       fund.amount = Math.round((before + deposit) * 100) / 100;
       const beforeInv = Number(fund.invested) || 0;
       fund.invested = Math.round((beforeInv + deposit) * 100) / 100;
-      // 🆕 Øk skattefritt uttak med innskuddet
       state.askTaxFreeRemaining = (state.askTaxFreeRemaining || 0) + deposit;
       if (!Array.isArray(state.fundDeposits)) state.fundDeposits = [];
       state.fundDeposits.unshift({
@@ -1483,12 +1472,13 @@
       renderDepositHistory();
     }
 
+    // 🆕 Oppdatert med utskrevne periode-labels
     function renderPortfolioOverview() {
       const container = document.getElementById("portfolioOverview");
       if (!container) return;
       const { stocksAgg, fundsAgg } = buildAggBuckets();
       const periods = ["day", "week", "month", "m3", "m6", "year"];
-      const periodLabels = { day: "1d", week: "1u", month: "1m", m3: "3m", m6: "6m", year: "1å" };
+      const periodLabels = { day: "1 dag", week: "1 uke", month: "1 mnd.", m3: "3 mnd.", m6: "6 mnd.", year: "1 år" };
       const buildSection = (title, iconType, map) => {
         const rows = periods.map(p => {
           const m = map["Marielle"][p];
@@ -1723,11 +1713,9 @@
         const newShares = h.shares + quantity;
         h.avgPrice = Math.round(((oldTotal + newTotal) / newShares) * 100) / 100;
         h.shares = newShares;
-        // 🆕 Øk skattefritt uttak med innskuddet (kostpris)
         state.askTaxFreeRemaining = (state.askTaxFreeRemaining || 0) + newTotal + commission;
       } else if (type === "sell") {
         h.shares = Math.max(0, h.shares - quantity);
-        // 🆕 Reduser skattefritt uttak med uttaksbeløpet (salgsverdi)
         const saleValue = quantity * price;
         state.askTaxFreeRemaining = Math.max(0, (state.askTaxFreeRemaining || 0) - saleValue);
       }
@@ -1846,7 +1834,6 @@
           <div class="kpi-owner-row ${mCls}"><span class="owner-dot m"></span><span class="owner-name">Marielle</span><span class="owner-amount">${mStr}</span></div>`;
       }
 
-      // 🆕 Render ASK KPI
       renderAskKpi();
 
       const banner = document.getElementById("unassignedBanner");

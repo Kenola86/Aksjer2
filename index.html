@@ -358,18 +358,6 @@
     .tax-highlight .tax-amount { font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 4px; }
     .tax-highlight .tax-note { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
 
-    /* 🆕 Beregningsinnstillinger */
-    .calc-settings-section { margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
-    .calc-settings-section:last-child { border-bottom: none; margin-bottom: 0; }
-    .calc-settings-section h4 { margin: 0 0 10px; font-size: 0.9rem; color: var(--text); font-weight: 700; }
-    .calc-settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    @media (max-width: 600px) { .calc-settings-grid { grid-template-columns: 1fr; } }
-    .calc-settings-grid label { font-size: 0.75rem; margin-bottom: 4px; }
-    .calc-settings-grid input { padding: 8px 10px; font-size: 0.85rem; }
-    .calc-settings-hint { font-size: 0.72rem; color: var(--muted); margin-top: 4px; }
-    .calc-reset-btn { background: var(--surface-alt); border: 1px solid var(--border); color: var(--muted); padding: 6px 12px; border-radius: var(--radius); font-size: 0.78rem; cursor: pointer; margin-top: 8px; }
-    .calc-reset-btn:hover { background: var(--danger-light); color: var(--danger); border-color: var(--danger); }
-
     #perfTableBody .m-header, #perfTableBody .m-periods { display: none; }
     #perfTableBody .d-cell { display: table-cell; }
 
@@ -398,6 +386,7 @@
       .tab-btn { padding: 10px 14px; font-size: 0.85rem; flex: 1; text-align: center; }
       .wealth-card .wealth-total { font-size: 1.25rem; }
       .tax-highlight .tax-amount { font-size: 1.35rem; }
+
       #perfTable { min-width: auto !important; }
       #perfTable thead { display: none; }
       #perfTableBody tr { display: block !important; padding: 0 !important; border-bottom: 1px solid var(--border); }
@@ -433,6 +422,7 @@
       #perfTableBody .m-period .p-pct.pos, #perfTableBody .m-period .p-kr.pos { color: var(--ok); }
       #perfTableBody .m-period .p-pct.neg, #perfTableBody .m-period .p-kr.neg { color: var(--danger); }
       #perfTableBody .drag-handle, #perfTableBody .row-move-btns { display: none !important; }
+
       #holdingsTable { min-width: auto !important; }
       #holdingsTable thead { display: none; }
       #holdingsBody tr { display: block; margin-bottom: 12px; border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 12px; background: var(--surface); }
@@ -443,6 +433,7 @@
       #holdingsBody td input, #holdingsBody td select { width: auto; min-width: 100px; }
       #holdingsBody .month-chips { display: grid !important; grid-template-columns: repeat(4, 1fr); gap: 4px; min-width: auto !important; width: 100%; }
       #holdingsBody .month-chips .chip { text-align: center; padding: 5px 2px; font-size: 0.72rem; flex: none; }
+
       #fundsBody td, #fundsBody th { padding: 6px 4px !important; font-size: 0.72rem !important; }
       #fundsBody input { font-size: 0.72rem !important; padding: 6px 4px !important; }
       .badge-full { display: none; }
@@ -473,7 +464,6 @@
         <button id="syncCloudBtn">☁️ Synk nå</button>
         <button id="refreshQuotesBtn" class="primary">📈 Oppdater kurser</button>
         <button id="refreshNewsBtn">📰 Oppdater nyheter</button>
-        <button id="calcSettingsBtn">🧮 Beregningsinnstillinger</button>
         <button id="themeBtn">🌙 Mørk / lys</button>
       </div>
     </header>
@@ -516,7 +506,7 @@
           <div class="kpi-detail" id="askDetails"></div>
           <div style="display:flex;gap:6px;margin-top:8px;">
             <button class="kpi-edit-btn" onclick="openAskDetails()" style="flex:1;">📊 Detaljer</button>
-            <button class="kpi-edit-btn" onclick="openAskSettings()" style="flex:1;">⚙️ ASK</button>
+            <button class="kpi-edit-btn" onclick="openAskSettings()" style="flex:1;">⚙️ Innstillinger</button>
           </div>
         </div>
         <div class="card kpi-card">
@@ -781,7 +771,7 @@
       <div class="card">
         <div class="section-header">
           <h2>🏠 Bolig & Eiendom</h2>
-          <span class="subtitle" style="font-size:0.78rem;color:var(--primary);">Likningsverdi: primær 25%, sekundær 100%</span>
+          <span class="subtitle" style="font-size:0.78rem;color:var(--primary);">Viser likningsverdi (primær 25%, sekundær 100%)</span>
           <button class="primary" onclick="openWealthItemModal('property')">➕ Legg til eiendom</button>
         </div>
         <div id="wealthPropertyList"></div>
@@ -789,8 +779,11 @@
 
       <div class="card">
         <div class="section-header">
-          <h2>📈 Aksjer & Fond (ASK, 80% likningsverdi)</h2>
-          <span class="subtitle">Hentes automatisk fra Aksjer-fanen</span>
+          <h2>📈 Aksjer & Fond</h2>
+          <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+            <span class="subtitle" id="wealthStocksSubtitle">Hentes automatisk fra Aksjer-fanen</span>
+            <span id="wealthStocksTotal" style="font-size:1.1rem;font-weight:700;font-variant-numeric:tabular-nums;color:var(--text);">–</span>
+          </div>
         </div>
         <div id="wealthStocksList"></div>
       </div>
@@ -830,7 +823,6 @@
     <footer>Personlig oversikt · <strong>v13</strong> · Synkroniseres automatisk mellom PC og mobil via Vercel Blob.</footer>
   </div>
 
-  <!-- ASK Detaljer Modal -->
   <div class="modal-backdrop" id="askDetailsModal">
     <div class="modal">
       <div class="modal-header">
@@ -844,7 +836,6 @@
     </div>
   </div>
 
-  <!-- ASK Innstillinger Modal -->
   <div class="modal-backdrop" id="askModal">
     <div class="modal">
       <div class="modal-header">
@@ -855,23 +846,24 @@
         <div>
           <label for="askTaxFreeInput">Gjenstående skattefritt uttak (kr)</label>
           <input id="askTaxFreeInput" type="number" min="0" step="100" placeholder="f.eks. 245000" />
-          <div style="font-size:0.75rem;color:var(--muted);margin-top:4px;">Når du lagrer, settes skjermingsstartdato til i dag.</div>
+          <div style="font-size:0.75rem;color:var(--muted);margin-top:4px;">Når du lagrer, settes skjermingsstartdato til i dag. Dette sikrer lik beregning på alle enheter.</div>
         </div>
         <div>
           <label for="askScreeningRateInput">Skjermingsrente etter skatt (%)</label>
           <input id="askScreeningRateInput" type="number" min="0" max="20" step="0.01" placeholder="f.eks. 2.4" />
+          <div style="font-size:0.75rem;color:var(--muted);margin-top:4px;">Risikofri rente etter skatt. 2025-nivå: ca 2.4%.</div>
         </div>
         <div>
-          <label for="askStartDateInput">Portefølje startdato</label>
+          <label for="askStartDateInput">Portefølje startdato (for posisjoner uten transaksjonshistorikk)</label>
           <input id="askStartDateInput" type="date" />
+          <div style="font-size:0.75rem;color:var(--muted);margin-top:4px;">Brukes kun hvis skattefritt uttak ikke er satt manuelt.</div>
         </div>
         <div style="padding:10px;background:var(--surface-alt);border-radius:var(--radius);font-size:0.82rem;color:var(--muted);">
-          <strong style="color:var(--text);">ℹ️ ASK-regler:</strong><br>
+          <strong style="color:var(--text);">ℹ️ Hvordan det virker:</strong><br>
           • Innskudd øker skattefritt rom automatisk<br>
           • Uttak reduserer skattefritt rom automatisk<br>
           • Skjermingsfradrag beregnes fra transaksjonsdatoer<br>
-          • Skatt ved uttak: 37,84% av beløp over skattefritt rom<br>
-          • Likningsverdi: 80% av markedsverdi
+          • Skatt ved uttak: 37,84% av beløp over skattefritt rom
         </div>
       </div>
       <div class="modal-footer">
@@ -881,98 +873,6 @@
     </div>
   </div>
 
-  <!-- 🆕 Beregningsinnstillinger Modal -->
-  <div class="modal-backdrop" id="calcSettingsModal">
-    <div class="modal">
-      <div class="modal-header">
-        <h3>🧮 Beregningsinnstillinger</h3>
-        <button class="modal-close" onclick="closeCalcSettingsModal()">✕</button>
-      </div>
-      <div class="modal-body">
-        <div class="calc-settings-section">
-          <h4>🏠 Likningsverdi – Boliger</h4>
-          <div class="calc-settings-grid">
-            <div>
-              <label for="calcLikningPrimary">Primærbolig (%)</label>
-              <input id="calcLikningPrimary" type="number" min="0" max="100" step="1" />
-              <div class="calc-settings-hint">Av markedsverdi</div>
-            </div>
-            <div>
-              <label for="calcLikningSecondary">Sekundærbolig (%)</label>
-              <input id="calcLikningSecondary" type="number" min="0" max="100" step="1" />
-              <div class="calc-settings-hint">Av markedsverdi</div>
-            </div>
-            <div>
-              <label for="calcLikningProperty">Annen eiendom (%)</label>
-              <input id="calcLikningProperty" type="number" min="0" max="100" step="1" />
-              <div class="calc-settings-hint">Av markedsverdi</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="calc-settings-section">
-          <h4>📈 Likningsverdi – Aksjer & Fond (ASK)</h4>
-          <div class="calc-settings-grid">
-            <div>
-              <label for="calcLikningAsk">ASK-konto (%)</label>
-              <input id="calcLikningAsk" type="number" min="0" max="100" step="1" />
-              <div class="calc-settings-hint">Av markedsverdi for aksjer/fond i ASK</div>
-            </div>
-            <div>
-              <label for="calcLikningOther">Andre kontoer (%)</label>
-              <input id="calcLikningOther" type="number" min="0" max="100" step="1" />
-              <div class="calc-settings-hint">AF, IKZ, osv.</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="calc-settings-section">
-          <h4>🏛️ Formueskatt – Ektefeller</h4>
-          <div class="calc-settings-grid">
-            <div>
-              <label for="calcWealthThreshold">Bunnfradrag (kr)</label>
-              <input id="calcWealthThreshold" type="number" min="0" step="1000" />
-              <div class="calc-settings-hint">Samlet for ektefeller</div>
-            </div>
-            <div>
-              <label for="calcWealthBracket">20 mill-grense (kr)</label>
-              <input id="calcWealthBracket" type="number" min="0" step="100000" />
-              <div class="calc-settings-hint">Over denne: 1,3%</div>
-            </div>
-            <div>
-              <label for="calcWealthRateLow">Lav sats (%)</label>
-              <input id="calcWealthRateLow" type="number" min="0" max="10" step="0.01" />
-              <div class="calc-settings-hint">Opp til 20 mill</div>
-            </div>
-            <div>
-              <label for="calcWealthRateHigh">Høy sats (%)</label>
-              <input id="calcWealthRateHigh" type="number" min="0" max="10" step="0.01" />
-              <div class="calc-settings-hint">Over 20 mill</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="calc-settings-section">
-          <h4>💳 ASK Uttaksskatt</h4>
-          <div class="calc-settings-grid">
-            <div>
-              <label for="calcAskWithdrawalTax">Uttaksskatt (%)</label>
-              <input id="calcAskWithdrawalTax" type="number" min="0" max="100" step="0.01" />
-              <div class="calc-settings-hint">Av uttak over skattefritt rom</div>
-            </div>
-          </div>
-        </div>
-
-        <button class="calc-reset-btn" onclick="resetCalcSettings()">🔄 Tilbakestill til standardverdier</button>
-      </div>
-      <div class="modal-footer">
-        <button onclick="closeCalcSettingsModal()">Avbryt</button>
-        <button class="primary" onclick="saveCalcSettings()">💾 Lagre innstillinger</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Formue Modal -->
   <div class="modal-backdrop" id="wealthModal">
     <div class="modal">
       <div class="modal-header">
@@ -987,9 +887,9 @@
         <div>
           <label for="wealthItemType">Type</label>
           <select id="wealthItemType">
-            <option value="primary_home">Primærbolig</option>
-            <option value="secondary_home">Sekundærbolig</option>
-            <option value="property">Annen eiendom</option>
+            <option value="primary_home">Primærbolig (25% likningsverdi)</option>
+            <option value="secondary_home">Sekundærbolig (100% likningsverdi)</option>
+            <option value="property">Annen eiendom (100% likningsverdi)</option>
             <option value="car">Bil</option>
             <option value="boat">Båt</option>
             <option value="other_asset">Annen eiendel</option>
@@ -1024,7 +924,6 @@
     </div>
   </div>
 
-  <!-- Transaksjon Modal -->
   <div class="modal-backdrop" id="txModal">
     <div class="modal">
       <div class="modal-header">
@@ -1063,22 +962,18 @@
     const SCHEMA_VERSION = 13;
     const MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Des"];
     const TAX_RATE_DIVIDEND = 0.3784;
+    const TAX_RATE_WITHDRAWAL = 0.3784;
     const DEFAULT_SCREENING_RATE = 0.024;
     const DEFAULT_PORTFOLIO_START = "2023-01-01";
-
-    // 🆕 Standardverdier for alle beregninger
-    const DEFAULT_CALC_SETTINGS = {
-      likningPrimary: 0.25,
-      likningSecondary: 1.0,
-      likningProperty: 1.0,
-      likningAsk: 0.80,
-      likningOther: 1.0,
-      wealthTaxThreshold: 1_700_000,
-      wealthTaxBracket: 20_000_000,
-      wealthTaxRateLow: 0.011,
-      wealthTaxRateHigh: 0.013,
-      askWithdrawalTax: 0.3784
-    };
+    const WEALTH_TAX_THRESHOLD = 1_700_000;
+    const WEALTH_TAX_RATE_LOW = 0.011;
+    const WEALTH_TAX_RATE_HIGH = 0.013;
+    const WEALTH_TAX_BRACKET = 20_000_000;
+    const LIKNING_PRIMARY = 0.25;
+    const LIKNING_SECONDARY = 1.0;
+    const LIKNING_PROPERTY = 1.0;
+    const LIKNING_ASK = 0.80;
+    const LIKNING_OTHER = 1.0;
 
     const DEFAULT_HOLDINGS = [
       { "id": "enh-u", "symbol": "ENH.OL", "name": "SED Energy Holdings", "owner": "Ufordelt", "account": "ASK", "taxType": "utbytte", "shares": 4067, "dividendPerShare": 0, "months": [], "recommendation": "Sterk kjøp", "targetPrice": 8.50, "avgPrice": null },
@@ -1136,8 +1031,7 @@
       quotesUpdatedAt: null, cloudUpdatedAt: null,
       askTaxFreeRemaining: 0, askTaxFreeSetDate: null,
       askScreeningRate: DEFAULT_SCREENING_RATE, askPortfolioStart: DEFAULT_PORTFOLIO_START,
-      wealthItems: [],
-      calcSettings: { ...DEFAULT_CALC_SETTINGS }  // 🆕
+      wealthItems: []
     };
     let newSelectedMonths = [4];
     let selectedMonth = null;
@@ -1145,11 +1039,6 @@
     let newsLastUpdated = null;
     let currentWealthItemType = null;
     let editingWealthItemId = null;
-
-    // 🆕 Hent gjeldende beregningsinnstillinger (med fallback til defaults)
-    function getCalcSettings() {
-      return { ...DEFAULT_CALC_SETTINGS, ...(state.calcSettings || {}) };
-    }
 
     function fmtNOK(n) { if (n === null || n === undefined || Number.isNaN(n)) return "–"; return new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(n) + " kr"; }
     function fmtPct(n) { if (n === null || n === undefined || Number.isNaN(n)) return "–"; return new Intl.NumberFormat("nb-NO", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n) + " %"; }
@@ -1184,6 +1073,25 @@
     function ownerBadge(o) {
       const short = o === "Kenneth" ? "K" : o === "Marielle" ? "M" : "U";
       return `<span class="badge badge-${(o || "Ufordelt").toLowerCase()}"><span class="badge-full">${o}</span><span class="badge-short">${short}</span></span>`;
+    }
+
+    function getLikningsverdi(type, marketValue) {
+      if (type === 'primary_home') return marketValue * LIKNING_PRIMARY;
+      if (type === 'secondary_home') return marketValue * LIKNING_SECONDARY;
+      if (type === 'property') return marketValue * LIKNING_PROPERTY;
+      return marketValue;
+    }
+
+    function getLikningsprosent(type) {
+      if (type === 'primary_home') return 25;
+      if (type === 'secondary_home') return 100;
+      if (type === 'property') return 100;
+      return 100;
+    }
+
+    function getLikningsprosentForAccount(account) {
+      if (account === 'ASK') return LIKNING_ASK;
+      return LIKNING_OTHER;
     }
 
     function calcUnrealized(h) {
@@ -1230,7 +1138,6 @@
     }
 
     function calcAskTax() {
-      const cs = getCalcSettings();
       const screeningRate = state.askScreeningRate || DEFAULT_SCREENING_RATE;
       const portfolioStart = state.askPortfolioStart || DEFAULT_PORTFOLIO_START;
       const now = Date.now();
@@ -1259,7 +1166,7 @@
         const price = q && typeof q.price === "number" ? q.price : null;
         const value = price !== null ? h.shares * price : 0;
         totalMarketValue += value;
-        if (h.shares > 0) stockValueDetails.push({ name: h.name, symbol: h.symbol, value, price: price || 0, shares: h.shares, account: h.account });
+        if (h.shares > 0) stockValueDetails.push({ name: h.name, symbol: h.symbol, value, price: price || 0, shares: h.shares });
       });
       const fundValueDetails = [];
       state.funds.forEach(f => {
@@ -1316,7 +1223,7 @@
       const taxFreeRemaining = state.askTaxFreeRemaining || 0;
       const taxableWithdrawal = Math.max(0, totalMarketValue - taxFreeRemaining);
       const taxableGain = Math.max(0, taxableWithdrawal - screeningDeduction);
-      const estimatedTax = taxableGain * cs.askWithdrawalTax;
+      const estimatedTax = taxableGain * TAX_RATE_WITHDRAWAL;
 
       return {
         taxFreeRemaining, totalInvested, totalMarketValue, unrealizedGain,
@@ -1350,13 +1257,12 @@
         </div>
         <div class="kpi-detail-row"><span class="label">Skattepliktig uttak</span><span class="value">${fmtNOK(ask.taxableWithdrawal)}</span></div>
         <div class="kpi-detail-row"><span class="label">Etter skjerming</span><span class="value">${fmtNOK(ask.taxableGain)}</span></div>
-        <div class="kpi-detail-row"><span class="label">Estimert skatt (${(getCalcSettings().askWithdrawalTax * 100).toFixed(2)}%)</span><span class="value neg">${fmtNOK(ask.estimatedTax)}</span></div>
+        <div class="kpi-detail-row"><span class="label">Estimert skatt (37,84%)</span><span class="value neg">${fmtNOK(ask.estimatedTax)}</span></div>
         <div class="kpi-detail-row"><span class="label">Etter skatt</span><span class="value">${fmtNOK(ask.afterTaxValue)}</span></div>`;
     }
 
     function openAskDetails() {
       const ask = calcAskTax();
-      const cs = getCalcSettings();
       const content = document.getElementById("askDetailsContent");
       let html = '';
       html += `<div class="ask-detail-section">
@@ -1365,7 +1271,7 @@
           <strong>Skattepliktig uttak</strong> = Markedsverdi − Skattefritt uttak igjen<br>
           = ${fmtNOK(ask.totalMarketValue)} − ${fmtNOK(ask.taxFreeRemaining)} = <strong>${fmtNOK(ask.taxableWithdrawal)}</strong><br><br>
           <strong>Etter skjerming</strong> = ${fmtNOK(ask.taxableWithdrawal)} − ${fmtNOK(ask.screeningDeduction)} = <strong>${fmtNOK(ask.taxableGain)}</strong><br><br>
-          <strong>Skatt</strong> = ${fmtNOK(ask.taxableGain)} × ${(cs.askWithdrawalTax * 100).toFixed(2)}% = <strong>${fmtNOK(ask.estimatedTax)}</strong><br><br>
+          <strong>Skatt</strong> = ${fmtNOK(ask.taxableGain)} × 37,84% = <strong>${fmtNOK(ask.estimatedTax)}</strong><br><br>
           <strong>Etter skatt</strong> = ${fmtNOK(ask.totalMarketValue)} − ${fmtNOK(ask.estimatedTax)} = <strong>${fmtNOK(ask.afterTaxValue)}</strong>
         </div>
       </div>`;
@@ -1382,7 +1288,7 @@
       html += `<div class="ask-detail-section"><h4>📊 Markedsverdi: ${fmtNOK(ask.totalMarketValue)}</h4>`;
       if (ask.stockValueDetails.length > 0) {
         html += `<div style="font-size:0.75rem;color:var(--muted);margin-bottom:4px;">Aksjer:</div>`;
-        ask.stockValueDetails.forEach(d => { html += `<div class="ask-detail-item"><span class="name">${d.name} (${d.shares} × ${fmtPrice(d.price)}) [${d.account || 'ASK'}]</span><span class="amount">${fmtNOK(d.value)}</span></div>`; });
+        ask.stockValueDetails.forEach(d => { html += `<div class="ask-detail-item"><span class="name">${d.name} (${d.shares} × ${fmtPrice(d.price)})</span><span class="amount">${fmtNOK(d.value)}</span></div>`; });
       }
       if (ask.fundValueDetails.length > 0) {
         html += `<div style="font-size:0.75rem;color:var(--muted);margin:8px 0 4px;">Fond:</div>`;
@@ -1424,74 +1330,7 @@
       renderAskKpi();
     }
 
-    // 🆕 Beregningsinnstillinger modal
-    function openCalcSettings() {
-      const cs = getCalcSettings();
-      document.getElementById("calcLikningPrimary").value = (cs.likningPrimary * 100).toFixed(0);
-      document.getElementById("calcLikningSecondary").value = (cs.likningSecondary * 100).toFixed(0);
-      document.getElementById("calcLikningProperty").value = (cs.likningProperty * 100).toFixed(0);
-      document.getElementById("calcLikningAsk").value = (cs.likningAsk * 100).toFixed(0);
-      document.getElementById("calcLikningOther").value = (cs.likningOther * 100).toFixed(0);
-      document.getElementById("calcWealthThreshold").value = cs.wealthTaxThreshold;
-      document.getElementById("calcWealthBracket").value = cs.wealthTaxBracket;
-      document.getElementById("calcWealthRateLow").value = (cs.wealthTaxRateLow * 100).toFixed(2);
-      document.getElementById("calcWealthRateHigh").value = (cs.wealthTaxRateHigh * 100).toFixed(2);
-      document.getElementById("calcAskWithdrawalTax").value = (cs.askWithdrawalTax * 100).toFixed(2);
-      document.getElementById("calcSettingsModal").classList.add("open");
-    }
-
-    function closeCalcSettingsModal() { document.getElementById("calcSettingsModal").classList.remove("open"); }
-
-    function saveCalcSettings() {
-      const newSettings = {
-        likningPrimary: (Number(document.getElementById("calcLikningPrimary").value) || 25) / 100,
-        likningSecondary: (Number(document.getElementById("calcLikningSecondary").value) || 100) / 100,
-        likningProperty: (Number(document.getElementById("calcLikningProperty").value) || 100) / 100,
-        likningAsk: (Number(document.getElementById("calcLikningAsk").value) || 80) / 100,
-        likningOther: (Number(document.getElementById("calcLikningOther").value) || 100) / 100,
-        wealthTaxThreshold: Number(document.getElementById("calcWealthThreshold").value) || DEFAULT_CALC_SETTINGS.wealthTaxThreshold,
-        wealthTaxBracket: Number(document.getElementById("calcWealthBracket").value) || DEFAULT_CALC_SETTINGS.wealthTaxBracket,
-        wealthTaxRateLow: (Number(document.getElementById("calcWealthRateLow").value) || 1.1) / 100,
-        wealthTaxRateHigh: (Number(document.getElementById("calcWealthRateHigh").value) || 1.3) / 100,
-        askWithdrawalTax: (Number(document.getElementById("calcAskWithdrawalTax").value) || 37.84) / 100
-      };
-      state.calcSettings = newSettings;
-      saveState(true);
-      closeCalcSettingsModal();
-      render();  // Re-render alt med nye satser
-    }
-
-    function resetCalcSettings() {
-      if (!confirm("Tilbakestill ALLE beregningsinnstillinger til standardverdier?")) return;
-      state.calcSettings = { ...DEFAULT_CALC_SETTINGS };
-      saveState(true);
-      openCalcSettings();  // Oppdater modal med nye verdier
-      render();
-    }
-
-    // 🆕 Likningsverdi-funksjoner (bruker nå state.calcSettings)
-    function getLikningsverdi(type, marketValue, account) {
-      const cs = getCalcSettings();
-      if (type === 'primary_home') return marketValue * cs.likningPrimary;
-      if (type === 'secondary_home') return marketValue * cs.likningSecondary;
-      if (type === 'property') return marketValue * cs.likningProperty;
-      // Aksjer/fond: sjekk konto
-      if (account === 'ASK') return marketValue * cs.likningAsk;
-      return marketValue * cs.likningOther;
-    }
-
-    function getLikningsprosent(type, account) {
-      const cs = getCalcSettings();
-      if (type === 'primary_home') return cs.likningPrimary * 100;
-      if (type === 'secondary_home') return cs.likningSecondary * 100;
-      if (type === 'property') return cs.likningProperty * 100;
-      if (account === 'ASK') return cs.likningAsk * 100;
-      return cs.likningOther * 100;
-    }
-
-    // 🆕 Hovedfunksjon: beregn formueskatt for ektefeller (med ASK 80%)
     function calcWealthTax() {
-      const cs = getCalcSettings();
       let housingWealthValue = 0;
       const housingDetails = [];
       (state.wealthItems || []).forEach(item => {
@@ -1499,10 +1338,7 @@
         const val = Number(item.value) || 0;
         const likningsverdi = getLikningsverdi(item.type, val);
         housingWealthValue += likningsverdi;
-        housingDetails.push({
-          name: item.name, type: item.type, marketValue: val,
-          rate: getLikningsprosent(item.type), likningsverdi, owner: item.owner, id: item.id
-        });
+        housingDetails.push({ name: item.name, type: item.type, marketValue: val, rate: getLikningsprosent(item.type), likningsverdi, owner: item.owner, id: item.id });
       });
 
       let otherAssetsWealthValue = 0;
@@ -1514,40 +1350,24 @@
         otherAssetsDetails.push({ name: item.name, type: item.type, value: val, owner: item.owner, id: item.id });
       });
 
-      // 🆕 Aksjer: 80% likningsverdi for ASK, 100% for andre
       let stocksWealthValue = 0;
       const stockWealthDetails = [];
       state.holdings.forEach(h => {
         const q = state.quotes[h.symbol];
         const price = q && typeof q.price === "number" ? q.price : null;
-        if (price !== null) {
-          const marketValue = h.shares * price;
-          const likningsverdi = getLikningsverdi('stock', marketValue, h.account);
-          stocksWealthValue += likningsverdi;
-          if (marketValue > 0) {
-            stockWealthDetails.push({
-              name: h.name, symbol: h.symbol, marketValue, likningsverdi,
-              account: h.account || 'ASK', rate: getLikningsprosent('stock', h.account),
-              owner: h.owner
-            });
-          }
-        }
+        const marketValue = price !== null ? h.shares * price : 0;
+        const likningsverdi = marketValue * getLikningsprosentForAccount(h.account);
+        stocksWealthValue += likningsverdi;
+        if (marketValue > 0) stockWealthDetails.push({ name: h.name, symbol: h.symbol, marketValue, likningsverdi, rate: getLikningsprosentForAccount(h.account) * 100, account: h.account, owner: h.owner });
       });
 
-      // 🆕 Fond: anta ASK (100% av fond er i ASK per bruker)
       let fundsWealthValue = 0;
       const fundWealthDetails = [];
       state.funds.forEach(f => {
         const marketValue = Number(f.amount) || 0;
-        if (marketValue > 0) {
-          const likningsverdi = getLikningsverdi('fund', marketValue, 'ASK');
-          fundsWealthValue += likningsverdi;
-          fundWealthDetails.push({
-            name: f.name, marketValue, likningsverdi,
-            account: 'ASK', rate: getLikningsprosent('fund', 'ASK'),
-            owner: f.owner
-          });
-        }
+        const likningsverdi = marketValue * LIKNING_ASK;
+        fundsWealthValue += likningsverdi;
+        if (marketValue > 0) fundWealthDetails.push({ name: f.name, marketValue, likningsverdi, rate: LIKNING_ASK * 100, owner: f.owner });
       });
 
       let totalDebt = 0;
@@ -1561,16 +1381,16 @@
 
       const totalAssetsWealth = housingWealthValue + otherAssetsWealthValue + stocksWealthValue + fundsWealthValue;
       const netWealthForTax = Math.max(0, totalAssetsWealth - totalDebt);
-      const taxableWealth = Math.max(0, netWealthForTax - cs.wealthTaxThreshold);
+      const taxableWealth = Math.max(0, netWealthForTax - WEALTH_TAX_THRESHOLD);
 
       let wealthTax = 0;
       let taxLow = 0, taxHigh = 0;
       if (taxableWealth > 0) {
-        if (taxableWealth <= cs.wealthTaxBracket) {
-          taxLow = taxableWealth * cs.wealthTaxRateLow;
+        if (taxableWealth <= WEALTH_TAX_BRACKET) {
+          taxLow = taxableWealth * WEALTH_TAX_RATE_LOW;
         } else {
-          taxLow = cs.wealthTaxBracket * cs.wealthTaxRateLow;
-          taxHigh = (taxableWealth - cs.wealthTaxBracket) * cs.wealthTaxRateHigh;
+          taxLow = WEALTH_TAX_BRACKET * WEALTH_TAX_RATE_LOW;
+          taxHigh = (taxableWealth - WEALTH_TAX_BRACKET) * WEALTH_TAX_RATE_HIGH;
         }
         wealthTax = taxLow + taxHigh;
       }
@@ -1583,8 +1403,7 @@
         totalAssetsWealth, totalDebt, debtDetails,
         netWealthForTax, taxableWealth,
         wealthTax, taxLow, taxHigh,
-        bunnfradrag: cs.wealthTaxThreshold,
-        isMarried: true
+        bunnfradrag: WEALTH_TAX_THRESHOLD
       };
     }
 
@@ -1613,7 +1432,6 @@
     function renderWealthTab() {
       const totals = getWealthTotals();
       const tax = calcWealthTax();
-      const cs = getCalcSettings();
 
       document.getElementById("wealthAssetsTotal").textContent = fmtNOK(totals.totalAssets);
       document.getElementById("wealthDebtTotal").textContent = fmtNOK(totals.totalDebt);
@@ -1630,6 +1448,14 @@
         taxSubEl.textContent = tax.taxableWealth > 0
           ? `På ${fmtNOK(tax.taxableWealth)} skattegrunnlag`
           : "Under bunnfradrag";
+      }
+
+      // 🆕 Total markedsverdi av aksjer + fond i overskriften
+      const stocksTotalEl = document.getElementById("wealthStocksTotal");
+      if (stocksTotalEl) {
+        const totalMarketValue = totals.stocksValue + totals.fundsValue;
+        stocksTotalEl.textContent = fmtNOK(totalMarketValue);
+        stocksTotalEl.title = `Aksjer: ${fmtNOK(totals.stocksValue)} + Fond: ${fmtNOK(totals.fundsValue)} = 100% markedsverdi`;
       }
 
       // Aksjer & Fond med likningsverdi
@@ -1652,7 +1478,7 @@
           marketValue: d.marketValue,
           likningsverdi: d.likningsverdi,
           rate: d.rate,
-          account: d.account,
+          account: "ASK",
           owner: d.owner,
           icon: "📄"
         });
@@ -1662,8 +1488,8 @@
       } else {
         stocksList.innerHTML = `
           <div style="font-size:0.75rem;color:var(--muted);padding:8px 0;border-bottom:1px solid var(--border);">
-            ASK-aksjer og fond liknes til <strong style="color:var(--primary);">${(cs.likningAsk * 100).toFixed(0)}%</strong> av markedsverdi.
-            Andre kontoer: <strong>${(cs.likningOther * 100).toFixed(0)}%</strong>.
+            ASK-aksjer og fond liknes til <strong style="color:var(--primary);">${(LIKNING_ASK * 100).toFixed(0)}%</strong> av markedsverdi.
+            Andre kontoer: <strong>${(LIKNING_OTHER * 100).toFixed(0)}%</strong>.
           </div>
         ` + allInvestments.map(i => `
           <div class="wealth-item">
@@ -1672,15 +1498,15 @@
               <div style="min-width:0;flex:1;">
                 <div class="wealth-item-name">${i.name}</div>
                 <div class="wealth-item-desc">${i.owner} · ${i.account}</div>
-                <div class="wealth-item-likning">Markedsverdi ${fmtNOK(i.marketValue)} → Likningsverdi (${i.rate.toFixed(0)}%): <strong>${fmtNOK(i.likningsverdi)}</strong></div>
+                <div class="wealth-item-likning">Likningsverdi (${i.rate.toFixed(0)}%): <strong>${fmtNOK(i.likningsverdi)}</strong></div>
               </div>
             </div>
-            <div class="wealth-item-value">${fmtNOK(i.likningsverdi)}</div>
+            <div class="wealth-item-value">${fmtNOK(i.marketValue)}</div>
           </div>
         `).join("");
       }
 
-      // Eiendom
+      // Eiendom med markedsverdi som hovedtall
       const propertyList = document.getElementById("wealthPropertyList");
       const propertyItems = (state.wealthItems || []).filter(i => ['primary_home', 'secondary_home', 'property'].includes(i.type));
       propertyList.innerHTML = propertyItems.length === 0
@@ -1696,10 +1522,10 @@
                   <div style="min-width:0;flex:1;">
                     <div class="wealth-item-name">${i.name}</div>
                     <div class="wealth-item-desc">${WEALTH_TYPE_LABELS[i.type] || i.type} · ${i.owner}${i.note ? ' · ' + i.note : ''}</div>
-                    <div class="wealth-item-likning">Markedsverdi ${fmtNOK(val)} → Likningsverdi (${pct.toFixed(0)}%): <strong>${fmtNOK(lv)}</strong></div>
+                    <div class="wealth-item-likning">Likningsverdi (${pct.toFixed(0)}%): <strong>${fmtNOK(lv)}</strong></div>
                   </div>
                 </div>
-                <div class="wealth-item-value">${fmtNOK(lv)}</div>
+                <div class="wealth-item-value">${fmtNOK(val)}</div>
                 <div class="wealth-item-actions">
                   <button class="sm" onclick="editWealthItem('${i.id}')">✏️</button>
                   <button class="sm danger" onclick="deleteWealthItem('${i.id}')">🗑️</button>
@@ -1758,14 +1584,14 @@
         const taxClass = tax.wealthTax > 0 ? "tax-highlight" : "tax-highlight zero";
         const rateNote = tax.taxableWealth === 0
           ? "Ingen skattegrunnlag"
-          : tax.taxableWealth <= cs.wealthTaxBracket
-            ? `${(cs.wealthTaxRateLow * 100).toFixed(1)}% av skattegrunnlag`
-            : `${(cs.wealthTaxRateLow * 100).toFixed(1)}% på første ${fmtNOK(cs.wealthTaxBracket)} + ${(cs.wealthTaxRateHigh * 100).toFixed(1)}% over`;
+          : tax.taxableWealth <= WEALTH_TAX_BRACKET
+            ? `${(WEALTH_TAX_RATE_LOW * 100).toFixed(1)}% av skattegrunnlag`
+            : `${(WEALTH_TAX_RATE_LOW * 100).toFixed(1)}% på første ${fmtNOK(WEALTH_TAX_BRACKET)} + ${(WEALTH_TAX_RATE_HIGH * 100).toFixed(1)}% over`;
         taxSummary.innerHTML = `
           <div class="tax-breakdown">
             <div class="tax-breakdown-row"><span class="label">Boliger (likningsverdi)</span><span class="value">${fmtNOK(tax.housingWealthValue)}</span></div>
-            <div class="tax-breakdown-row"><span class="label">Aksjer (likningsverdi, ASK ${(cs.likningAsk * 100).toFixed(0)}%)</span><span class="value">${fmtNOK(tax.stocksWealthValue)}</span></div>
-            <div class="tax-breakdown-row"><span class="label">Fond (likningsverdi, ASK ${(cs.likningAsk * 100).toFixed(0)}%)</span><span class="value">${fmtNOK(tax.fundsWealthValue)}</span></div>
+            <div class="tax-breakdown-row"><span class="label">Aksjer (likningsverdi)</span><span class="value">${fmtNOK(tax.stocksWealthValue)}</span></div>
+            <div class="tax-breakdown-row"><span class="label">Fond (likningsverdi)</span><span class="value">${fmtNOK(tax.fundsWealthValue)}</span></div>
             <div class="tax-breakdown-row"><span class="label">Andre eiendeler</span><span class="value">${fmtNOK(tax.otherAssetsWealthValue)}</span></div>
             <div class="tax-breakdown-row total"><span class="label">Sum eiendeler (likningsverdi)</span><span class="value">${fmtNOK(tax.totalAssetsWealth)}</span></div>
             <div class="tax-breakdown-row"><span class="label" style="color:var(--danger);">− Gjeld</span><span class="value" style="color:var(--danger);">−${fmtNOK(tax.totalDebt)}</span></div>
@@ -1792,8 +1618,8 @@
       }
       const segments = [
         { label: "Bolig (likn.)", value: tax.housingWealthValue, color: "var(--primary)" },
-        { label: "Aksjer (80%)", value: tax.stocksWealthValue, color: "var(--ok)" },
-        { label: "Fond (80%)", value: tax.fundsWealthValue, color: "var(--fund-color)" },
+        { label: "Aksjer (likn.)", value: tax.stocksWealthValue, color: "var(--ok)" },
+        { label: "Fond (likn.)", value: tax.fundsWealthValue, color: "var(--fund-color)" },
         { label: "Annet", value: tax.otherAssetsWealthValue, color: "var(--hold)" },
         { label: "Gjeld", value: tax.totalDebt, color: "var(--danger)" }
       ].filter(s => s.value > 0);
@@ -1816,7 +1642,7 @@
       if (val > 0 && ['primary_home', 'secondary_home', 'property'].includes(type)) {
         const lv = getLikningsverdi(type, val);
         const pct = getLikningsprosent(type);
-        hint.textContent = `→ Likningsverdi (${pct.toFixed(0)}%): ${fmtNOK(lv)}`;
+        hint.textContent = `→ Likningsverdi (${pct}%): ${fmtNOK(lv)}`;
       } else {
         hint.textContent = "";
       }
@@ -1977,7 +1803,6 @@
         state.askScreeningRate = parsed.askScreeningRate ?? DEFAULT_SCREENING_RATE;
         state.askPortfolioStart = parsed.askPortfolioStart || DEFAULT_PORTFOLIO_START;
         state.wealthItems = Array.isArray(parsed.wealthItems) ? parsed.wealthItems : [];
-        state.calcSettings = parsed.calcSettings ? { ...DEFAULT_CALC_SETTINGS, ...parsed.calcSettings } : { ...DEFAULT_CALC_SETTINGS };
         const today = new Date().toISOString().slice(0, 10);
         state.funds.forEach(f => {
           if (f.lastAppliedDayRef && !f.lastAppliedDate) { f.lastAppliedDate = today; delete f.lastAppliedDayRef; }
@@ -2005,7 +1830,6 @@
           if (data.state.askScreeningRate !== undefined) state.askScreeningRate = data.state.askScreeningRate;
           if (data.state.askPortfolioStart !== undefined) state.askPortfolioStart = data.state.askPortfolioStart;
           if (Array.isArray(data.state.wealthItems)) state.wealthItems = data.state.wealthItems;
-          if (data.state.calcSettings) state.calcSettings = { ...DEFAULT_CALC_SETTINGS, ...data.state.calcSettings };
           recomputeUnrealizedSnapshots();
           saveState(false, true); render();
           statusEl.textContent = "Synkronisert fra skyen (" + new Date(data.state.updatedAt).toLocaleTimeString("nb-NO") + ").";
@@ -2030,7 +1854,6 @@
             askScreeningRate: state.askScreeningRate,
             askPortfolioStart: state.askPortfolioStart,
             wealthItems: state.wealthItems,
-            calcSettings: state.calcSettings,
             baseUpdatedAt: state.cloudUpdatedAt
           })
         });
@@ -2050,7 +1873,7 @@
         const data = await res.json();
         state.cloudUpdatedAt = data.updatedAt || state.cloudUpdatedAt;
         saveState(false, true);
-        if (showMessage) statusEl.textContent = "Lagret og synkronisert til skyen (" + new Date(data.updatedAt).toLocaleTimeString("nb-NO") + ").";
+        if (showMessage) statusEl.textContent = "Lagret og synkronisert til skyen (" + new Date(data.state.updatedAt).toLocaleTimeString("nb-NO") + ").";
         return true;
       } catch (err) {
         if (showMessage) statusEl.textContent = "Lagret lokalt (sky-synk feilet: " + err.message + ").";
@@ -2080,8 +1903,7 @@
         askTaxFreeSetDate: state.askTaxFreeSetDate,
         askScreeningRate: state.askScreeningRate,
         askPortfolioStart: state.askPortfolioStart,
-        wealthItems: state.wealthItems,
-        calcSettings: state.calcSettings
+        wealthItems: state.wealthItems
       }));
       if (showAlert) document.getElementById("quoteStatus").textContent = "Endringer lagret lokalt – synkroniserer…";
       if (!skipCloud) saveToCloud(showAlert);
@@ -2803,7 +2625,7 @@
     }
 
     function exportJSON() {
-      const blob = new Blob([JSON.stringify({ schemaVersion: SCHEMA_VERSION, exportedAt: new Date().toISOString(), scenario: state.scenario, holdings: state.holdings, funds: state.funds, transactions: state.transactions, askTaxFreeRemaining: state.askTaxFreeRemaining, askTaxFreeSetDate: state.askTaxFreeSetDate, askScreeningRate: state.askScreeningRate, askPortfolioStart: state.askPortfolioStart, wealthItems: state.wealthItems, calcSettings: state.calcSettings }, null, 2)], { type: "application/json" });
+      const blob = new Blob([JSON.stringify({ schemaVersion: SCHEMA_VERSION, exportedAt: new Date().toISOString(), scenario: state.scenario, holdings: state.holdings, funds: state.funds, transactions: state.transactions, askTaxFreeRemaining: state.askTaxFreeRemaining, askTaxFreeSetDate: state.askTaxFreeSetDate, askScreeningRate: state.askScreeningRate, askPortfolioStart: state.askPortfolioStart, wealthItems: state.wealthItems }, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = "aksjeoversikt-2027-backup.json";
@@ -2827,7 +2649,6 @@
             if (data.askScreeningRate !== undefined) state.askScreeningRate = data.askScreeningRate;
             if (data.askPortfolioStart !== undefined) state.askPortfolioStart = data.askPortfolioStart;
             if (Array.isArray(data.wealthItems)) state.wealthItems = data.wealthItems;
-            if (data.calcSettings) state.calcSettings = { ...DEFAULT_CALC_SETTINGS, ...data.calcSettings };
             recomputeUnrealizedSnapshots();
             saveState(true); render();
           } else alert("Ugyldig JSON-fil.");
@@ -2861,7 +2682,6 @@
     document.getElementById("refreshNewsBtn").addEventListener("click", () => fetchNews(true));
     document.getElementById("syncCloudBtn").addEventListener("click", syncBothWays);
     document.getElementById("syncExdayBtn").addEventListener("click", syncExdayMonths);
-    document.getElementById("calcSettingsBtn").addEventListener("click", openCalcSettings);  // 🆕
     document.getElementById("themeBtn").addEventListener("click", () => {
       const current = document.documentElement.getAttribute("data-theme");
       const next = current === "dark" ? "light" : "dark";
@@ -2898,7 +2718,6 @@
       if (e.target.id === "txModal") closeTxModal();
       if (e.target.id === "askModal") closeAskModal();
       if (e.target.id === "askDetailsModal") closeAskDetailsModal();
-      if (e.target.id === "calcSettingsModal") closeCalcSettingsModal();
       if (e.target.id === "wealthModal") closeWealthModal();
     });
 

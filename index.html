@@ -131,15 +131,11 @@
     .asset-icon.stock { background: rgba(16, 185, 129, 0.15); color: var(--ok); }
     .asset-icon.fund { background: var(--fund-light); color: var(--fund-color); }
     .asset-icon svg { width: 11px; height: 11px; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; fill: none; stroke: currentColor; }
-    .asset-icon[data-tip]:hover::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); background: var(--text); color: var(--surface); padding: 4px 8px; border-radius: 4px; font-size: 0.7rem; font-weight: 500; white-space: nowrap; z-index: 10; pointer-events: none; }
-    .asset-icon[data-tip]:hover::before { content: ''; position: absolute; bottom: calc(100% + 2px); left: 50%; transform: translateX(-50%); border: 4px solid transparent; border-top-color: var(--text); z-index: 10; pointer-events: none; }
     .rec-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-left: 5px; vertical-align: middle; position: relative; cursor: help; transition: transform 0.15s ease; }
     .rec-dot:hover { transform: scale(1.4); }
     .rec-dot.strong-buy, .rec-dot.buy { background: var(--ok); box-shadow: 0 0 0 2px var(--ok-light); }
     .rec-dot.hold { background: var(--hold); box-shadow: 0 0 0 2px var(--warn-bg); }
     .rec-dot.sell { background: var(--danger); box-shadow: 0 0 0 2px var(--danger-light); }
-    .rec-dot[data-tip]:hover::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); background: var(--text); color: var(--surface); padding: 4px 8px; border-radius: 4px; font-size: 0.7rem; font-weight: 500; white-space: nowrap; z-index: 10; pointer-events: none; }
-    .rec-dot[data-tip]:hover::before { content: ''; position: absolute; bottom: calc(100% + 2px); left: 50%; transform: translateX(-50%); border: 4px solid transparent; border-top-color: var(--text); z-index: 10; pointer-events: none; }
     .rec-legend { display: flex; gap: 16px; padding: 10px 12px; font-size: 0.75rem; color: var(--muted); background: var(--surface-alt); border-radius: var(--radius); margin-top: 10px; flex-wrap: wrap; align-items: center; }
     .rec-legend-item { display: inline-flex; align-items: center; gap: 6px; }
     .rec-legend-dot { width: 8px; height: 8px; border-radius: 50%; }
@@ -300,6 +296,15 @@
     .tx-total-preview { padding: 10px; background: var(--surface-alt); border-radius: var(--radius); font-size: 0.85rem; display: flex; justify-content: space-between; }
     .tx-total-preview strong { font-variant-numeric: tabular-nums; }
     .avg-price-input { width: 80px; text-align: right; padding: 4px 6px; font-size: 0.85rem; }
+
+    /* 🆕 Kurs i navne-cellen: tydelig, skiller seg fra ticker */
+    .ticker-line { font-size: 0.68rem; color: var(--muted); display: flex; gap: 8px; align-items: baseline; margin-top: 2px; }
+    .ticker-line .ticker-sym { color: var(--muted); opacity: 0.85; }
+    .ticker-line .ticker-price { font-weight: 700; color: var(--text); font-size: 0.78rem; font-variant-numeric: tabular-nums; }
+
+    /* 🆕 Badge med K/M initialer på mobil */
+    .badge-short { display: none; }
+
     @media (max-width: 768px) {
       .container { padding: 16px 12px 60px; }
       header { gap: 12px; margin-bottom: 24px; }
@@ -313,17 +318,11 @@
       .chart { gap: 4px; height: 200px; }
       .bar-label { font-size: 0.7rem; }
       .bar-total { font-size: 0.65rem; }
-      th, td { padding: 10px 8px; font-size: 0.85rem; }
       .controls-row { flex-direction: column; align-items: stretch; }
       .slider-box { width: 100%; }
       .filter-pills { width: 100%; }
       .filter-pills .pill { flex: 1; }
       .settings-panel { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); min-width: 300px; max-width: 90vw; z-index: 1000; }
-      .sticky-col { min-width: 110px !important; max-width: 150px !important; padding: 6px 4px !important; }
-      .drag-handle { font-size: 0.75rem !important; }
-      .sticky-col strong { font-size: 0.78rem !important; }
-      .sticky-col .ticker-text { font-size: 0.65rem !important; }
-      .row-move-btns { display: none !important; }
       .rec-legend { gap: 10px; font-size: 0.7rem; padding: 8px 10px; }
       .news-item { flex-direction: column; }
       .news-item-thumb, .news-item-thumb-placeholder { width: 100%; height: 140px; }
@@ -335,21 +334,74 @@
       .portfolio-table tbody td:first-child { padding-left: 8px; font-size: 0.72rem; }
       .portfolio-table .kr-sub { font-size: 0.6rem; }
       .portfolio-section-title { padding: 6px 10px; font-size: 0.68rem; }
-      
-      /* 🆕 Kompakt porteføljeutvikling på mobil */
+
+      /* 🆕 Kompakt porteføljeutvikling-tabell på mobil */
       #perfTableBody { font-size: 0.72rem; }
       #perfTableBody td, #perfTableBody th { padding: 4px 4px !important; }
-      #perfTableBody td:nth-child(2), #perfTableBody th:nth-child(2) { display: none; }
-      #perfTableBody .sticky-col { min-width: 90px !important; max-width: 110px !important; padding: 4px 4px !important; }
-      #perfTableBody .sticky-col strong { font-size: 0.72rem !important; line-height: 1.1; }
-      #perfTableBody .ticker-text { font-size: 0.58rem !important; }
-      #perfTableBody .asset-icon { width: 12px !important; height: 12px !important; }
+      #perfTableBody .sticky-col { min-width: 95px !important; max-width: 120px !important; padding: 4px 4px !important; }
+      #perfTableBody .sticky-col strong { font-size: 0.72rem !important; }
+      #perfTableBody .asset-icon { width: 12px !important; height: 12px !important; margin-right: 2px !important; }
+      #perfTableBody .asset-icon svg { width: 9px !important; height: 9px !important; }
       #perfTableBody .drag-handle { display: none !important; }
       #perfTableBody .row-move-btns { display: none !important; }
-      #perfTableBody .badge { padding: 2px 6px !important; font-size: 0.6rem !important; }
-      #perfTableBody .rec-dot { width: 6px !important; height: 6px !important; }
-      #perfTableBody .perf-sub { font-size: 0.62rem !important; margin-top: 0 !important; line-height: 1 !important; }
-      #perfTableBody td.num { font-size: 0.72rem !important; padding: 3px 4px !important; }
+      #perfTableBody .rec-dot { width: 6px !important; height: 6px !important; margin-left: 2px !important; }
+      #perfTableBody td.num { font-size: 0.7rem !important; padding: 3px 3px !important; }
+      #perfTableBody td.num strong { font-size: 0.72rem !important; }
+      #perfTableBody .perf-sub { font-size: 0.6rem !important; }
+      #perfTableBody .perf-cell { font-size: 0.7rem !important; }
+
+      /* 🆕 Kurs-linje kompakt på mobil */
+      .ticker-line { font-size: 0.6rem; gap: 6px; }
+      .ticker-line .ticker-price { font-size: 0.7rem; }
+
+      /* 🆕 Eier-kolonne: K/M initialer, kompakt badge */
+      #perfTableBody td:nth-child(2) { padding: 4px 2px !important; text-align: center; }
+      #perfTableBody .badge { padding: 2px 6px !important; font-size: 0.6rem !important; letter-spacing: 0.02em; min-width: 22px; text-align: center; }
+      .badge-full { display: none; }
+      .badge-short { display: inline; }
+
+      /* 🆕 Mine aksjer som kort på mobil */
+      #holdingsBody { display: block; }
+      #holdingsBody tr {
+        display: block;
+        margin-bottom: 12px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 12px;
+        background: var(--surface);
+      }
+      #holdingsBody td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 6px 0;
+        border: none;
+        flex-wrap: wrap;
+      }
+      #holdingsBody td::before {
+        content: attr(data-label);
+        font-weight: 600;
+        color: var(--muted);
+        font-size: 0.75rem;
+        margin-right: 8px;
+      }
+      #holdingsBody td.sticky-col {
+        position: static;
+        box-shadow: none;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 8px;
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      #holdingsBody td.sticky-col::before { display: none; }
+      #holdingsBody thead { display: none; }
+      #holdingsBody td input,
+      #holdingsBody td select {
+        width: auto;
+        min-width: 100px;
+      }
+      #holdingsBody .month-chips { justify-content: flex-end; }
     }
     @media (max-width: 480px) {
       .header-actions { grid-template-columns: 1fr; }
@@ -823,6 +875,12 @@
       return `<span class="owner-dot ${k}"></span>`;
     }
 
+    // 🆕 Eier-badge med K/M initialer på mobil
+    function ownerBadge(o) {
+      const short = o === "Kenneth" ? "K" : o === "Marielle" ? "M" : "U";
+      return `<span class="badge badge-${o.toLowerCase()}"><span class="badge-full">${o}</span><span class="badge-short">${short}</span></span>`;
+    }
+
     function calcUnrealized(h) {
       const q = state.quotes[h.symbol];
       const price = q && typeof q.price === "number" ? q.price : null;
@@ -881,21 +939,29 @@
       const portfolioStart = state.askPortfolioStart || DEFAULT_PORTFOLIO_START;
       const now = Date.now();
       const startDate = new Date(portfolioStart).getTime();
+
       let totalInvested = 0;
       state.holdings.forEach(h => {
         const avg = (h.avgPrice !== null && h.avgPrice !== undefined && !Number.isNaN(h.avgPrice)) ? Number(h.avgPrice) : 0;
         totalInvested += avg * h.shares;
       });
-      state.funds.forEach(f => { totalInvested += Number(f.invested) || 0; });
+      state.funds.forEach(f => {
+        totalInvested += Number(f.invested) || 0;
+      });
+
       let totalMarketValue = 0;
       state.holdings.forEach(h => {
         const q = state.quotes[h.symbol];
         const price = q && typeof q.price === "number" ? q.price : null;
         if (price !== null) totalMarketValue += h.shares * price;
       });
-      state.funds.forEach(f => { totalMarketValue += Number(f.amount) || 0; });
+      state.funds.forEach(f => {
+        totalMarketValue += Number(f.amount) || 0;
+      });
+
       const unrealizedGain = totalMarketValue - totalInvested;
       let screeningDeduction = 0;
+
       (state.transactions || []).forEach(tx => {
         if (tx.type === "buy") {
           const txDate = new Date(tx.date).getTime();
@@ -906,6 +972,7 @@
           }
         }
       });
+
       (state.fundDeposits || []).forEach(dep => {
         const depDate = new Date(dep.date).getTime();
         if (!isNaN(depDate)) {
@@ -913,6 +980,7 @@
           screeningDeduction += dep.amount * screeningRate * (daysOwned / 365);
         }
       });
+
       state.holdings.forEach(h => {
         const hasTransactions = (state.transactions || []).some(tx => tx.holdingId === h.id && tx.type === "buy");
         if (!hasTransactions && h.avgPrice && h.shares > 0) {
@@ -921,6 +989,7 @@
           screeningDeduction += investedAmount * screeningRate * (daysOwned / 365);
         }
       });
+
       state.funds.forEach(f => {
         const hasDeposits = (state.fundDeposits || []).some(dep => dep.fundId === f.id);
         if (!hasDeposits && f.invested > 0) {
@@ -928,13 +997,21 @@
           screeningDeduction += f.invested * screeningRate * (daysOwned / 365);
         }
       });
+
       const taxFreeRemaining = state.askTaxFreeRemaining || 0;
       const taxableWithdrawal = Math.max(0, totalMarketValue - taxFreeRemaining);
       const taxableGain = Math.max(0, taxableWithdrawal - screeningDeduction);
       const estimatedTax = taxableGain * TAX_RATE_WITHDRAWAL;
+
       return {
-        taxFreeRemaining, totalInvested, totalMarketValue, unrealizedGain,
-        screeningDeduction, taxableWithdrawal, taxableGain, estimatedTax,
+        taxFreeRemaining,
+        totalInvested,
+        totalMarketValue,
+        unrealizedGain,
+        screeningDeduction,
+        taxableWithdrawal,
+        taxableGain,
+        estimatedTax,
         afterTaxValue: totalMarketValue - estimatedTax
       };
     }
@@ -944,17 +1021,21 @@
       const el = document.getElementById("askTaxFreeRemaining");
       const details = document.getElementById("askDetails");
       if (!el || !details) return;
+
       el.textContent = fmtNOK(ask.taxFreeRemaining);
       el.style.color = ask.taxFreeRemaining > 0 ? "var(--ok)" : "var(--danger)";
+
       const gainClass = ask.unrealizedGain >= 0 ? "pos" : "neg";
       const gainSign = ask.unrealizedGain >= 0 ? "+" : "";
+
       details.innerHTML = `
         <div class="kpi-detail-row"><span class="label">Innskutt kapital</span><span class="value">${fmtNOK(ask.totalInvested)}</span></div>
         <div class="kpi-detail-row"><span class="label">Markedsverdi</span><span class="value">${fmtNOK(ask.totalMarketValue)}</span></div>
         <div class="kpi-detail-row"><span class="label">Urealisert gevinst</span><span class="value ${gainClass}">${gainSign}${fmtNOK(ask.unrealizedGain)}</span></div>
         <div class="kpi-detail-row"><span class="label">Skjermingsfradrag</span><span class="value">${fmtNOK(ask.screeningDeduction)}</span></div>
         <div class="kpi-detail-row" style="border-top:1px solid var(--border);padding-top:6px;margin-top:4px;">
-          <span class="label" style="font-weight:600;">Ved full uttak:</span><span></span>
+          <span class="label" style="font-weight:600;">Ved full uttak:</span>
+          <span></span>
         </div>
         <div class="kpi-detail-row"><span class="label">Skattepliktig uttak</span><span class="value">${fmtNOK(ask.taxableWithdrawal)}</span></div>
         <div class="kpi-detail-row"><span class="label">Estimert skatt (37,84%)</span><span class="value neg">${fmtNOK(ask.estimatedTax)}</span></div>
@@ -969,15 +1050,19 @@
       document.getElementById("askModal").classList.add("open");
     }
 
-    function closeAskModal() { document.getElementById("askModal").classList.remove("open"); }
+    function closeAskModal() {
+      document.getElementById("askModal").classList.remove("open");
+    }
 
     function saveAskSettings() {
       const taxFree = Number(document.getElementById("askTaxFreeInput").value) || 0;
       const rate = (Number(document.getElementById("askScreeningRateInput").value) || DEFAULT_SCREENING_RATE * 100) / 100;
       const start = document.getElementById("askStartDateInput").value || DEFAULT_PORTFOLIO_START;
+
       state.askTaxFreeRemaining = taxFree;
       state.askScreeningRate = rate;
       state.askPortfolioStart = start;
+
       saveState(true);
       closeAskModal();
       renderAskKpi();
@@ -1408,7 +1493,7 @@
         tr.innerHTML = `
           <td>${d.date || "–"}</td>
           <td><strong>${d.fundName || "Fond"}</strong></td>
-          <td><span class="badge badge-${(d.owner || "Ufordelt").toLowerCase()}">${d.owner || "Ufordelt"}</span></td>
+          <td>${ownerBadge(d.owner || "Ufordelt")}</td>
           <td class="num"><strong>${fmtNOK(Number(d.amount) || 0)}</strong></td>
           <td><button class="sm danger" onclick="deleteDeposit('${d.id}')">Slett</button></td>
         `;
@@ -1519,18 +1604,15 @@
           return `<td class="num perf-cell ${cls}"><strong>${fmtChangePct(pct)}</strong><span class="perf-sub">${fmtChangeNOK(diff)}</span></td>`;
         };
         const tr = document.createElement("tr");
-        // 🆕 Siste kurs flyttet til under navnet, ved siden av ticker
         tr.innerHTML = `
           <td>
-            <div style="display:flex;align-items:center;gap:4px;margin-bottom:2px;">
-              <strong>${getAssetIcon("stock")}${h.name}${getRecDot(h.recommendation)}</strong>
-            </div>
-            <div style="font-size:0.68rem;color:var(--muted);display:flex;gap:6px;align-items:center;">
-              <span>${h.symbol}</span>
-              <span style="font-weight:600;color:var(--text);">${price !== null ? fmtPrice(price) : "–"}</span>
+            <strong>${getAssetIcon("stock")}${h.name}${getRecDot(h.recommendation)}</strong>
+            <div class="ticker-line">
+              <span class="ticker-sym">${h.symbol}</span>
+              <span class="ticker-price">${price !== null ? fmtPrice(price) : "–"}</span>
             </div>
           </td>
-          <td><span class="badge badge-${h.owner.toLowerCase()}">${h.owner}</span></td>
+          <td>${ownerBadge(h.owner)}</td>
           <td class="num">${val !== null ? fmtNOK(val) : "–"}${unrealizedLine}</td>
           ${cellHtml("day")}${cellHtml("week")}${cellHtml("month")}${cellHtml("m3")}${cellHtml("m6")}${cellHtml("year")}
         `;
@@ -1551,8 +1633,8 @@
         const totalVal = g.entries.reduce((s, f) => s + (Number(f.amount) || 0), 0);
         const price = q && typeof q.price === "number" ? q.price : null;
         const ownersHtml = g.entries.length > 1
-          ? `<div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start;">` + g.entries.map(f => `<span class="badge badge-${f.owner.toLowerCase()}">${f.owner}</span>`).join("") + `</div>`
-          : `<span class="badge badge-${g.entries[0].owner.toLowerCase()}">${g.entries[0].owner}</span>`;
+          ? `<div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start;">` + g.entries.map(f => ownerBadge(f.owner)).join("") + `</div>`
+          : ownerBadge(g.entries[0].owner);
         const valuesHtml = g.entries.length > 1
           ? `<div style="display:flex;flex-direction:column;gap:2px;align-items:flex-end;">` + g.entries.map(f => `<div class="perf-sub" style="font-weight:600;color:var(--text);">${ownerDot(f.owner)}${new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(Number(f.amount) || 0)} kr</div>` + buildFundUnrealizedLine(f)).join("") + `</div>`
           : fmtNOK(totalVal) + buildFundUnrealizedLine(g.entries[0]);
@@ -1576,15 +1658,12 @@
           return `<td class="num perf-cell ${cls}" style="vertical-align:middle;"><strong>${fmtChangePct(pct)}</strong><div style="display:flex;flex-direction:column;gap:2px;margin-top:2px;">${amountsHtml}</div></td>`;
         };
         const tr = document.createElement("tr");
-        // 🆕 Siste kurs flyttet til under navnet, ved siden av fondssymbol
         tr.innerHTML = `
           <td>
-            <div style="display:flex;align-items:center;gap:4px;margin-bottom:2px;">
-              <strong>${getAssetIcon("fund")}${g.name}</strong>
-            </div>
-            <div style="font-size:0.68rem;color:var(--muted);display:flex;gap:6px;align-items:center;">
-              <span>Fond${g.symbol ? " · " + g.symbol : ""}</span>
-              <span style="font-weight:600;color:var(--text);">${price !== null ? fmtPrice(price) : "–"}</span>
+            <strong>${getAssetIcon("fund")}${g.name}</strong>
+            <div class="ticker-line">
+              <span class="ticker-sym">Fond${g.symbol ? " · " + g.symbol : ""}</span>
+              <span class="ticker-price">${price !== null ? fmtPrice(price) : "–"}</span>
             </div>
           </td>
           <td>${ownersHtml}</td>
@@ -1747,7 +1826,7 @@
         const totalWithCommission = tx.type === "buy" ? sum + tx.commission : sum - tx.commission;
         const typeBadge = tx.type === "buy" ? `<span class="badge badge-buy">Kjøp</span>` : `<span class="badge badge-sell">Salg</span>`;
         const realizedHtml = tx.realized !== null && tx.realized !== undefined ? `<span class="tx-realized ${tx.realized >= 0 ? 'pos' : 'neg'}">${fmtChangeNOK(tx.realized)}</span>` : `<span style="color:var(--muted);">–</span>`;
-        return `<tr><td>${tx.date || "–"}</td><td><strong>${tx.name}</strong><div style="font-size:0.72rem;color:var(--muted);">${tx.symbol}</div></td><td>${typeBadge}</td><td class="num">${tx.quantity}</td><td class="num">${fmtPrice(tx.price)}</td><td class="num">${fmtNOK(totalWithCommission)}</td><td class="num">${tx.commission > 0 ? fmtNOK(tx.commission) : "–"}</td><td class="num">${realizedHtml}</td><td><span class="badge badge-${tx.owner.toLowerCase()}">${tx.owner}</span></td><td style="font-size:0.82rem;color:var(--muted);">${tx.note || "–"}</td><td><button class="sm danger" onclick="deleteTransaction('${tx.id}')">Slett</button></td></tr>`;
+        return `<tr><td>${tx.date || "–"}</td><td><strong>${tx.name}</strong><div style="font-size:0.72rem;color:var(--muted);">${tx.symbol}</div></td><td>${typeBadge}</td><td class="num">${tx.quantity}</td><td class="num">${fmtPrice(tx.price)}</td><td class="num">${fmtNOK(totalWithCommission)}</td><td class="num">${tx.commission > 0 ? fmtNOK(tx.commission) : "–"}</td><td class="num">${realizedHtml}</td><td>${ownerBadge(tx.owner)}</td><td style="font-size:0.82rem;color:var(--muted);">${tx.note || "–"}</td><td><button class="sm danger" onclick="deleteTransaction('${tx.id}')">Slett</button></td></tr>`;
       }).join("");
       const totalBuy = filtered.filter(t => t.type === "buy").reduce((s, t) => s + t.quantity * t.price + t.commission, 0);
       const totalSell = filtered.filter(t => t.type === "sell").reduce((s, t) => s + t.quantity * t.price - t.commission, 0);
@@ -2182,21 +2261,7 @@
           const val = price !== null ? h.shares * price : null;
           const unrealizedLine = buildUnrealizedLine(h);
           const cellHtml = (p) => { const ref = getRef(q, p); if (price === null || ref === null) return `<td class="num perf-cell">–</td>`; const diff = h.shares * (price - ref); const pct = ((price - ref) / ref) * 100; const cls = diff >= 0 ? "pos" : "neg"; return `<td class="num perf-cell ${cls}"><strong>${fmtChangePct(pct)}</strong><span class="perf-sub">${fmtChangeNOK(diff)}</span></td>`; };
-          // 🆕 Siste kurs flyttet til sub-linje under navnet
-          perfRows.push({
-            key: `stock:${h.id}`,
-            name: h.name,
-            sub: `${h.symbol}${price !== null ? " · " + fmtPrice(price) : ""}`,
-            price,
-            recDot: getRecDot(h.recommendation),
-            assetIcon: getAssetIcon("stock"),
-            cells: {
-              owner: `<td><span class="badge badge-${h.owner.toLowerCase()}">${h.owner}</span></td>`,
-              value: `<td class="num">${val !== null ? fmtNOK(val) : "–"}${unrealizedLine}</td>`,
-              day: cellHtml("day"), week: cellHtml("week"), month: cellHtml("month"),
-              m3: cellHtml("m3"), m6: cellHtml("m6"), year: cellHtml("year")
-            }
-          });
+          perfRows.push({ key: `stock:${h.id}`, name: h.name, sub: h.symbol, price, recDot: getRecDot(h.recommendation), assetIcon: getAssetIcon("stock"), cells: { owner: `<td>${ownerBadge(h.owner)}</td>`, value: `<td class="num">${val !== null ? fmtNOK(val) : "–"}${unrealizedLine}</td>`, day: cellHtml("day"), week: cellHtml("week"), month: cellHtml("month"), m3: cellHtml("m3"), m6: cellHtml("m6"), year: cellHtml("year") } });
         });
         const filteredFunds = state.ownerFilter === "Alle" ? state.funds : state.funds.filter(f => f.owner === state.ownerFilter);
         const fundGroups = [];
@@ -2208,24 +2273,10 @@
           const q = g.symbol ? state.quotes[g.symbol] : null;
           const totalVal = g.entries.reduce((s, f) => s + (Number(f.amount) || 0), 0);
           const price = q && typeof q.price === "number" ? q.price : null;
-          const ownersHtml = g.entries.length > 1 ? `<div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start;">` + g.entries.map(f => `<span class="badge badge-${f.owner.toLowerCase()}">${f.owner}</span>`).join("") + `</div>` : `<span class="badge badge-${g.entries[0].owner.toLowerCase()}">${g.entries[0].owner}</span>`;
+          const ownersHtml = g.entries.length > 1 ? `<div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start;">` + g.entries.map(f => ownerBadge(f.owner)).join("") + `</div>` : ownerBadge(g.entries[0].owner);
           const valuesHtml = g.entries.length > 1 ? `<div style="display:flex;flex-direction:column;gap:2px;align-items:flex-end;">` + g.entries.map(f => `<div class="perf-sub" style="font-weight:600;color:var(--text);">${ownerDot(f.owner)}${new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(Number(f.amount) || 0)} kr</div>` + buildFundUnrealizedLine(f)).join("") + `</div>` : fmtNOK(totalVal) + buildFundUnrealizedLine(g.entries[0]);
           const fundCellHtml = (p) => { const ref = getRef(q, p); if (price === null || ref === null || totalVal <= 0) return `<td class="num perf-cell">–</td>`; const pct = ((price - ref) / ref) * 100; const cls = pct >= 0 ? "pos" : "neg"; if (g.entries.length === 1) { const val = Number(g.entries[0].amount) || 0; const diff = val - (val / (1 + pct / 100)); return `<td class="num perf-cell ${cls}"><strong>${fmtChangePct(pct)}</strong><span class="perf-sub">${fmtChangeNOK(diff)}</span></td>`; } const amountsHtml = g.entries.map(f => { const val = Number(f.amount) || 0; const diff = val - (val / (1 + pct / 100)); const sign = diff > 0 ? "+" : ""; const kr = new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(Math.round(diff)); return `<div class="perf-sub">${ownerDot(f.owner)}${sign}${kr} kr</div>`; }).join(""); return `<td class="num perf-cell ${cls}" style="vertical-align:middle;"><strong>${fmtChangePct(pct)}</strong><div style="display:flex;flex-direction:column;gap:2px;margin-top:2px;">${amountsHtml}</div></td>`; };
-          // 🆕 Siste kurs flyttet til sub-linje under navnet
-          perfRows.push({
-            key: `fund:${g.symbol || g.name}`,
-            name: g.name,
-            sub: `Fond${g.symbol ? " · " + g.symbol : ""}${price !== null ? " · " + fmtPrice(price) : ""}`,
-            price,
-            recDot: "",
-            assetIcon: getAssetIcon("fund"),
-            cells: {
-              owner: `<td>${ownersHtml}</td>`,
-              value: `<td class="num">${valuesHtml}</td>`,
-              day: fundCellHtml("day"), week: fundCellHtml("week"), month: fundCellHtml("month"),
-              m3: fundCellHtml("m3"), m6: fundCellHtml("m6"), year: fundCellHtml("year")
-            }
-          });
+          perfRows.push({ key: `fund:${g.symbol || g.name}`, name: g.name, sub: `Fond${g.symbol ? " · " + g.symbol : ""}`, price, recDot: "", assetIcon: getAssetIcon("fund"), cells: { owner: `<td>${ownersHtml}</td>`, value: `<td class="num">${valuesHtml}</td>`, day: fundCellHtml("day"), week: fundCellHtml("week"), month: fundCellHtml("month"), m3: fundCellHtml("m3"), m6: fundCellHtml("m6"), year: fundCellHtml("year") } });
         });
         const pSort = state.sortMode.perf || "manual";
         if (pSort === "alpha-asc") perfRows.sort((a, b) => a.name.localeCompare(b.name, "nb-NO", { sensitivity: "base" }));
@@ -2238,8 +2289,7 @@
           const tr = document.createElement("tr");
           tr.dataset.rowIdx = String(idx);
           const moveBtns = `<span class="row-move-btns"><button type="button" ${idx === 0 ? "disabled" : ""} onclick="moveTableRow('perf', ${idx}, ${idx}-1)">↑</button><button type="button" ${idx === perfRows.length - 1 ? "disabled" : ""} onclick="moveTableRow('perf', ${idx}, ${idx}+1)">↓</button></span>`;
-          // 🆕 Ny layout: navn øverst, sub-linje med ticker + siste kurs under
-          tr.innerHTML = `<td class="sticky-col"><span class="drag-handle" title="Dra for å flytte">⋮⋮</span>${moveBtns}<div style="margin-bottom:2px;"><strong>${r.assetIcon || ""}${r.name}${r.recDot || ""}</strong></div><div class="ticker-text" style="font-size:0.68rem;color:var(--muted);display:flex;gap:6px;align-items:center;"><span>${r.sub}</span></div></td>` + pCols.map(c => r.cells[c] || "").join("");
+          tr.innerHTML = `<td class="sticky-col"><span class="drag-handle" title="Dra for å flytte">⋮⋮</span>${moveBtns}<strong>${r.assetIcon || ""}${r.name}${r.recDot || ""}</strong><div class="ticker-line"><span class="ticker-sym">${r.sub}</span><span class="ticker-price">${r.price !== null ? fmtPrice(r.price) : "–"}</span></div></td>` + pCols.map(c => r.cells[c] || "").join("");
           pBody.appendChild(tr);
         });
         attachDragHandlers(pBody, "perf", pKeys);

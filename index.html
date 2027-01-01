@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>🆕 v3 – Kenneth og Marielles Porteføljeoversikt</title>
+  <title>🆕 v4 – Kenneth og Marielles Porteføljeoversikt</title>
   <style>
     :root {
       --bg: #f8fafc; --surface: #ffffff; --surface-alt: #f1f5f9;
@@ -306,6 +306,11 @@
     ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
     ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
 
+    /* Default: skjul mobil-celler, vis desktop-celler */
+    #perfTableBody .m-header,
+    #perfTableBody .m-periods { display: none; }
+    #perfTableBody .d-cell { display: table-cell; }
+
     /* ════════════════════════════════════════════════════════
        MOBIL: Nordnet-stil kompakt layout
        ════════════════════════════════════════════════════════ */
@@ -335,59 +340,118 @@
       /* --- Porteføljeutvikling: Nordnet-stil --- */
       #perfTable { min-width: auto !important; }
       #perfTable thead { display: none; }
-      #perfTableBody tr {
-        display: block;
-        padding: 10px 8px;
+      #perfTableBody tr { display: block !important; padding: 0 !important; border-bottom: 1px solid var(--border); }
+      #perfTableBody tr:hover { background: transparent; }
+
+      /* Skjul desktop-celler på mobil */
+      #perfTableBody .d-cell { display: none !important; }
+      /* Vis mobil-celler kun på mobil */
+      #perfTableBody .m-header,
+      #perfTableBody .m-periods { display: table-cell !important; }
+
+      /* Header-rad: navn venstre, verdi+eier høyre */
+      #perfTableBody .m-header {
+        padding: 10px 12px !important;
         border-bottom: 1px solid var(--border);
       }
-      #perfTableBody td {
-        display: block;
-        padding: 2px 0 !important;
-        border: none;
-        text-align: left;
-      }
-      #perfTableBody td:first-child {
+      #perfTableBody .m-header-inner {
         display: flex;
-        flex-direction: column;
-        padding-bottom: 6px !important;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
       }
-      #perfTableBody td:nth-child(2) {
-        display: inline-block;
-        margin-left: 8px;
+      #perfTableBody .m-header-left {
+        flex: 1;
+        min-width: 0;
       }
-      #perfTableBody td:nth-child(3) {
-        font-weight: 700;
-        font-size: 0.85rem;
-        margin-top: 4px;
-      }
-      #perfTableBody td:nth-child(n+4) {
-        display: inline-block;
-        width: 22%;
-        text-align: left;
-        font-size: 0.7rem;
-        padding: 2px 0 !important;
-      }
-      #perfTableBody td:nth-child(n+4)::before {
-        content: attr(data-period);
+      #perfTableBody .m-header-left strong {
+        font-size: 0.95rem;
         display: block;
+        line-height: 1.2;
+        word-wrap: break-word;
+        overflow-wrap: break-word;
+      }
+      #perfTableBody .m-header-left .ticker-line {
+        margin-top: 3px;
+        font-size: 0.72rem;
+      }
+      #perfTableBody .m-header-right {
+        text-align: right;
+        flex-shrink: 0;
+        min-width: 110px;
+      }
+      #perfTableBody .m-value {
+        font-size: 1rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        color: var(--text);
+      }
+      #perfTableBody .m-unrealized {
+        font-size: 0.78rem;
+        font-weight: 600;
+        margin-top: 2px;
+      }
+      #perfTableBody .m-unrealized.pos { color: var(--ok); }
+      #perfTableBody .m-unrealized.neg { color: var(--danger); }
+      #perfTableBody .m-owners {
+        display: flex;
+        gap: 4px;
+        justify-content: flex-end;
+        margin-top: 4px;
+        flex-wrap: wrap;
+      }
+      #perfTableBody .m-owners .badge {
+        padding: 1px 5px;
         font-size: 0.6rem;
+      }
+
+      /* Perioder: horisontal scroll */
+      #perfTableBody .m-periods {
+        padding: 6px 0 !important;
+        border-bottom: 1px solid var(--border);
+      }
+      #perfTableBody .m-periods-scroll {
+        display: flex;
+        overflow-x: auto;
+        gap: 0;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+      #perfTableBody .m-periods-scroll::-webkit-scrollbar { display: none; }
+      #perfTableBody .m-period {
+        flex: 0 0 80px;
+        text-align: center;
+        padding: 4px 6px;
+        border-right: 1px solid var(--border);
+      }
+      #perfTableBody .m-period:last-child { border-right: none; }
+      #perfTableBody .m-period .p-label {
+        font-size: 0.62rem;
         color: var(--muted);
-        font-weight: 500;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
       }
-      #perfTableBody .sticky-col {
-        position: static !important;
-        box-shadow: none !important;
-        min-width: auto !important;
-        max-width: none !important;
-        padding: 0 !important;
+      #perfTableBody .m-period .p-pct {
+        font-size: 0.78rem;
+        font-weight: 700;
+        margin-top: 2px;
+        font-variant-numeric: tabular-nums;
       }
+      #perfTableBody .m-period .p-kr {
+        font-size: 0.65rem;
+        color: var(--muted);
+        margin-top: 1px;
+        font-variant-numeric: tabular-nums;
+      }
+      #perfTableBody .m-period .p-pct.pos,
+      #perfTableBody .m-period .p-kr.pos { color: var(--ok); }
+      #perfTableBody .m-period .p-pct.neg,
+      #perfTableBody .m-period .p-kr.neg { color: var(--danger); }
+
+      /* Skjul drag-handle og move-btns på mobil */
       #perfTableBody .drag-handle,
       #perfTableBody .row-move-btns { display: none !important; }
-      #perfTableBody .ticker-line { font-size: 0.6rem; gap: 4px; }
-      #perfTableBody .ticker-line .ticker-price { font-size: 0.7rem; }
-      #perfTableBody .badge { padding: 1px 4px; font-size: 0.6rem; }
-      .badge-full { display: none; }
-      .badge-short { display: inline; }
 
       /* --- Mine aksjer: kort-layout --- */
       #holdingsTable { min-width: auto !important; }
@@ -431,14 +495,15 @@
       /* --- Fond-tabell: kompakt --- */
       #fundsBody td, #fundsBody th { padding: 6px 4px !important; font-size: 0.72rem !important; }
       #fundsBody input { font-size: 0.72rem !important; padding: 6px 4px !important; }
+
+      .badge-full { display: none; }
+      .badge-short { display: inline; }
     }
 
     @media (max-width: 480px) {
       .header-actions { grid-template-columns: 1fr; }
       .header-actions #refreshQuotesBtn { grid-column: span 1; }
       .grid-kpi { grid-template-columns: 1fr; }
-      #perfTableBody td:nth-child(n+4) { width: 30%; font-size: 0.65rem; }
-      #perfTableBody td:nth-child(n+4)::before { font-size: 0.55rem; }
     }
   </style>
 </head>
@@ -446,7 +511,7 @@
   <div class="container">
     <header>
       <div>
-        <h1>📊 Kenneth og Marielles Porteføljeoversikt <span class="version-tag">v3</span></h1>
+        <h1>📊 Kenneth og Marielles Porteføljeoversikt <span class="version-tag">v4</span></h1>
         <p class="subtitle">Utbytte, beholdning, skattetype og scenario-stresstest · Alle beløp i NOK</p>
       </div>
       <div class="header-actions">
@@ -724,7 +789,7 @@
       </ul>
     </div>
 
-    <footer>Personlig oversikt · <strong>v3</strong> · Synkroniseres automatisk mellom PC og mobil via Vercel Blob.</footer>
+    <footer>Personlig oversikt · <strong>v4</strong> · Synkroniseres automatisk mellom PC og mobil via Vercel Blob.</footer>
   </div>
 
   <div class="modal-backdrop" id="askModal">
@@ -1588,6 +1653,17 @@
         if (p === "day" && typeof q?.previousClose === "number" && q.previousClose > 0) return q.previousClose;
         return null;
       };
+
+      const periods = [
+        { key: "day", label: "1d" },
+        { key: "week", label: "1u" },
+        { key: "month", label: "1m" },
+        { key: "m3", label: "3m" },
+        { key: "m6", label: "6m" },
+        { key: "year", label: "1å" }
+      ];
+
+      // --- AKSJER ---
       const filtered = state.ownerFilter === "Alle" ? state.holdings : state.holdings.filter(h => h.owner === state.ownerFilter);
       tbody.innerHTML = "";
       filtered.forEach(h => {
@@ -1595,28 +1671,65 @@
         const price = q && typeof q.price === "number" ? q.price : null;
         const val = price !== null ? h.shares * price : null;
         const unrealizedLine = buildUnrealizedLine(h);
-        const cellHtml = (p, label) => {
-          const ref = getRef(q, p);
-          if (price === null || ref === null) return `<td class="num perf-cell" data-period="${label}">–</td>`;
+
+        const periodCells = periods.map(p => {
+          const ref = getRef(q, p.key);
+          if (price === null || ref === null) {
+            return {
+              desktop: `<td class="num perf-cell d-cell">–</td>`,
+              mobile: `<div class="m-period"><div class="p-label">${p.label}</div><div class="p-pct">–</div><div class="p-kr">–</div></div>`
+            };
+          }
           const diff = h.shares * (price - ref);
           const pct = ((price - ref) / ref) * 100;
           const cls = diff >= 0 ? "pos" : "neg";
-          return `<td class="num perf-cell ${cls}" data-period="${label}"><strong>${fmtChangePct(pct)}</strong><span class="perf-sub">${fmtChangeNOK(diff)}</span></td>`;
-        };
+          return {
+            desktop: `<td class="num perf-cell ${cls} d-cell"><strong>${fmtChangePct(pct)}</strong><span class="perf-sub">${fmtChangeNOK(diff)}</span></td>`,
+            mobile: `<div class="m-period"><div class="p-label">${p.label}</div><div class="p-pct ${cls}">${fmtChangePct(pct)}</div><div class="p-kr ${cls}">${fmtChangeNOK(diff)}</div></div>`
+          };
+        });
+
         const tr = document.createElement("tr");
         tr.innerHTML = `
-          <td>
+          <!-- DESKTOP (9 celler) -->
+          <td class="d-cell">
             <strong>${getAssetIcon("stock")}${h.name}${getRecDot(h.recommendation)}</strong>
             <div class="ticker-line">
               <span class="ticker-sym">${h.symbol}</span>
               <span class="ticker-price">${price !== null ? fmtPrice(price) : "–"}</span>
             </div>
           </td>
-          <td>${ownerBadge(h.owner)}</td>
-          <td class="num">${val !== null ? fmtNOK(val) : "–"}${unrealizedLine}</td>
-          ${cellHtml("day", "1d")}${cellHtml("week", "1u")}${cellHtml("month", "1m")}${cellHtml("m3", "3m")}${cellHtml("m6", "6m")}${cellHtml("year", "1å")}`;
+          <td class="d-cell">${ownerBadge(h.owner)}</td>
+          <td class="num d-cell">${val !== null ? fmtNOK(val) : "–"}${unrealizedLine}</td>
+          ${periodCells.map(c => c.desktop).join("")}
+
+          <!-- MOBIL: header + scrollable perioder -->
+          <td class="m-header" colspan="9">
+            <div class="m-header-inner">
+              <div class="m-header-left">
+                <strong>${getAssetIcon("stock")}${h.name}${getRecDot(h.recommendation)}</strong>
+                <div class="ticker-line">
+                  <span class="ticker-sym">${h.symbol}</span>
+                  <span class="ticker-price">${price !== null ? fmtPrice(price) : "–"}</span>
+                </div>
+              </div>
+              <div class="m-header-right">
+                <div class="m-value">${val !== null ? fmtNOK(val) : "–"}</div>
+                ${unrealizedLine ? `<div class="m-unrealized">${unrealizedLine}</div>` : ""}
+                <div class="m-owners">${ownerBadge(h.owner)}</div>
+              </div>
+            </div>
+          </td>
+          <td class="m-periods" colspan="9">
+            <div class="m-periods-scroll">
+              ${periodCells.map(c => c.mobile).join("")}
+            </div>
+          </td>
+        `;
         tbody.appendChild(tr);
       });
+
+      // --- FOND ---
       const filteredFunds = state.ownerFilter === "Alle" ? state.funds : state.funds.filter(f => f.owner === state.ownerFilter);
       const fundGroups = [];
       const fundGroupMap = {};
@@ -1625,49 +1738,76 @@
         if (!fundGroupMap[key]) { fundGroupMap[key] = { name: f.name, symbol: f.symbol || "", entries: [] }; fundGroups.push(fundGroupMap[key]); }
         fundGroupMap[key].entries.push(f);
       });
+
       fundGroups.forEach(g => {
         const ownerOrder = { "Kenneth": 0, "Marielle": 1, "Ufordelt": 2 };
         g.entries.sort((a, b) => (ownerOrder[a.owner] ?? 9) - (ownerOrder[b.owner] ?? 9));
         const q = g.symbol ? state.quotes[g.symbol] : null;
         const totalVal = g.entries.reduce((s, f) => s + (Number(f.amount) || 0), 0);
         const price = q && typeof q.price === "number" ? q.price : null;
-        const ownersHtml = g.entries.length > 1
+
+        const ownersBadges = g.entries.length > 1
           ? `<div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start;">` + g.entries.map(f => ownerBadge(f.owner)).join("") + `</div>`
           : ownerBadge(g.entries[0].owner);
+
         const valuesHtml = g.entries.length > 1
           ? `<div style="display:flex;flex-direction:column;gap:2px;align-items:flex-end;">` + g.entries.map(f => `<div class="perf-sub" style="font-weight:600;color:var(--text);">${ownerDot(f.owner)}${new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(Number(f.amount) || 0)} kr</div>` + buildFundUnrealizedLine(f)).join("") + `</div>`
           : fmtNOK(totalVal) + buildFundUnrealizedLine(g.entries[0]);
-        const fundCellHtml = (p, label) => {
-          const ref = getRef(q, p);
-          if (price === null || ref === null || totalVal <= 0) return `<td class="num perf-cell" data-period="${label}">–</td>`;
+
+        const periodCells = periods.map(p => {
+          const ref = getRef(q, p.key);
+          if (price === null || ref === null || totalVal <= 0) {
+            return {
+              desktop: `<td class="num perf-cell d-cell">–</td>`,
+              mobile: `<div class="m-period"><div class="p-label">${p.label}</div><div class="p-pct">–</div><div class="p-kr">–</div></div>`
+            };
+          }
           const pct = ((price - ref) / ref) * 100;
           const cls = pct >= 0 ? "pos" : "neg";
-          if (g.entries.length === 1) {
-            const val = Number(g.entries[0].amount) || 0;
-            const diff = val - (val / (1 + pct / 100));
-            return `<td class="num perf-cell ${cls}" data-period="${label}"><strong>${fmtChangePct(pct)}</strong><span class="perf-sub">${fmtChangeNOK(diff)}</span></td>`;
-          }
-          const amountsHtml = g.entries.map(f => {
-            const val = Number(f.amount) || 0;
-            const diff = val - (val / (1 + pct / 100));
-            const sign = diff > 0 ? "+" : "";
-            const kr = new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(Math.round(diff));
-            return `<div class="perf-sub">${ownerDot(f.owner)}${sign}${kr} kr</div>`;
-          }).join("");
-          return `<td class="num perf-cell ${cls}" data-period="${label}" style="vertical-align:middle;"><strong>${fmtChangePct(pct)}</strong><div style="display:flex;flex-direction:column;gap:2px;margin-top:2px;">${amountsHtml}</div></td>`;
-        };
+          const diff = totalVal - (totalVal / (1 + pct / 100));
+          return {
+            desktop: `<td class="num perf-cell ${cls} d-cell"><strong>${fmtChangePct(pct)}</strong><span class="perf-sub">${fmtChangeNOK(diff)}</span></td>`,
+            mobile: `<div class="m-period"><div class="p-label">${p.label}</div><div class="p-pct ${cls}">${fmtChangePct(pct)}</div><div class="p-kr ${cls}">${fmtChangeNOK(diff)}</div></div>`
+          };
+        });
+
         const tr = document.createElement("tr");
         tr.innerHTML = `
-          <td>
+          <!-- DESKTOP -->
+          <td class="d-cell">
             <strong>${getAssetIcon("fund")}${g.name}</strong>
             <div class="ticker-line">
               <span class="ticker-sym">Fond${g.symbol ? " · " + g.symbol : ""}</span>
               <span class="ticker-price">${price !== null ? fmtPrice(price) : "–"}</span>
             </div>
           </td>
-          <td>${ownersHtml}</td>
-          <td class="num">${valuesHtml}</td>
-          ${fundCellHtml("day", "1d")}${fundCellHtml("week", "1u")}${fundCellHtml("month", "1m")}${fundCellHtml("m3", "3m")}${fundCellHtml("m6", "6m")}${fundCellHtml("year", "1å")}`;
+          <td class="d-cell">${ownersBadges}</td>
+          <td class="num d-cell">${valuesHtml}</td>
+          ${periodCells.map(c => c.desktop).join("")}
+
+          <!-- MOBIL -->
+          <td class="m-header" colspan="9">
+            <div class="m-header-inner">
+              <div class="m-header-left">
+                <strong>${getAssetIcon("fund")}${g.name}</strong>
+                <div class="ticker-line">
+                  <span class="ticker-sym">Fond${g.symbol ? " · " + g.symbol : ""}</span>
+                  <span class="ticker-price">${price !== null ? fmtPrice(price) : "–"}</span>
+                </div>
+              </div>
+              <div class="m-header-right">
+                <div class="m-value">${fmtNOK(totalVal)}</div>
+                ${g.entries.length === 1 && g.entries[0].unrealized ? `<div class="m-unrealized">${buildFundUnrealizedLine(g.entries[0])}</div>` : ""}
+                <div class="m-owners">${ownersBadges}</div>
+              </div>
+            </div>
+          </td>
+          <td class="m-periods" colspan="9">
+            <div class="m-periods-scroll">
+              ${periodCells.map(c => c.mobile).join("")}
+            </div>
+          </td>
+        `;
         tbody.appendChild(tr);
       });
     }
@@ -2242,54 +2382,6 @@
       }
 
       renderTableToolbar("perf", "perfToolbar");
-      const pTable = document.getElementById("perfTableBody")?.closest("table");
-      if (pTable) {
-        const pCols = state.columns.perf.filter(c => !state.columns.hiddenPerf.includes(c));
-        const pDefs = Object.fromEntries(TABLE_COL_DEFS.perf.map(d => [d.id, d]));
-        const pHead = pTable.querySelector("thead tr");
-        pHead.innerHTML = `<th class="sticky-col">Aksje / Fond</th>` + pCols.map(c => `<th class="${c === "owner" ? "" : "num"}">${pDefs[c]?.label || c}</th>`).join("");
-        const getRef = (q, p) => { const r = q?.perf?.[p]?.refPrice; if (typeof r === "number" && r > 0) return r; if (p === "day" && typeof q?.previousClose === "number" && q.previousClose > 0) return q.previousClose; return null; };
-        const perfRows = [];
-        const filteredHoldings = state.ownerFilter === "Alle" ? state.holdings : state.holdings.filter(h => h.owner === state.ownerFilter);
-        filteredHoldings.forEach(h => {
-          const q = state.quotes[h.symbol];
-          const price = q && typeof q.price === "number" ? q.price : null;
-          const val = price !== null ? h.shares * price : null;
-          const unrealizedLine = buildUnrealizedLine(h);
-          const cellHtml = (p, label) => { const ref = getRef(q, p); if (price === null || ref === null) return `<td class="num perf-cell" data-period="${label}">–</td>`; const diff = h.shares * (price - ref); const pct = ((price - ref) / ref) * 100; const cls = diff >= 0 ? "pos" : "neg"; return `<td class="num perf-cell ${cls}" data-period="${label}"><strong>${fmtChangePct(pct)}</strong><span class="perf-sub">${fmtChangeNOK(diff)}</span></td>`; };
-          perfRows.push({ key: `stock:${h.id}`, name: h.name, sub: h.symbol, price, recDot: getRecDot(h.recommendation), assetIcon: getAssetIcon("stock"), cells: { owner: `<td>${ownerBadge(h.owner)}</td>`, value: `<td class="num">${val !== null ? fmtNOK(val) : "–"}${unrealizedLine}</td>`, day: cellHtml("day", "1d"), week: cellHtml("week", "1u"), month: cellHtml("month", "1m"), m3: cellHtml("m3", "3m"), m6: cellHtml("m6", "6m"), year: cellHtml("year", "1å") } });
-        });
-        const filteredFunds = state.ownerFilter === "Alle" ? state.funds : state.funds.filter(f => f.owner === state.ownerFilter);
-        const fundGroups = [];
-        const fundGroupMap = {};
-        filteredFunds.forEach(f => { const key = `${f.name.trim().toLowerCase()}|${(f.symbol || "").trim().toUpperCase()}`; if (!fundGroupMap[key]) { fundGroupMap[key] = { name: f.name, symbol: f.symbol || "", entries: [] }; fundGroups.push(fundGroupMap[key]); } fundGroupMap[key].entries.push(f); });
-        fundGroups.forEach(g => {
-          const ownerOrder = { "Kenneth": 0, "Marielle": 1, "Ufordelt": 2 };
-          g.entries.sort((a, b) => (ownerOrder[a.owner] ?? 9) - (ownerOrder[b.owner] ?? 9));
-          const q = g.symbol ? state.quotes[g.symbol] : null;
-          const totalVal = g.entries.reduce((s, f) => s + (Number(f.amount) || 0), 0);
-          const price = q && typeof q.price === "number" ? q.price : null;
-          const ownersHtml = g.entries.length > 1 ? `<div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start;">` + g.entries.map(f => ownerBadge(f.owner)).join("") + `</div>` : ownerBadge(g.entries[0].owner);
-          const valuesHtml = g.entries.length > 1 ? `<div style="display:flex;flex-direction:column;gap:2px;align-items:flex-end;">` + g.entries.map(f => `<div class="perf-sub" style="font-weight:600;color:var(--text);">${ownerDot(f.owner)}${new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(Number(f.amount) || 0)} kr</div>` + buildFundUnrealizedLine(f)).join("") + `</div>` : fmtNOK(totalVal) + buildFundUnrealizedLine(g.entries[0]);
-          const fundCellHtml = (p, label) => { const ref = getRef(q, p); if (price === null || ref === null || totalVal <= 0) return `<td class="num perf-cell" data-period="${label}">–</td>`; const pct = ((price - ref) / ref) * 100; const cls = pct >= 0 ? "pos" : "neg"; if (g.entries.length === 1) { const val = Number(g.entries[0].amount) || 0; const diff = val - (val / (1 + pct / 100)); return `<td class="num perf-cell ${cls}" data-period="${label}"><strong>${fmtChangePct(pct)}</strong><span class="perf-sub">${fmtChangeNOK(diff)}</span></td>`; } const amountsHtml = g.entries.map(f => { const val = Number(f.amount) || 0; const diff = val - (val / (1 + pct / 100)); const sign = diff > 0 ? "+" : ""; const kr = new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(Math.round(diff)); return `<div class="perf-sub">${ownerDot(f.owner)}${sign}${kr} kr</div>`; }).join(""); return `<td class="num perf-cell ${cls}" data-period="${label}" style="vertical-align:middle;"><strong>${fmtChangePct(pct)}</strong><div style="display:flex;flex-direction:column;gap:2px;margin-top:2px;">${amountsHtml}</div></td>`; };
-          perfRows.push({ key: `fund:${g.symbol || g.name}`, name: g.name, sub: `Fond${g.symbol ? " · " + g.symbol : ""}`, price, recDot: "", assetIcon: getAssetIcon("fund"), cells: { owner: `<td>${ownersHtml}</td>`, value: `<td class="num">${valuesHtml}</td>`, day: fundCellHtml("day", "1d"), week: fundCellHtml("week", "1u"), month: fundCellHtml("month", "1m"), m3: fundCellHtml("m3", "3m"), m6: fundCellHtml("m6", "6m"), year: fundCellHtml("year", "1å") } });
-        });
-        const pSort = state.sortMode.perf || "manual";
-        if (pSort === "alpha-asc") perfRows.sort((a, b) => a.name.localeCompare(b.name, "nb-NO", { sensitivity: "base" }));
-        else if (pSort === "alpha-desc") perfRows.sort((a, b) => b.name.localeCompare(a.name, "nb-NO", { sensitivity: "base" }));
-        else if (state.perfOrder && state.perfOrder.length) perfRows.sort((a, b) => (state.perfOrder.indexOf(a.key) === -1 ? 9999 : state.perfOrder.indexOf(a.key)) - (state.perfOrder.indexOf(b.key) === -1 ? 9999 : state.perfOrder.indexOf(b.key)));
-        const pBody = document.getElementById("perfTableBody");
-        pBody.innerHTML = "";
-        const pKeys = perfRows.map(r => r.key);
-        perfRows.forEach((r, idx) => {
-          const tr = document.createElement("tr");
-          tr.dataset.rowIdx = String(idx);
-          const moveBtns = `<span class="row-move-btns"><button type="button" ${idx === 0 ? "disabled" : ""} onclick="moveTableRow('perf', ${idx}, ${idx}-1)">↑</button><button type="button" ${idx === perfRows.length - 1 ? "disabled" : ""} onclick="moveTableRow('perf', ${idx}, ${idx}+1)">↓</button></span>`;
-          tr.innerHTML = `<td class="sticky-col"><span class="drag-handle" title="Dra for å flytte">⋮⋮</span>${moveBtns}<strong>${r.assetIcon || ""}${r.name}${r.recDot || ""}</strong><div class="ticker-line"><span class="ticker-sym">${r.sub}</span><span class="ticker-price">${r.price !== null ? fmtPrice(r.price) : "–"}</span></div></td>` + pCols.map(c => r.cells[c] || "").join("");
-          pBody.appendChild(tr);
-        });
-        attachDragHandlers(pBody, "perf", pKeys);
-      }
     };
     render();
   </script>

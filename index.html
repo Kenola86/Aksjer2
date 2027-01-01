@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>🆕 v4 – Kenneth og Marielles Porteføljeoversikt</title>
+  <title>🆕 v5 – Kenneth og Marielles Porteføljeoversikt</title>
   <style>
     :root {
       --bg: #f8fafc; --surface: #ffffff; --surface-alt: #f1f5f9;
@@ -312,7 +312,7 @@
     #perfTableBody .d-cell { display: table-cell; }
 
     /* ════════════════════════════════════════════════════════
-       MOBIL: Nordnet-stil kompakt layout
+       MOBIL: Nordnet-stil med 2-kolonners header + 3-raders perioder
        ════════════════════════════════════════════════════════ */
     @media (max-width: 768px) {
       .container { padding: 16px 12px 60px; }
@@ -337,35 +337,39 @@
       .news-item-thumb, .news-item-thumb-placeholder { width: 100%; height: 140px; }
       .modal { padding: 16px; }
 
-      /* --- Porteføljeutvikling: Nordnet-stil --- */
+      /* --- Porteføljeutvikling: 2-kolonners header + 3-raders perioder --- */
       #perfTable { min-width: auto !important; }
       #perfTable thead { display: none; }
-      #perfTableBody tr { display: block !important; padding: 0 !important; border-bottom: 1px solid var(--border); }
+      #perfTableBody tr {
+        display: block !important;
+        padding: 0 !important;
+        border-bottom: 1px solid var(--border);
+      }
       #perfTableBody tr:hover { background: transparent; }
 
       /* Skjul desktop-celler på mobil */
       #perfTableBody .d-cell { display: none !important; }
-      /* Vis mobil-celler kun på mobil */
+      /* Vis mobil-celler */
       #perfTableBody .m-header,
       #perfTableBody .m-periods { display: table-cell !important; }
 
-      /* Header-rad: navn venstre, verdi+eier høyre */
+      /* HEADER: 2 kolonner (venstre: navn+ticker, høyre: verdi+eier+urealisert) */
       #perfTableBody .m-header {
-        padding: 10px 12px !important;
-        border-bottom: 1px solid var(--border);
+        padding: 10px 10px 8px !important;
+        border-bottom: none;
       }
       #perfTableBody .m-header-inner {
         display: flex;
         justify-content: space-between;
         align-items: flex-start;
-        gap: 12px;
+        gap: 10px;
       }
       #perfTableBody .m-header-left {
         flex: 1;
         min-width: 0;
       }
       #perfTableBody .m-header-left strong {
-        font-size: 0.95rem;
+        font-size: 0.92rem;
         display: block;
         line-height: 1.2;
         word-wrap: break-word;
@@ -373,41 +377,59 @@
       }
       #perfTableBody .m-header-left .ticker-line {
         margin-top: 3px;
-        font-size: 0.72rem;
+        font-size: 0.7rem;
+        flex-wrap: wrap;
       }
       #perfTableBody .m-header-right {
         text-align: right;
         flex-shrink: 0;
-        min-width: 110px;
+        min-width: 100px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      /* Hver eier-rad i høyre kolonne */
+      #perfTableBody .m-owner-row {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 1px;
+        padding-bottom: 4px;
+      }
+      #perfTableBody .m-owner-row + .m-owner-row {
+        border-top: 1px dashed var(--border);
+        padding-top: 4px;
+      }
+      #perfTableBody .m-owner-top {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        justify-content: flex-end;
       }
       #perfTableBody .m-value {
-        font-size: 1rem;
+        font-size: 0.92rem;
         font-weight: 700;
         font-variant-numeric: tabular-nums;
         color: var(--text);
       }
-      #perfTableBody .m-unrealized {
-        font-size: 0.78rem;
-        font-weight: 600;
-        margin-top: 2px;
+      #perfTableBody .m-owner-badge {
+        flex-shrink: 0;
       }
-      #perfTableBody .m-unrealized.pos { color: var(--ok); }
-      #perfTableBody .m-unrealized.neg { color: var(--danger); }
-      #perfTableBody .m-owners {
-        display: flex;
-        gap: 4px;
-        justify-content: flex-end;
-        margin-top: 4px;
-        flex-wrap: wrap;
-      }
-      #perfTableBody .m-owners .badge {
+      #perfTableBody .m-owner-badge .badge {
         padding: 1px 5px;
         font-size: 0.6rem;
       }
+      #perfTableBody .m-unrealized {
+        font-size: 0.75rem;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+      #perfTableBody .m-unrealized.pos { color: var(--ok); }
+      #perfTableBody .m-unrealized.neg { color: var(--danger); }
 
-      /* Perioder: horisontal scroll */
+      /* PERIODER: 3 rader (label / % / kr), horisontal scroll */
       #perfTableBody .m-periods {
-        padding: 6px 0 !important;
+        padding: 4px 0 8px !important;
         border-bottom: 1px solid var(--border);
       }
       #perfTableBody .m-periods-scroll {
@@ -419,30 +441,33 @@
       }
       #perfTableBody .m-periods-scroll::-webkit-scrollbar { display: none; }
       #perfTableBody .m-period {
-        flex: 0 0 80px;
+        flex: 0 0 72px;
         text-align: center;
-        padding: 4px 6px;
+        padding: 3px 4px;
         border-right: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
       }
       #perfTableBody .m-period:last-child { border-right: none; }
       #perfTableBody .m-period .p-label {
-        font-size: 0.62rem;
+        font-size: 0.6rem;
         color: var(--muted);
         font-weight: 600;
         text-transform: uppercase;
-        letter-spacing: 0.03em;
+        letter-spacing: 0.02em;
       }
       #perfTableBody .m-period .p-pct {
-        font-size: 0.78rem;
+        font-size: 0.75rem;
         font-weight: 700;
-        margin-top: 2px;
         font-variant-numeric: tabular-nums;
+        line-height: 1.2;
       }
       #perfTableBody .m-period .p-kr {
-        font-size: 0.65rem;
+        font-size: 0.62rem;
         color: var(--muted);
-        margin-top: 1px;
         font-variant-numeric: tabular-nums;
+        line-height: 1.2;
       }
       #perfTableBody .m-period .p-pct.pos,
       #perfTableBody .m-period .p-kr.pos { color: var(--ok); }
@@ -504,6 +529,9 @@
       .header-actions { grid-template-columns: 1fr; }
       .header-actions #refreshQuotesBtn { grid-column: span 1; }
       .grid-kpi { grid-template-columns: 1fr; }
+      #perfTableBody .m-period { flex: 0 0 64px; }
+      #perfTableBody .m-period .p-pct { font-size: 0.7rem; }
+      #perfTableBody .m-period .p-kr { font-size: 0.58rem; }
     }
   </style>
 </head>
@@ -511,7 +539,7 @@
   <div class="container">
     <header>
       <div>
-        <h1>📊 Kenneth og Marielles Porteføljeoversikt <span class="version-tag">v4</span></h1>
+        <h1>📊 Kenneth og Marielles Porteføljeoversikt <span class="version-tag">v5</span></h1>
         <p class="subtitle">Utbytte, beholdning, skattetype og scenario-stresstest · Alle beløp i NOK</p>
       </div>
       <div class="header-actions">
@@ -789,7 +817,7 @@
       </ul>
     </div>
 
-    <footer>Personlig oversikt · <strong>v4</strong> · Synkroniseres automatisk mellom PC og mobil via Vercel Blob.</footer>
+    <footer>Personlig oversikt · <strong>v5</strong> · Synkroniseres automatisk mellom PC og mobil via Vercel Blob.</footer>
   </div>
 
   <div class="modal-backdrop" id="askModal">
@@ -864,7 +892,7 @@
 
   <script>
     const STORAGE_KEY = "aksjer_oversikt_2027_v2";
-    const SCHEMA_VERSION = 4;
+    const SCHEMA_VERSION = 5;
     const MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Des"];
     const TAX_RATE_DIVIDEND = 0.3784;
     const TAX_RATE_WITHDRAWAL = 0.3784;
@@ -1655,12 +1683,12 @@
       };
 
       const periods = [
-        { key: "day", label: "1d" },
-        { key: "week", label: "1u" },
-        { key: "month", label: "1m" },
-        { key: "m3", label: "3m" },
-        { key: "m6", label: "6m" },
-        { key: "year", label: "1å" }
+        { key: "day", label: "1 dag" },
+        { key: "week", label: "1 uke" },
+        { key: "month", label: "1 mnd." },
+        { key: "m3", label: "3 mnd." },
+        { key: "m6", label: "6 mnd." },
+        { key: "year", label: "1 år" }
       ];
 
       // --- AKSJER ---
@@ -1703,7 +1731,7 @@
           <td class="num d-cell">${val !== null ? fmtNOK(val) : "–"}${unrealizedLine}</td>
           ${periodCells.map(c => c.desktop).join("")}
 
-          <!-- MOBIL: header + scrollable perioder -->
+          <!-- MOBIL: 2-kolonners header + 3-raders perioder -->
           <td class="m-header" colspan="9">
             <div class="m-header-inner">
               <div class="m-header-left">
@@ -1714,9 +1742,13 @@
                 </div>
               </div>
               <div class="m-header-right">
-                <div class="m-value">${val !== null ? fmtNOK(val) : "–"}</div>
-                ${unrealizedLine ? `<div class="m-unrealized">${unrealizedLine}</div>` : ""}
-                <div class="m-owners">${ownerBadge(h.owner)}</div>
+                <div class="m-owner-row">
+                  <div class="m-owner-top">
+                    <span class="m-value">${val !== null ? fmtNOK(val) : "–"}</span>
+                    <span class="m-owner-badge">${ownerBadge(h.owner)}</span>
+                  </div>
+                  ${unrealizedLine ? `<div class="m-unrealized">${unrealizedLine}</div>` : ""}
+                </div>
               </div>
             </div>
           </td>
@@ -1746,11 +1778,28 @@
         const totalVal = g.entries.reduce((s, f) => s + (Number(f.amount) || 0), 0);
         const price = q && typeof q.price === "number" ? q.price : null;
 
-        const ownersBadges = g.entries.length > 1
+        // Bygg eier-rader for høyre kolonne (for fond med flere eiere)
+        const ownerRowsHtml = g.entries.map(f => {
+          const fVal = Number(f.amount) || 0;
+          const fUnrealized = f.unrealized ? buildFundUnrealizedLine(f) : "";
+          return `
+            <div class="m-owner-row">
+              <div class="m-owner-top">
+                <span class="m-value">${fmtNOK(fVal)}</span>
+                <span class="m-owner-badge">${ownerBadge(f.owner)}</span>
+              </div>
+              ${fUnrealized ? `<div class="m-unrealized">${fUnrealized}</div>` : ""}
+            </div>
+          `;
+        }).join("");
+
+        // Desktop eier-badges
+        const ownersBadgesDesktop = g.entries.length > 1
           ? `<div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start;">` + g.entries.map(f => ownerBadge(f.owner)).join("") + `</div>`
           : ownerBadge(g.entries[0].owner);
 
-        const valuesHtml = g.entries.length > 1
+        // Desktop verdi
+        const valuesHtmlDesktop = g.entries.length > 1
           ? `<div style="display:flex;flex-direction:column;gap:2px;align-items:flex-end;">` + g.entries.map(f => `<div class="perf-sub" style="font-weight:600;color:var(--text);">${ownerDot(f.owner)}${new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(Number(f.amount) || 0)} kr</div>` + buildFundUnrealizedLine(f)).join("") + `</div>`
           : fmtNOK(totalVal) + buildFundUnrealizedLine(g.entries[0]);
 
@@ -1781,11 +1830,11 @@
               <span class="ticker-price">${price !== null ? fmtPrice(price) : "–"}</span>
             </div>
           </td>
-          <td class="d-cell">${ownersBadges}</td>
-          <td class="num d-cell">${valuesHtml}</td>
+          <td class="d-cell">${ownersBadgesDesktop}</td>
+          <td class="num d-cell">${valuesHtmlDesktop}</td>
           ${periodCells.map(c => c.desktop).join("")}
 
-          <!-- MOBIL -->
+          <!-- MOBIL: 2-kolonners header med flere eier-rader + 3-raders perioder -->
           <td class="m-header" colspan="9">
             <div class="m-header-inner">
               <div class="m-header-left">
@@ -1796,9 +1845,7 @@
                 </div>
               </div>
               <div class="m-header-right">
-                <div class="m-value">${fmtNOK(totalVal)}</div>
-                ${g.entries.length === 1 && g.entries[0].unrealized ? `<div class="m-unrealized">${buildFundUnrealizedLine(g.entries[0])}</div>` : ""}
-                <div class="m-owners">${ownersBadges}</div>
+                ${ownerRowsHtml}
               </div>
             </div>
           </td>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kenneth og Marielles Porteføljeoversikt</title>
+  <title>🆕 v3 – Kenneth og Marielles Porteføljeoversikt</title>
   <style>
     :root {
       --bg: #f8fafc; --surface: #ffffff; --surface-alt: #f1f5f9;
@@ -56,7 +56,6 @@
     @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
     .grid-kpi { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
     @media (max-width: 1100px) { .grid-kpi { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 480px) { .grid-kpi { grid-template-columns: 1fr; } }
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px; box-shadow: var(--shadow); margin-bottom: 16px; transition: box-shadow 0.2s ease; }
     .card:hover { box-shadow: var(--shadow-md); }
     .kpi-card { position: relative; overflow: hidden; }
@@ -66,8 +65,6 @@
     .kpi-label { font-size: 0.8rem; color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
     .kpi-value { font-size: 1.75rem; font-weight: 700; margin-top: 4px; letter-spacing: -0.025em; font-variant-numeric: tabular-nums; }
     .kpi-sub { font-size: 0.85rem; color: var(--muted); margin-top: 6px; font-weight: 500; }
-    .kpi-sub.positive { color: var(--ok); }
-    .kpi-sub.negative { color: var(--danger); }
     .kpi-sub-owners { display: flex; flex-direction: column; gap: 3px; margin-top: 6px; font-size: 0.78rem; color: var(--muted); font-weight: 500; }
     .kpi-owner-row { display: flex; align-items: center; gap: 5px; font-variant-numeric: tabular-nums; }
     .kpi-owner-row .owner-name { font-weight: 600; color: var(--text); font-size: 0.75rem; }
@@ -296,138 +293,71 @@
     .tx-total-preview { padding: 10px; background: var(--surface-alt); border-radius: var(--radius); font-size: 0.85rem; display: flex; justify-content: space-between; }
     .tx-total-preview strong { font-variant-numeric: tabular-nums; }
     .avg-price-input { width: 80px; text-align: right; padding: 4px 6px; font-size: 0.85rem; }
-
-    /* 🆕 Kurs i navne-cellen: tydelig, skiller seg fra ticker */
     .ticker-line { font-size: 0.68rem; color: var(--muted); display: flex; gap: 8px; align-items: baseline; margin-top: 2px; }
     .ticker-line .ticker-sym { color: var(--muted); opacity: 0.85; }
     .ticker-line .ticker-price { font-weight: 700; color: var(--text); font-size: 0.78rem; font-variant-numeric: tabular-nums; }
-
-    /* 🆕 Badge med K/M initialer på mobil */
     .badge-short { display: none; }
     .badge-full { display: inline; }
+    .version-tag { display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 999px; background: var(--ok); color: #fff; font-size: 0.6rem; font-weight: 700; vertical-align: middle; letter-spacing: 0.05em; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .card { animation: fadeIn 0.3s ease; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--surface-alt); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
 
+    /* ════════════════════════════════════════════════════════
+       MOBIL: ÉN samlet blokk (768px) — kompakt Nordnet-stil
+       ════════════════════════════════════════════════════════ */
     @media (max-width: 768px) {
       .container { padding: 16px 12px 60px; }
       header { gap: 12px; margin-bottom: 24px; }
-      h1 { font-size: 1.4rem; }
+      h1 { font-size: 1.3rem; }
       .header-actions { width: 100%; display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
       .header-actions #refreshQuotesBtn { grid-column: span 2; }
       button, .btn, select, input { min-height: 44px; }
       .pill { min-height: 40px; flex: 1 1 auto; text-align: center; }
-      .kpi-value { font-size: 1.4rem; }
-      .card { padding: 16px; border-radius: 14px; }
-      .chart { gap: 4px; height: 200px; }
-      .bar-label { font-size: 0.7rem; }
-      .bar-total { font-size: 0.65rem; }
+      .kpi-value { font-size: 1.35rem; }
+      .card { padding: 14px; border-radius: 14px; }
+      .chart { gap: 4px; height: 180px; }
+      .bar-label { font-size: 0.6rem; }
+      .bar-total { font-size: 0.55rem; }
       .controls-row { flex-direction: column; align-items: stretch; }
       .slider-box { width: 100%; }
       .filter-pills { width: 100%; }
       .filter-pills .pill { flex: 1; }
       .settings-panel { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); min-width: 300px; max-width: 90vw; z-index: 1000; }
-      .rec-legend { gap: 10px; font-size: 0.7rem; padding: 8px 10px; }
+      .rec-legend { gap: 8px; font-size: 0.68rem; padding: 8px 10px; }
       .news-item { flex-direction: column; }
       .news-item-thumb, .news-item-thumb-placeholder { width: 100%; height: 140px; }
       .modal { padding: 16px; }
-      .portfolio-table { font-size: 0.72rem; min-width: 280px; }
-      .portfolio-table thead th { padding: 5px 6px; font-size: 0.62rem; }
-      .portfolio-table thead th:first-child { width: 70px; padding-left: 8px; }
-      .portfolio-table tbody td { padding: 6px 6px; }
-      .portfolio-table tbody td:first-child { padding-left: 8px; font-size: 0.72rem; }
-      .portfolio-table .kr-sub { font-size: 0.6rem; }
-      .portfolio-section-title { padding: 6px 10px; font-size: 0.68rem; }
 
-      /* 🆕 Nordnet-stil: Kompakt porteføljeutvikling på mobil */
+      /* --- Porteføljeutvikling-tabell: kompakt --- */
       #perfTableBody { font-size: 0.62rem; }
       #perfTableBody td, #perfTableBody th { padding: 3px 2px !important; }
-      
-      #perfTableBody .sticky-col {
-        min-width: 85px !important;
-        max-width: 100px !important;
-        padding: 4px 3px !important;
-      }
-      
-      #perfTableBody .sticky-col strong {
-        font-size: 0.68rem !important;
-        line-height: 1.1;
-      }
-      
-      #perfTableBody .ticker-line {
-        font-size: 0.55rem;
-        gap: 4px;
-        margin-top: 1px;
-      }
-      
-      #perfTableBody .ticker-line .ticker-price {
-        font-size: 0.62rem;
-      }
-      
-      #perfTableBody .asset-icon {
-        width: 10px !important;
-        height: 10px !important;
-        margin-right: 2px !important;
-      }
-      
-      #perfTableBody .asset-icon svg {
-        width: 8px !important;
-        height: 8px !important;
-      }
-      
-      #perfTableBody .drag-handle,
-      #perfTableBody .row-move-btns {
-        display: none !important;
-      }
-      
-      #perfTableBody .rec-dot {
-        width: 5px !important;
-        height: 5px !important;
-        margin-left: 2px !important;
-      }
-      
-      /* Eier: K/M badge */
-      #perfTableBody td:nth-child(2) {
-        padding: 3px 1px !important;
-        text-align: center;
-      }
-      
-      #perfTableBody .badge {
-        padding: 1px 3px !important;
-        font-size: 0.55rem !important;
-        min-width: 18px;
-        text-align: center;
-      }
-      
+      #perfTableBody .sticky-col { min-width: 82px !important; max-width: 98px !important; padding: 4px 3px !important; }
+      #perfTableBody .sticky-col strong { font-size: 0.66rem !important; line-height: 1.1; }
+      #perfTableBody .ticker-line { font-size: 0.55rem; gap: 4px; margin-top: 1px; }
+      #perfTableBody .ticker-line .ticker-price { font-size: 0.62rem; }
+      #perfTableBody .asset-icon { width: 10px !important; height: 10px !important; margin-right: 2px !important; }
+      #perfTableBody .asset-icon svg { width: 8px !important; height: 8px !important; }
+      #perfTableBody .drag-handle { display: none !important; }
+      #perfTableBody .row-move-btns { display: none !important; }
+      #perfTableBody .rec-dot { width: 5px !important; height: 5px !important; margin-left: 2px !important; }
+      #perfTableBody td.num { font-size: 0.6rem !important; padding: 3px 2px !important; }
+      #perfTableBody td.num strong { font-size: 0.62rem !important; }
+      #perfTableBody .perf-cell { font-size: 0.6rem !important; }
+      #perfTableBody .perf-cell strong { font-size: 0.62rem !important; }
+      #perfTableBody .perf-sub { font-size: 0.52rem !important; margin-top: 0 !important; }
+      #perfTableBody td.num > div { gap: 1px !important; }
+
+      /* --- Eier-kolonne: K/M initialer --- */
+      #perfTableBody td:nth-child(2) { padding: 3px 1px !important; text-align: center; }
+      #perfTableBody .badge { padding: 1px 4px !important; font-size: 0.55rem !important; min-width: 16px; text-align: center; }
       .badge-full { display: none; }
       .badge-short { display: inline; }
-      
-      /* Tall-kolonner */
-      #perfTableBody td.num {
-        font-size: 0.6rem !important;
-        padding: 3px 2px !important;
-      }
-      
-      #perfTableBody td.num strong {
-        font-size: 0.62rem !important;
-      }
-      
-      #perfTableBody .perf-cell {
-        font-size: 0.6rem !important;
-      }
-      
-      #perfTableBody .perf-cell strong {
-        font-size: 0.62rem !important;
-      }
-      
-      #perfTableBody .perf-sub {
-        font-size: 0.52rem !important;
-        margin-top: 0 !important;
-      }
-      
-      /* Fond verdier kompakt */
-      #perfTableBody td.num > div {
-        gap: 1px !important;
-      }
-      
-      /* Mine aksjer som kort på mobil */
+
+      /* --- Mine aksjer: kort-layout --- */
       #holdingsBody { display: block; }
       #holdingsBody tr {
         display: block;
@@ -462,49 +392,45 @@
         align-items: flex-start;
       }
       #holdingsBody td.sticky-col::before { display: none; }
-      #holdingsBody thead { display: none; }
-      #holdingsBody td input,
-      #holdingsBody td select {
-        width: auto;
-        min-width: 100px;
-      }
+      #holdingsTable thead { display: none; }
+      #holdingsBody td input, #holdingsBody td select { width: auto; min-width: 100px; }
       #holdingsBody .month-chips { justify-content: flex-end; }
+
+      /* --- Fond-tabell: kompakt --- */
+      #fundsBody td, #fundsBody th { padding: 6px 4px !important; font-size: 0.72rem !important; }
+      #fundsBody input { font-size: 0.72rem !important; padding: 6px 4px !important; }
     }
-    
+
+    /* ════════════════════════════════════════════════════════
+       LITE MOBIL (480px) — enda tettere
+       ════════════════════════════════════════════════════════ */
     @media (max-width: 480px) {
       .header-actions { grid-template-columns: 1fr; }
       .header-actions #refreshQuotesBtn { grid-column: span 1; }
+      .grid-kpi { grid-template-columns: 1fr; }
+      #perfTableBody { font-size: 0.58rem; }
+      #perfTableBody td, #perfTableBody th { padding: 2px 1px !important; }
+      #perfTableBody .sticky-col { min-width: 72px !important; max-width: 86px !important; }
+      #perfTableBody .sticky-col strong { font-size: 0.6rem !important; }
+      #perfTableBody .ticker-line { font-size: 0.5rem; }
+      #perfTableBody .ticker-line .ticker-price { font-size: 0.56rem; }
+      #perfTableBody td.num { font-size: 0.55rem !important; }
+      #perfTableBody .perf-cell strong { font-size: 0.58rem !important; }
+      #perfTableBody .perf-sub { font-size: 0.48rem !important; }
+      #perfTableBody .badge { padding: 1px 3px !important; font-size: 0.5rem !important; }
       .portfolio-table { font-size: 0.68rem; min-width: 260px; }
       .portfolio-table thead th { padding: 4px 5px; font-size: 0.58rem; }
       .portfolio-table thead th:first-child { width: 60px; }
       .portfolio-table tbody td { padding: 5px 5px; }
       .portfolio-table .kr-sub { display: none; }
-      
-      /* Enda mer kompakt på veldig små skjermer */
-      #perfTableBody { font-size: 0.58rem; }
-      #perfTableBody td, #perfTableBody th { padding: 2px 1px !important; }
-      #perfTableBody .sticky-col { min-width: 75px !important; max-width: 90px !important; }
-      #perfTableBody .sticky-col strong { font-size: 0.62rem !important; }
-      #perfTableBody .ticker-line { font-size: 0.5rem; }
-      #perfTableBody .ticker-line .ticker-price { font-size: 0.58rem; }
-      #perfTableBody td.num { font-size: 0.55rem !important; }
-      #perfTableBody .perf-cell strong { font-size: 0.58rem !important; }
-      #perfTableBody .perf-sub { font-size: 0.48rem !important; }
     }
-    
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-    .card { animation: fadeIn 0.3s ease; }
-    ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: var(--surface-alt); }
-    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
-    ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
       <div>
-        <h1>📊 Kenneth og Marielles Porteføljeoversikt</h1>
+        <h1>📊 Kenneth og Marielles Porteføljeoversikt <span class="version-tag">v3</span></h1>
         <p class="subtitle">Utbytte, beholdning, skattetype og scenario-stresstest · Alle beløp i NOK</p>
       </div>
       <div class="header-actions">
@@ -720,7 +646,7 @@
         </div>
       </div>
       <div class="table-wrap">
-        <table>
+        <table id="holdingsTable">
           <thead>
             <tr>
               <th>Aksje</th>
@@ -782,7 +708,7 @@
       </ul>
     </div>
 
-    <footer>Personlig oversikt · Schema v2 · Synkroniseres automatisk mellom PC og mobil via Vercel Blob.</footer>
+    <footer>Personlig oversikt · <strong>v3</strong> · Synkroniseres automatisk mellom PC og mobil via Vercel Blob.</footer>
   </div>
 
   <div class="modal-backdrop" id="askModal">
@@ -957,7 +883,7 @@
 
     function ownerBadge(o) {
       const short = o === "Kenneth" ? "K" : o === "Marielle" ? "M" : "U";
-      return `<span class="badge badge-${o.toLowerCase()}"><span class="badge-full">${o}</span><span class="badge-short">${short}</span></span>`;
+      return `<span class="badge badge-${(o || "Ufordelt").toLowerCase()}"><span class="badge-full">${o}</span><span class="badge-short">${short}</span></span>`;
     }
 
     function calcUnrealized(h) {
@@ -1082,17 +1008,7 @@
       const taxableGain = Math.max(0, taxableWithdrawal - screeningDeduction);
       const estimatedTax = taxableGain * TAX_RATE_WITHDRAWAL;
 
-      return {
-        taxFreeRemaining,
-        totalInvested,
-        totalMarketValue,
-        unrealizedGain,
-        screeningDeduction,
-        taxableWithdrawal,
-        taxableGain,
-        estimatedTax,
-        afterTaxValue: totalMarketValue - estimatedTax
-      };
+      return { taxFreeRemaining, totalInvested, totalMarketValue, unrealizedGain, screeningDeduction, taxableWithdrawal, taxableGain, estimatedTax, afterTaxValue: totalMarketValue - estimatedTax };
     }
 
     function renderAskKpi() {
@@ -1100,26 +1016,21 @@
       const el = document.getElementById("askTaxFreeRemaining");
       const details = document.getElementById("askDetails");
       if (!el || !details) return;
-
       el.textContent = fmtNOK(ask.taxFreeRemaining);
       el.style.color = ask.taxFreeRemaining > 0 ? "var(--ok)" : "var(--danger)";
-
       const gainClass = ask.unrealizedGain >= 0 ? "pos" : "neg";
       const gainSign = ask.unrealizedGain >= 0 ? "+" : "";
-
       details.innerHTML = `
         <div class="kpi-detail-row"><span class="label">Innskutt kapital</span><span class="value">${fmtNOK(ask.totalInvested)}</span></div>
         <div class="kpi-detail-row"><span class="label">Markedsverdi</span><span class="value">${fmtNOK(ask.totalMarketValue)}</span></div>
         <div class="kpi-detail-row"><span class="label">Urealisert gevinst</span><span class="value ${gainClass}">${gainSign}${fmtNOK(ask.unrealizedGain)}</span></div>
         <div class="kpi-detail-row"><span class="label">Skjermingsfradrag</span><span class="value">${fmtNOK(ask.screeningDeduction)}</span></div>
         <div class="kpi-detail-row" style="border-top:1px solid var(--border);padding-top:6px;margin-top:4px;">
-          <span class="label" style="font-weight:600;">Ved full uttak:</span>
-          <span></span>
+          <span class="label" style="font-weight:600;">Ved full uttak:</span><span></span>
         </div>
         <div class="kpi-detail-row"><span class="label">Skattepliktig uttak</span><span class="value">${fmtNOK(ask.taxableWithdrawal)}</span></div>
         <div class="kpi-detail-row"><span class="label">Estimert skatt (37,84%)</span><span class="value neg">${fmtNOK(ask.estimatedTax)}</span></div>
-        <div class="kpi-detail-row"><span class="label">Etter skatt</span><span class="value">${fmtNOK(ask.afterTaxValue)}</span></div>
-      `;
+        <div class="kpi-detail-row"><span class="label">Etter skatt</span><span class="value">${fmtNOK(ask.afterTaxValue)}</span></div>`;
     }
 
     function openAskSettings() {
@@ -1129,19 +1040,15 @@
       document.getElementById("askModal").classList.add("open");
     }
 
-    function closeAskModal() {
-      document.getElementById("askModal").classList.remove("open");
-    }
+    function closeAskModal() { document.getElementById("askModal").classList.remove("open"); }
 
     function saveAskSettings() {
       const taxFree = Number(document.getElementById("askTaxFreeInput").value) || 0;
       const rate = (Number(document.getElementById("askScreeningRateInput").value) || DEFAULT_SCREENING_RATE * 100) / 100;
       const start = document.getElementById("askStartDateInput").value || DEFAULT_PORTFOLIO_START;
-
       state.askTaxFreeRemaining = taxFree;
       state.askScreeningRate = rate;
       state.askPortfolioStart = start;
-
       saveState(true);
       closeAskModal();
       renderAskKpi();
@@ -1574,8 +1481,7 @@
           <td><strong>${d.fundName || "Fond"}</strong></td>
           <td>${ownerBadge(d.owner || "Ufordelt")}</td>
           <td class="num"><strong>${fmtNOK(Number(d.amount) || 0)}</strong></td>
-          <td><button class="sm danger" onclick="deleteDeposit('${d.id}')">Slett</button></td>
-        `;
+          <td><button class="sm danger" onclick="deleteDeposit('${d.id}')">Slett</button></td>`;
         tbody.appendChild(tr);
       });
     }
@@ -1615,8 +1521,7 @@
           <td class="num"><input type="number" min="0" step="100" value="${investedVal}" placeholder="–" style="width:110px;text-align:right;" onchange="updateFundField('${f.id}', 'invested', this.value)" /></td>
           <td class="num">${unrealizedHtml}</td>
           <td class="num"><input type="number" min="0" step="100" value="${f.monthlyDeposit || 0}" style="width:110px;text-align:right;" onchange="updateFundField('${f.id}', 'monthlyDeposit', this.value)" /></td>
-          <td><button class="sm danger" onclick="deleteFund('${f.id}')">Slett</button></td>
-        `;
+          <td><button class="sm danger" onclick="deleteFund('${f.id}')">Slett</button></td>`;
         tbody.appendChild(tr);
       });
       syncDepositSelect();
@@ -1693,8 +1598,7 @@
           </td>
           <td>${ownerBadge(h.owner)}</td>
           <td class="num">${val !== null ? fmtNOK(val) : "–"}${unrealizedLine}</td>
-          ${cellHtml("day")}${cellHtml("week")}${cellHtml("month")}${cellHtml("m3")}${cellHtml("m6")}${cellHtml("year")}
-        `;
+          ${cellHtml("day")}${cellHtml("week")}${cellHtml("month")}${cellHtml("m3")}${cellHtml("m6")}${cellHtml("year")}`;
         tbody.appendChild(tr);
       });
       const filteredFunds = state.ownerFilter === "Alle" ? state.funds : state.funds.filter(f => f.owner === state.ownerFilter);
@@ -1747,8 +1651,7 @@
           </td>
           <td>${ownersHtml}</td>
           <td class="num">${valuesHtml}</td>
-          ${fundCellHtml("day")}${fundCellHtml("week")}${fundCellHtml("month")}${fundCellHtml("m3")}${fundCellHtml("m6")}${fundCellHtml("year")}
-        `;
+          ${fundCellHtml("day")}${fundCellHtml("week")}${fundCellHtml("month")}${fundCellHtml("m3")}${fundCellHtml("m6")}${fundCellHtml("year")}`;
         tbody.appendChild(tr);
       });
     }
@@ -1948,9 +1851,7 @@
       state.holdings.forEach(h => {
         const q = state.quotes[h.symbol];
         const price = q && typeof q.price === "number" ? q.price : null;
-        if (price !== null) {
-          ownerValue[h.owner] = (ownerValue[h.owner] || 0) + h.shares * price;
-        }
+        if (price !== null) ownerValue[h.owner] = (ownerValue[h.owner] || 0) + h.shares * price;
       });
       state.funds.forEach(f => {
         ownerValue[f.owner] = (ownerValue[f.owner] || 0) + (Number(f.amount) || 0);

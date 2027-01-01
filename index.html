@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>🆕 v5 – Kenneth og Marielles Porteføljeoversikt</title>
+  <title>🆕 v6 – Kenneth og Marielles Porteføljeoversikt</title>
   <style>
     :root {
       --bg: #f8fafc; --surface: #ffffff; --surface-alt: #f1f5f9;
@@ -347,13 +347,10 @@
       }
       #perfTableBody tr:hover { background: transparent; }
 
-      /* Skjul desktop-celler på mobil */
       #perfTableBody .d-cell { display: none !important; }
-      /* Vis mobil-celler */
       #perfTableBody .m-header,
       #perfTableBody .m-periods { display: table-cell !important; }
 
-      /* HEADER: 2 kolonner (venstre: navn+ticker, høyre: verdi+eier+urealisert) */
       #perfTableBody .m-header {
         padding: 10px 10px 8px !important;
         border-bottom: none;
@@ -375,10 +372,24 @@
         word-wrap: break-word;
         overflow-wrap: break-word;
       }
+      /* 🆕 Mobil: skjul ticker, vis "Kurs: " foran pris */
       #perfTableBody .m-header-left .ticker-line {
-        margin-top: 3px;
-        font-size: 0.7rem;
-        flex-wrap: wrap;
+        margin-top: 2px;
+        font-size: 0.72rem;
+        gap: 4px;
+      }
+      #perfTableBody .m-header-left .ticker-line .ticker-sym {
+        display: none;
+      }
+      #perfTableBody .m-header-left .ticker-line .ticker-price::before {
+        content: "Kurs: ";
+        color: var(--muted);
+        font-weight: 500;
+      }
+      #perfTableBody .m-header-left .ticker-line .ticker-price {
+        font-weight: 700;
+        color: var(--text);
+        font-size: 0.78rem;
       }
       #perfTableBody .m-header-right {
         text-align: right;
@@ -388,7 +399,6 @@
         flex-direction: column;
         gap: 2px;
       }
-      /* Hver eier-rad i høyre kolonne */
       #perfTableBody .m-owner-row {
         display: flex;
         flex-direction: column;
@@ -427,7 +437,6 @@
       #perfTableBody .m-unrealized.pos { color: var(--ok); }
       #perfTableBody .m-unrealized.neg { color: var(--danger); }
 
-      /* PERIODER: 3 rader (label / % / kr), horisontal scroll */
       #perfTableBody .m-periods {
         padding: 4px 0 8px !important;
         border-bottom: 1px solid var(--border);
@@ -474,7 +483,6 @@
       #perfTableBody .m-period .p-pct.neg,
       #perfTableBody .m-period .p-kr.neg { color: var(--danger); }
 
-      /* Skjul drag-handle og move-btns på mobil */
       #perfTableBody .drag-handle,
       #perfTableBody .row-move-btns { display: none !important; }
 
@@ -515,7 +523,21 @@
       }
       #holdingsBody td.sticky-col::before { display: none; }
       #holdingsBody td input, #holdingsBody td select { width: auto; min-width: 100px; }
-      #holdingsBody .month-chips { justify-content: flex-end; }
+
+      /* 🆕 Utbyttemåneder: 4 per rad på mobil */
+      #holdingsBody .month-chips {
+        display: grid !important;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 4px;
+        min-width: auto !important;
+        width: 100%;
+      }
+      #holdingsBody .month-chips .chip {
+        text-align: center;
+        padding: 5px 2px;
+        font-size: 0.72rem;
+        flex: none;
+      }
 
       /* --- Fond-tabell: kompakt --- */
       #fundsBody td, #fundsBody th { padding: 6px 4px !important; font-size: 0.72rem !important; }
@@ -539,7 +561,7 @@
   <div class="container">
     <header>
       <div>
-        <h1>📊 Kenneth og Marielles Porteføljeoversikt <span class="version-tag">v5</span></h1>
+        <h1>📊 Kenneth og Marielles Porteføljeoversikt <span class="version-tag">v6</span></h1>
         <p class="subtitle">Utbytte, beholdning, skattetype og scenario-stresstest · Alle beløp i NOK</p>
       </div>
       <div class="header-actions">
@@ -817,7 +839,7 @@
       </ul>
     </div>
 
-    <footer>Personlig oversikt · <strong>v5</strong> · Synkroniseres automatisk mellom PC og mobil via Vercel Blob.</footer>
+    <footer>Personlig oversikt · <strong>v6</strong> · Synkroniseres automatisk mellom PC og mobil via Vercel Blob.</footer>
   </div>
 
   <div class="modal-backdrop" id="askModal">
@@ -892,7 +914,7 @@
 
   <script>
     const STORAGE_KEY = "aksjer_oversikt_2027_v2";
-    const SCHEMA_VERSION = 5;
+    const SCHEMA_VERSION = 6;
     const MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Des"];
     const TAX_RATE_DIVIDEND = 0.3784;
     const TAX_RATE_WITHDRAWAL = 0.3784;
@@ -1425,7 +1447,13 @@
     }
 
     function closeMonthlyDetail() { selectedMonth = null; renderMonthlyDetail(); }
-    function toggleMonthSelection(month) { selectedMonth = selectedMonth === month ? null : month; renderMonthlyDetail(); }
+    function toggleMonth(id, m) {
+      const h = state.holdings.find(x => x.id === id);
+      if (!h) return;
+      if (h.months.includes(m)) h.months = h.months.filter(x => x !== m);
+      else { h.months.push(m); h.months.sort((a, b) => a - b); }
+      saveState(); render();
+    }
 
     function addHolding() {
       const symbol = document.getElementById("newSymbol").value.trim().toUpperCase();
@@ -1453,13 +1481,6 @@
     }
 
     function deleteHolding(id) { state.holdings = state.holdings.filter(h => h.id !== id); recomputeUnrealizedSnapshots(); saveState(); render(); }
-    function toggleMonth(id, m) {
-      const h = state.holdings.find(x => x.id === id);
-      if (!h) return;
-      if (h.months.includes(m)) h.months = h.months.filter(x => x !== m);
-      else { h.months.push(m); h.months.sort((a, b) => a - b); }
-      saveState(); render();
-    }
     function updateField(id, field, value) {
       const h = state.holdings.find(x => x.id === id);
       if (!h) return;
@@ -1737,7 +1758,6 @@
               <div class="m-header-left">
                 <strong>${getAssetIcon("stock")}${h.name}${getRecDot(h.recommendation)}</strong>
                 <div class="ticker-line">
-                  <span class="ticker-sym">${h.symbol}</span>
                   <span class="ticker-price">${price !== null ? fmtPrice(price) : "–"}</span>
                 </div>
               </div>
@@ -1778,7 +1798,6 @@
         const totalVal = g.entries.reduce((s, f) => s + (Number(f.amount) || 0), 0);
         const price = q && typeof q.price === "number" ? q.price : null;
 
-        // Bygg eier-rader for høyre kolonne (for fond med flere eiere)
         const ownerRowsHtml = g.entries.map(f => {
           const fVal = Number(f.amount) || 0;
           const fUnrealized = f.unrealized ? buildFundUnrealizedLine(f) : "";
@@ -1793,12 +1812,10 @@
           `;
         }).join("");
 
-        // Desktop eier-badges
         const ownersBadgesDesktop = g.entries.length > 1
           ? `<div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start;">` + g.entries.map(f => ownerBadge(f.owner)).join("") + `</div>`
           : ownerBadge(g.entries[0].owner);
 
-        // Desktop verdi
         const valuesHtmlDesktop = g.entries.length > 1
           ? `<div style="display:flex;flex-direction:column;gap:2px;align-items:flex-end;">` + g.entries.map(f => `<div class="perf-sub" style="font-weight:600;color:var(--text);">${ownerDot(f.owner)}${new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(Number(f.amount) || 0)} kr</div>` + buildFundUnrealizedLine(f)).join("") + `</div>`
           : fmtNOK(totalVal) + buildFundUnrealizedLine(g.entries[0]);
@@ -1834,13 +1851,12 @@
           <td class="num d-cell">${valuesHtmlDesktop}</td>
           ${periodCells.map(c => c.desktop).join("")}
 
-          <!-- MOBIL: 2-kolonners header med flere eier-rader + 3-raders perioder -->
+          <!-- MOBIL -->
           <td class="m-header" colspan="9">
             <div class="m-header-inner">
               <div class="m-header-left">
                 <strong>${getAssetIcon("fund")}${g.name}</strong>
                 <div class="ticker-line">
-                  <span class="ticker-sym">Fond${g.symbol ? " · " + g.symbol : ""}</span>
                   <span class="ticker-price">${price !== null ? fmtPrice(price) : "–"}</span>
                 </div>
               </div>
@@ -2416,7 +2432,7 @@
             upside: `<td class="num" data-label="Oppside" style="${upsidePct !== null ? (upsidePct >= 0 ? 'color:var(--ok)' : 'color:var(--danger)') : ''}"><strong>${upsidePct !== null ? ((upsidePct > 0 ? "+" : "") + fmtPct(upsidePct)) : "–"}</strong></td>`,
             yield: `<td class="num" data-label="Yield">${yieldPct !== null ? fmtPct(yieldPct) : "–"}</td>`,
             gross: `<td class="num" data-label="Estimert (brutto)"><strong>${fmtNOK(gross)}</strong></td>`,
-            months: `<td data-label="Utbyttemåneder"><div class="month-chips" style="min-width:220px;">${chipsHtml}</div></td>`,
+            months: `<td data-label="Utbyttemåneder"><div class="month-chips">${chipsHtml}</div></td>`,
             actions: `<td data-label="Handling"><button class="sm danger" onclick="deleteHolding('${h.id}')">Slett</button></td>`
           };
           const tr = document.createElement("tr");

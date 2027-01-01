@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>🆕 v7 – Kenneth og Marielles Porteføljeoversikt</title>
+  <title>🆕 v8 – Kenneth og Marielles Porteføljeoversikt</title>
   <style>
     :root {
       --bg: #f8fafc; --surface: #ffffff; --surface-alt: #f1f5f9;
@@ -306,14 +306,10 @@
     ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
     ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
 
-    /* Default: skjul mobil-celler, vis desktop-celler */
     #perfTableBody .m-header,
     #perfTableBody .m-periods { display: none; }
     #perfTableBody .d-cell { display: table-cell; }
 
-    /* ════════════════════════════════════════════════════════
-       MOBIL: Nordnet-stil med 2-kolonners header + 3-raders perioder
-       ════════════════════════════════════════════════════════ */
     @media (max-width: 768px) {
       .container { padding: 16px 12px 60px; }
       header { gap: 12px; margin-bottom: 24px; }
@@ -337,7 +333,7 @@
       .news-item-thumb, .news-item-thumb-placeholder { width: 100%; height: 140px; }
       .modal { padding: 16px; }
 
-      /* --- Porteføljeutvikling: 2-kolonners header + 3-raders perioder --- */
+      /* 🆕 Porteføljeutvikling: Grid-basert layout for krystallklar justering */
       #perfTable { min-width: auto !important; }
       #perfTable thead { display: none; }
       #perfTableBody tr {
@@ -346,42 +342,40 @@
         border-bottom: 1px solid var(--border);
       }
       #perfTableBody tr:hover { background: transparent; }
-
       #perfTableBody .d-cell { display: none !important; }
       #perfTableBody .m-header,
-      #perfTableBody .m-periods { display: table-cell !important; }
+      #perfTableBody .m-periods { display: block !important; }
 
       #perfTableBody .m-header {
         padding: 10px 10px 8px !important;
         border-bottom: none;
       }
       #perfTableBody .m-header-inner {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
+        display: grid !important;
+        grid-template-columns: 1fr auto;
         gap: 10px;
+        align-items: flex-start;
       }
       #perfTableBody .m-header-left {
-        flex: 1;
         min-width: 0;
       }
       #perfTableBody .m-header-left strong {
         font-size: 0.92rem;
         display: flex;
         align-items: center;
-        gap: 2px;
-        line-height: 1.2;
+        gap: 4px;
+        line-height: 1.25;
         word-wrap: break-word;
         overflow-wrap: break-word;
       }
+      /* Fjern anbefalings-prikk fra mobil for renere layout */
+      #perfTableBody .m-header-left strong .rec-dot { display: none; }
       #perfTableBody .m-header-left .ticker-line {
-        margin-top: 2px;
+        margin-top: 3px;
         font-size: 0.72rem;
         gap: 4px;
       }
-      #perfTableBody .m-header-left .ticker-line .ticker-sym {
-        display: none;
-      }
+      #perfTableBody .m-header-left .ticker-line .ticker-sym { display: none; }
       #perfTableBody .m-header-left .ticker-line .ticker-price::before {
         content: "Kurs: ";
         color: var(--muted);
@@ -394,8 +388,7 @@
       }
       #perfTableBody .m-header-right {
         text-align: right;
-        flex-shrink: 0;
-        min-width: 100px;
+        min-width: 110px;
         display: flex;
         flex-direction: column;
         gap: 2px;
@@ -422,18 +415,15 @@
         font-weight: 700;
         font-variant-numeric: tabular-nums;
         color: var(--text);
+        white-space: nowrap;
       }
-      #perfTableBody .m-owner-badge {
-        flex-shrink: 0;
-      }
-      #perfTableBody .m-owner-badge .badge {
-        padding: 1px 5px;
-        font-size: 0.6rem;
-      }
+      #perfTableBody .m-owner-badge { flex-shrink: 0; }
+      #perfTableBody .m-owner-badge .badge { padding: 1px 5px; font-size: 0.6rem; }
       #perfTableBody .m-unrealized {
         font-size: 0.75rem;
         font-weight: 600;
         font-variant-numeric: tabular-nums;
+        white-space: nowrap;
       }
       #perfTableBody .m-unrealized.pos { color: var(--ok); }
       #perfTableBody .m-unrealized.neg { color: var(--danger); }
@@ -443,38 +433,35 @@
         border-bottom: 1px solid var(--border);
       }
       #perfTableBody .m-periods-scroll {
-        display: flex;
-        overflow-x: auto;
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
         gap: 0;
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: none;
       }
-      #perfTableBody .m-periods-scroll::-webkit-scrollbar { display: none; }
       #perfTableBody .m-period {
-        flex: 0 0 72px;
         text-align: center;
-        padding: 3px 4px;
+        padding: 3px 2px;
         border-right: 1px solid var(--border);
         display: flex;
         flex-direction: column;
         gap: 1px;
+        min-width: 0;
       }
       #perfTableBody .m-period:last-child { border-right: none; }
       #perfTableBody .m-period .p-label {
-        font-size: 0.6rem;
+        font-size: 0.58rem;
         color: var(--muted);
         font-weight: 600;
         text-transform: uppercase;
         letter-spacing: 0.02em;
       }
       #perfTableBody .m-period .p-pct {
-        font-size: 0.75rem;
+        font-size: 0.72rem;
         font-weight: 700;
         font-variant-numeric: tabular-nums;
         line-height: 1.2;
       }
       #perfTableBody .m-period .p-kr {
-        font-size: 0.62rem;
+        font-size: 0.6rem;
         color: var(--muted);
         font-variant-numeric: tabular-nums;
         line-height: 1.2;
@@ -482,6 +469,7 @@
         align-items: center;
         justify-content: center;
         gap: 3px;
+        flex-wrap: wrap;
       }
       #perfTableBody .m-period .p-pct.pos,
       #perfTableBody .m-period .p-kr.pos { color: var(--ok); }
@@ -491,7 +479,7 @@
       #perfTableBody .drag-handle,
       #perfTableBody .row-move-btns { display: none !important; }
 
-      /* --- Mine aksjer: kort-layout --- */
+      /* Mine aksjer: kort-layout */
       #holdingsTable { min-width: auto !important; }
       #holdingsTable thead { display: none; }
       #holdingsBody tr {
@@ -529,7 +517,6 @@
       #holdingsBody td.sticky-col::before { display: none; }
       #holdingsBody td input, #holdingsBody td select { width: auto; min-width: 100px; }
 
-      /* Utbyttemåneder: 4 per rad på mobil */
       #holdingsBody .month-chips {
         display: grid !important;
         grid-template-columns: repeat(4, 1fr);
@@ -544,7 +531,6 @@
         flex: none;
       }
 
-      /* --- Fond-tabell: kompakt --- */
       #fundsBody td, #fundsBody th { padding: 6px 4px !important; font-size: 0.72rem !important; }
       #fundsBody input { font-size: 0.72rem !important; padding: 6px 4px !important; }
 
@@ -556,9 +542,9 @@
       .header-actions { grid-template-columns: 1fr; }
       .header-actions #refreshQuotesBtn { grid-column: span 1; }
       .grid-kpi { grid-template-columns: 1fr; }
-      #perfTableBody .m-period { flex: 0 0 64px; }
-      #perfTableBody .m-period .p-pct { font-size: 0.7rem; }
-      #perfTableBody .m-period .p-kr { font-size: 0.58rem; }
+      #perfTableBody .m-period .p-pct { font-size: 0.68rem; }
+      #perfTableBody .m-period .p-kr { font-size: 0.56rem; }
+      #perfTableBody .m-period .p-label { font-size: 0.54rem; }
     }
   </style>
 </head>
@@ -566,7 +552,7 @@
   <div class="container">
     <header>
       <div>
-        <h1>📊 Kenneth og Marielles Porteføljeoversikt <span class="version-tag">v7</span></h1>
+        <h1>📊 Kenneth og Marielles Porteføljeoversikt <span class="version-tag">v8</span></h1>
         <p class="subtitle">Utbytte, beholdning, skattetype og scenario-stresstest · Alle beløp i NOK</p>
       </div>
       <div class="header-actions">
@@ -844,7 +830,7 @@
       </ul>
     </div>
 
-    <footer>Personlig oversikt · <strong>v7</strong> · Synkroniseres automatisk mellom PC og mobil via Vercel Blob.</footer>
+    <footer>Personlig oversikt · <strong>v8</strong> · Synkroniseres automatisk mellom PC og mobil via Vercel Blob.</footer>
   </div>
 
   <div class="modal-backdrop" id="askModal">
@@ -919,7 +905,7 @@
 
   <script>
     const STORAGE_KEY = "aksjer_oversikt_2027_v2";
-    const SCHEMA_VERSION = 7;
+    const SCHEMA_VERSION = 8;
     const MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Des"];
     const TAX_RATE_DIVIDEND = 0.3784;
     const TAX_RATE_WITHDRAWAL = 0.3784;
@@ -1746,7 +1732,6 @@
 
         const tr = document.createElement("tr");
         tr.innerHTML = `
-          <!-- DESKTOP -->
           <td class="d-cell">
             <strong>${getRecDot(h.recommendation)}${getAssetIcon("stock")}${h.name}</strong>
             <div class="ticker-line">
@@ -1758,11 +1743,10 @@
           <td class="num d-cell">${val !== null ? fmtNOK(val) : "–"}${unrealizedLine}</td>
           ${periodCells.map(c => c.desktop).join("")}
 
-          <!-- MOBIL -->
           <td class="m-header" colspan="9">
             <div class="m-header-inner">
               <div class="m-header-left">
-                <strong>${getRecDot(h.recommendation)}${getAssetIcon("stock")}${h.name}</strong>
+                <strong>${getAssetIcon("stock")}${h.name}</strong>
                 <div class="ticker-line">
                   <span class="ticker-price">${price !== null ? fmtPrice(price) : "–"}</span>
                 </div>
@@ -1804,17 +1788,14 @@
         const totalVal = g.entries.reduce((s, f) => s + (Number(f.amount) || 0), 0);
         const price = q && typeof q.price === "number" ? q.price : null;
 
-        // Desktop eier-badges
         const ownersBadgesDesktop = g.entries.length > 1
           ? `<div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start;">` + g.entries.map(f => ownerBadge(f.owner)).join("") + `</div>`
           : ownerBadge(g.entries[0].owner);
 
-        // Desktop verdi
         const valuesHtmlDesktop = g.entries.length > 1
           ? `<div style="display:flex;flex-direction:column;gap:2px;align-items:flex-end;">` + g.entries.map(f => `<div class="perf-sub" style="font-weight:600;color:var(--text);">${ownerDot(f.owner)}${new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(Number(f.amount) || 0)} kr</div>` + buildFundUnrealizedLine(f)).join("") + `</div>`
           : fmtNOK(totalVal) + buildFundUnrealizedLine(g.entries[0]);
 
-        // Bygg periode-celler - for fond med flere eiere vises kr per eier
         const periodCells = periods.map(p => {
           const ref = getRef(q, p.key);
           if (price === null || ref === null || totalVal <= 0) {
@@ -1827,7 +1808,6 @@
           const cls = pct >= 0 ? "pos" : "neg";
 
           if (g.entries.length === 1) {
-            // Én eier: vis som vanlig
             const val = Number(g.entries[0].amount) || 0;
             const diff = val - (val / (1 + pct / 100));
             return {
@@ -1835,7 +1815,6 @@
               mobile: `<div class="m-period"><div class="p-label">${p.label}</div><div class="p-pct ${cls}">${fmtChangePct(pct)}</div><div class="p-kr ${cls}">${fmtChangeNOK(diff)}</div></div>`
             };
           } else {
-            // Flere eiere: vis prosent én gang, deretter kr per eier
             const totalDiff = totalVal - (totalVal / (1 + pct / 100));
             const ownerKrLines = g.entries.map(f => {
               const fVal = Number(f.amount) || 0;
@@ -1854,7 +1833,6 @@
 
         const tr = document.createElement("tr");
         tr.innerHTML = `
-          <!-- DESKTOP -->
           <td class="d-cell">
             <strong>${getAssetIcon("fund")}${g.name}</strong>
             <div class="ticker-line">
@@ -1866,7 +1844,6 @@
           <td class="num d-cell">${valuesHtmlDesktop}</td>
           ${periodCells.map(c => c.desktop).join("")}
 
-          <!-- MOBIL -->
           <td class="m-header" colspan="9">
             <div class="m-header-inner">
               <div class="m-header-left">
@@ -2465,7 +2442,7 @@
           const tr = document.createElement("tr");
           tr.dataset.rowIdx = String(idx);
           const moveBtns = `<span class="row-move-btns"><button type="button" ${idx === 0 ? "disabled" : ""} onclick="moveTableRow('holdings', state.holdingsOrder.indexOf('${h.id}'), state.holdingsOrder.indexOf('${h.id}')-1)">↑</button><button type="button" ${idx === list.length - 1 ? "disabled" : ""} onclick="moveTableRow('holdings', state.holdingsOrder.indexOf('${h.id}'), state.holdingsOrder.indexOf('${h.id}')+1)">↓</button></span>`;
-          tr.innerHTML = `<td class="sticky-col" data-label=""><span class="drag-handle" title="Dra for å flytte">⋮⋮</span>${moveBtns}<strong>${getRecDot(h.recommendation)}${getAssetIcon("stock")}${h.name}</strong><div class="ticker-text">${h.symbol}</div></td>` + hCols.map(c => cells[c] || "").join("");
+          tr.innerHTML = `<td class="sticky-col" data-label=""><span class="drag-handle" title="Dra for å flytte">⋮⋮</span>${moveBtns}<strong>${getAssetIcon("stock")}${h.name}${getRecDot(h.recommendation)}</strong><div class="ticker-text">${h.symbol}</div></td>` + hCols.map(c => cells[c] || "").join("");
           hBody.appendChild(tr);
         });
         attachDragHandlers(hBody, "holdings", rowKeys);

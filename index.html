@@ -638,7 +638,6 @@
     <footer>Personlig oversikt · Schema v2 · Synkroniseres automatisk mellom PC og mobil via Vercel Blob.</footer>
   </div>
 
-  <!-- ASK Innstillinger Modal -->
   <div class="modal-backdrop" id="askModal">
     <div class="modal">
       <div class="modal-header">
@@ -666,7 +665,7 @@
           • Innskudd øker skattefritt rom automatisk<br>
           • Uttak reduserer skattefritt rom automatisk<br>
           • Skjermingsfradrag beregnes fra transaksjonsdatoer<br>
-          • Skatt ved gevinst: 22% av (gevinst − skjerming)
+          • Skatt ved uttak: 37,84% av beløp over skattefritt rom
         </div>
       </div>
       <div class="modal-footer">
@@ -676,7 +675,6 @@
     </div>
   </div>
 
-  <!-- Transaksjon Modal -->
   <div class="modal-backdrop" id="txModal">
     <div class="modal">
       <div class="modal-header">
@@ -715,7 +713,7 @@
     const SCHEMA_VERSION = 4;
     const MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Des"];
     const TAX_RATE_DIVIDEND = 0.3784;
-    const TAX_RATE_GAIN = 0.22;
+    const TAX_RATE_WITHDRAWAL = 0.3784; // 37,84% skatt på uttak over innskutt kapital i ASK
     const DEFAULT_SCREENING_RATE = 0.024;
     const DEFAULT_PORTFOLIO_START = "2023-01-01";
 
@@ -863,7 +861,7 @@
       return `<span class="perf-sub ${cls}" style="font-weight:600;" title="Basert på kurs fra kl ${fmtTime(u.at)}">${pctStr} ${sign}${kr} kr</span>`;
     }
 
-    // 🆕 ASK Skatteberegning
+    // 🆕 ASK Skatteberegning (korrigert)
     function calcAskTax() {
       const screeningRate = state.askScreeningRate || DEFAULT_SCREENING_RATE;
       const portfolioStart = state.askPortfolioStart || DEFAULT_PORTFOLIO_START;
@@ -897,7 +895,6 @@
       // Skjermingsfradrag fra transaksjoner
       let screeningDeduction = 0;
 
-      // Fra aksje-transaksjoner (kjøp)
       (state.transactions || []).forEach(tx => {
         if (tx.type === "buy") {
           const txDate = new Date(tx.date).getTime();
@@ -909,7 +906,6 @@
         }
       });
 
-      // Fra fond-innskudd
       (state.fundDeposits || []).forEach(dep => {
         const depDate = new Date(dep.date).getTime();
         if (!isNaN(depDate)) {
@@ -918,7 +914,6 @@
         }
       });
 
-      // For holdings uten transaksjoner, bruk portfolioStart
       state.holdings.forEach(h => {
         const hasTransactions = (state.transactions || []).some(tx => tx.holdingId === h.id && tx.type === "buy");
         if (!hasTransactions && h.avgPrice && h.shares > 0) {
@@ -936,16 +931,23 @@
         }
       });
 
-      // Skattepliktig gevinst ved full realisasjon
-      const taxableGain = Math.max(0, unrealizedGain - screeningDeduction);
-      const estimatedTax = taxableGain * TAX_RATE_GAIN;
+      // 🆕 Skattepliktig uttak = Markedsverdi − Skattefritt uttak igjen
+      const taxFreeRemaining = state.askTaxFreeRemaining || 0;
+      const taxableWithdrawal = Math.max(0, totalMarketValue - taxFreeRemaining);
+
+      // Skjermingsfradrag reduserer skattepliktig beløp
+      const taxableGain = Math.max(0, taxableWithdrawal - screeningDeduction);
+
+      // 🆕 37,84% skatt på uttak over innskutt kapital
+      const estimatedTax = taxableGain * TAX_RATE_WITHDRAWAL;
 
       return {
-        taxFreeRemaining: state.askTaxFreeRemaining || 0,
+        taxFreeRemaining,
         totalInvested,
         totalMarketValue,
         unrealizedGain,
         screeningDeduction,
+        taxableWithdrawal,
         taxableGain,
         estimatedTax,
         afterTaxValue: totalMarketValue - estimatedTax
@@ -970,11 +972,11 @@
         <div class="kpi-detail-row"><span class="label">Urealisert gevinst</span><span class="value ${gainClass}">${gainSign}${fmtNOK(ask.unrealizedGain)}</span></div>
         <div class="kpi-detail-row"><span class="label">Skjermingsfradrag</span><span class="value">${fmtNOK(ask.screeningDeduction)}</span></div>
         <div class="kpi-detail-row" style="border-top:1px solid var(--border);padding-top:6px;margin-top:4px;">
-          <span class="label" style="font-weight:600;">Ved full realisasjon:</span>
+          <span class="label" style="font-weight:600;">Ved full uttak:</span>
           <span></span>
         </div>
-        <div class="kpi-detail-row"><span class="label">Skattepliktig gevinst</span><span class="value">${fmtNOK(ask.taxableGain)}</span></div>
-        <div class="kpi-detail-row"><span class="label">Estimert skatt (22%)</span><span class="value neg">${fmtNOK(ask.estimatedTax)}</span></div>
+        <div class="kpi-detail-row"><span class="label">Skattepliktig uttak</span><span class="value">${fmtNOK(ask.taxableWithdrawal)}</span></div>
+        <div class="kpi-detail-row"><span class="label">Estimert skatt (37,84%)</span><span class="value neg">${fmtNOK(ask.estimatedTax)}</span></div>
         <div class="kpi-detail-row"><span class="label">Etter skatt</span><span class="value">${fmtNOK(ask.afterTaxValue)}</span></div>
       `;
     }

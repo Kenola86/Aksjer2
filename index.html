@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>🆕 v6 – Kenneth og Marielles Porteføljeoversikt</title>
+  <title>🆕 v7 – Kenneth og Marielles Porteføljeoversikt</title>
   <style>
     :root {
       --bg: #f8fafc; --surface: #ffffff; --surface-alt: #f1f5f9;
@@ -128,7 +128,7 @@
     .asset-icon.stock { background: rgba(16, 185, 129, 0.15); color: var(--ok); }
     .asset-icon.fund { background: var(--fund-light); color: var(--fund-color); }
     .asset-icon svg { width: 11px; height: 11px; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; fill: none; stroke: currentColor; }
-    .rec-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-left: 5px; vertical-align: middle; position: relative; cursor: help; transition: transform 0.15s ease; }
+    .rec-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; vertical-align: middle; position: relative; cursor: help; transition: transform 0.15s ease; flex-shrink: 0; }
     .rec-dot:hover { transform: scale(1.4); }
     .rec-dot.strong-buy, .rec-dot.buy { background: var(--ok); box-shadow: 0 0 0 2px var(--ok-light); }
     .rec-dot.hold { background: var(--hold); box-shadow: 0 0 0 2px var(--warn-bg); }
@@ -367,12 +367,13 @@
       }
       #perfTableBody .m-header-left strong {
         font-size: 0.92rem;
-        display: block;
+        display: flex;
+        align-items: center;
+        gap: 2px;
         line-height: 1.2;
         word-wrap: break-word;
         overflow-wrap: break-word;
       }
-      /* 🆕 Mobil: skjul ticker, vis "Kurs: " foran pris */
       #perfTableBody .m-header-left .ticker-line {
         margin-top: 2px;
         font-size: 0.72rem;
@@ -477,6 +478,10 @@
         color: var(--muted);
         font-variant-numeric: tabular-nums;
         line-height: 1.2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
       }
       #perfTableBody .m-period .p-pct.pos,
       #perfTableBody .m-period .p-kr.pos { color: var(--ok); }
@@ -524,7 +529,7 @@
       #holdingsBody td.sticky-col::before { display: none; }
       #holdingsBody td input, #holdingsBody td select { width: auto; min-width: 100px; }
 
-      /* 🆕 Utbyttemåneder: 4 per rad på mobil */
+      /* Utbyttemåneder: 4 per rad på mobil */
       #holdingsBody .month-chips {
         display: grid !important;
         grid-template-columns: repeat(4, 1fr);
@@ -561,7 +566,7 @@
   <div class="container">
     <header>
       <div>
-        <h1>📊 Kenneth og Marielles Porteføljeoversikt <span class="version-tag">v6</span></h1>
+        <h1>📊 Kenneth og Marielles Porteføljeoversikt <span class="version-tag">v7</span></h1>
         <p class="subtitle">Utbytte, beholdning, skattetype og scenario-stresstest · Alle beløp i NOK</p>
       </div>
       <div class="header-actions">
@@ -839,7 +844,7 @@
       </ul>
     </div>
 
-    <footer>Personlig oversikt · <strong>v6</strong> · Synkroniseres automatisk mellom PC og mobil via Vercel Blob.</footer>
+    <footer>Personlig oversikt · <strong>v7</strong> · Synkroniseres automatisk mellom PC og mobil via Vercel Blob.</footer>
   </div>
 
   <div class="modal-backdrop" id="askModal">
@@ -914,7 +919,7 @@
 
   <script>
     const STORAGE_KEY = "aksjer_oversikt_2027_v2";
-    const SCHEMA_VERSION = 6;
+    const SCHEMA_VERSION = 7;
     const MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Des"];
     const TAX_RATE_DIVIDEND = 0.3784;
     const TAX_RATE_WITHDRAWAL = 0.3784;
@@ -1447,13 +1452,7 @@
     }
 
     function closeMonthlyDetail() { selectedMonth = null; renderMonthlyDetail(); }
-    function toggleMonth(id, m) {
-      const h = state.holdings.find(x => x.id === id);
-      if (!h) return;
-      if (h.months.includes(m)) h.months = h.months.filter(x => x !== m);
-      else { h.months.push(m); h.months.sort((a, b) => a - b); }
-      saveState(); render();
-    }
+    function toggleMonthSelection(month) { selectedMonth = selectedMonth === month ? null : month; renderMonthlyDetail(); }
 
     function addHolding() {
       const symbol = document.getElementById("newSymbol").value.trim().toUpperCase();
@@ -1481,6 +1480,13 @@
     }
 
     function deleteHolding(id) { state.holdings = state.holdings.filter(h => h.id !== id); recomputeUnrealizedSnapshots(); saveState(); render(); }
+    function toggleMonth(id, m) {
+      const h = state.holdings.find(x => x.id === id);
+      if (!h) return;
+      if (h.months.includes(m)) h.months = h.months.filter(x => x !== m);
+      else { h.months.push(m); h.months.sort((a, b) => a - b); }
+      saveState(); render();
+    }
     function updateField(id, field, value) {
       const h = state.holdings.find(x => x.id === id);
       if (!h) return;
@@ -1740,9 +1746,9 @@
 
         const tr = document.createElement("tr");
         tr.innerHTML = `
-          <!-- DESKTOP (9 celler) -->
+          <!-- DESKTOP -->
           <td class="d-cell">
-            <strong>${getAssetIcon("stock")}${h.name}${getRecDot(h.recommendation)}</strong>
+            <strong>${getRecDot(h.recommendation)}${getAssetIcon("stock")}${h.name}</strong>
             <div class="ticker-line">
               <span class="ticker-sym">${h.symbol}</span>
               <span class="ticker-price">${price !== null ? fmtPrice(price) : "–"}</span>
@@ -1752,11 +1758,11 @@
           <td class="num d-cell">${val !== null ? fmtNOK(val) : "–"}${unrealizedLine}</td>
           ${periodCells.map(c => c.desktop).join("")}
 
-          <!-- MOBIL: 2-kolonners header + 3-raders perioder -->
+          <!-- MOBIL -->
           <td class="m-header" colspan="9">
             <div class="m-header-inner">
               <div class="m-header-left">
-                <strong>${getAssetIcon("stock")}${h.name}${getRecDot(h.recommendation)}</strong>
+                <strong>${getRecDot(h.recommendation)}${getAssetIcon("stock")}${h.name}</strong>
                 <div class="ticker-line">
                   <span class="ticker-price">${price !== null ? fmtPrice(price) : "–"}</span>
                 </div>
@@ -1798,28 +1804,17 @@
         const totalVal = g.entries.reduce((s, f) => s + (Number(f.amount) || 0), 0);
         const price = q && typeof q.price === "number" ? q.price : null;
 
-        const ownerRowsHtml = g.entries.map(f => {
-          const fVal = Number(f.amount) || 0;
-          const fUnrealized = f.unrealized ? buildFundUnrealizedLine(f) : "";
-          return `
-            <div class="m-owner-row">
-              <div class="m-owner-top">
-                <span class="m-value">${fmtNOK(fVal)}</span>
-                <span class="m-owner-badge">${ownerBadge(f.owner)}</span>
-              </div>
-              ${fUnrealized ? `<div class="m-unrealized">${fUnrealized}</div>` : ""}
-            </div>
-          `;
-        }).join("");
-
+        // Desktop eier-badges
         const ownersBadgesDesktop = g.entries.length > 1
           ? `<div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start;">` + g.entries.map(f => ownerBadge(f.owner)).join("") + `</div>`
           : ownerBadge(g.entries[0].owner);
 
+        // Desktop verdi
         const valuesHtmlDesktop = g.entries.length > 1
           ? `<div style="display:flex;flex-direction:column;gap:2px;align-items:flex-end;">` + g.entries.map(f => `<div class="perf-sub" style="font-weight:600;color:var(--text);">${ownerDot(f.owner)}${new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(Number(f.amount) || 0)} kr</div>` + buildFundUnrealizedLine(f)).join("") + `</div>`
           : fmtNOK(totalVal) + buildFundUnrealizedLine(g.entries[0]);
 
+        // Bygg periode-celler - for fond med flere eiere vises kr per eier
         const periodCells = periods.map(p => {
           const ref = getRef(q, p.key);
           if (price === null || ref === null || totalVal <= 0) {
@@ -1830,11 +1825,31 @@
           }
           const pct = ((price - ref) / ref) * 100;
           const cls = pct >= 0 ? "pos" : "neg";
-          const diff = totalVal - (totalVal / (1 + pct / 100));
-          return {
-            desktop: `<td class="num perf-cell ${cls} d-cell"><strong>${fmtChangePct(pct)}</strong><span class="perf-sub">${fmtChangeNOK(diff)}</span></td>`,
-            mobile: `<div class="m-period"><div class="p-label">${p.label}</div><div class="p-pct ${cls}">${fmtChangePct(pct)}</div><div class="p-kr ${cls}">${fmtChangeNOK(diff)}</div></div>`
-          };
+
+          if (g.entries.length === 1) {
+            // Én eier: vis som vanlig
+            const val = Number(g.entries[0].amount) || 0;
+            const diff = val - (val / (1 + pct / 100));
+            return {
+              desktop: `<td class="num perf-cell ${cls} d-cell"><strong>${fmtChangePct(pct)}</strong><span class="perf-sub">${fmtChangeNOK(diff)}</span></td>`,
+              mobile: `<div class="m-period"><div class="p-label">${p.label}</div><div class="p-pct ${cls}">${fmtChangePct(pct)}</div><div class="p-kr ${cls}">${fmtChangeNOK(diff)}</div></div>`
+            };
+          } else {
+            // Flere eiere: vis prosent én gang, deretter kr per eier
+            const totalDiff = totalVal - (totalVal / (1 + pct / 100));
+            const ownerKrLines = g.entries.map(f => {
+              const fVal = Number(f.amount) || 0;
+              const fDiff = fVal - (fVal / (1 + pct / 100));
+              const fCls = fDiff >= 0 ? "pos" : "neg";
+              const sign = fDiff > 0 ? "+" : "";
+              const krStr = new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(Math.round(fDiff));
+              return `<div class="p-kr ${fCls}">${ownerDot(f.owner)}${sign}${krStr} kr</div>`;
+            }).join("");
+            return {
+              desktop: `<td class="num perf-cell ${cls} d-cell"><strong>${fmtChangePct(pct)}</strong><span class="perf-sub">${fmtChangeNOK(totalDiff)}</span></td>`,
+              mobile: `<div class="m-period"><div class="p-label">${p.label}</div><div class="p-pct ${cls}">${fmtChangePct(pct)}</div>${ownerKrLines}</div>`
+            };
+          }
         });
 
         const tr = document.createElement("tr");
@@ -1861,7 +1876,19 @@
                 </div>
               </div>
               <div class="m-header-right">
-                ${ownerRowsHtml}
+                ${g.entries.map(f => {
+                  const fVal = Number(f.amount) || 0;
+                  const fUnrealized = f.unrealized ? buildFundUnrealizedLine(f) : "";
+                  return `
+                    <div class="m-owner-row">
+                      <div class="m-owner-top">
+                        <span class="m-value">${fmtNOK(fVal)}</span>
+                        <span class="m-owner-badge">${ownerBadge(f.owner)}</span>
+                      </div>
+                      ${fUnrealized ? `<div class="m-unrealized">${fUnrealized}</div>` : ""}
+                    </div>
+                  `;
+                }).join("")}
               </div>
             </div>
           </td>
@@ -2438,7 +2465,7 @@
           const tr = document.createElement("tr");
           tr.dataset.rowIdx = String(idx);
           const moveBtns = `<span class="row-move-btns"><button type="button" ${idx === 0 ? "disabled" : ""} onclick="moveTableRow('holdings', state.holdingsOrder.indexOf('${h.id}'), state.holdingsOrder.indexOf('${h.id}')-1)">↑</button><button type="button" ${idx === list.length - 1 ? "disabled" : ""} onclick="moveTableRow('holdings', state.holdingsOrder.indexOf('${h.id}'), state.holdingsOrder.indexOf('${h.id}')+1)">↓</button></span>`;
-          tr.innerHTML = `<td class="sticky-col" data-label=""><span class="drag-handle" title="Dra for å flytte">⋮⋮</span>${moveBtns}<strong>${getAssetIcon("stock")}${h.name}${getRecDot(h.recommendation)}</strong><div class="ticker-text">${h.symbol}</div></td>` + hCols.map(c => cells[c] || "").join("");
+          tr.innerHTML = `<td class="sticky-col" data-label=""><span class="drag-handle" title="Dra for å flytte">⋮⋮</span>${moveBtns}<strong>${getRecDot(h.recommendation)}${getAssetIcon("stock")}${h.name}</strong><div class="ticker-text">${h.symbol}</div></td>` + hCols.map(c => cells[c] || "").join("");
           hBody.appendChild(tr);
         });
         attachDragHandlers(hBody, "holdings", rowKeys);

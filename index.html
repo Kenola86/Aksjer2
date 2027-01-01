@@ -307,7 +307,7 @@
     ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
 
     /* ════════════════════════════════════════════════════════
-       MOBIL: ÉN samlet blokk (768px) — kompakt Nordnet-stil
+       MOBIL: Nordnet-stil kompakt layout
        ════════════════════════════════════════════════════════ */
     @media (max-width: 768px) {
       .container { padding: 16px 12px 60px; }
@@ -332,33 +332,66 @@
       .news-item-thumb, .news-item-thumb-placeholder { width: 100%; height: 140px; }
       .modal { padding: 16px; }
 
-      /* --- Porteføljeutvikling-tabell: kompakt --- */
-      #perfTableBody { font-size: 0.62rem; }
-      #perfTableBody td, #perfTableBody th { padding: 3px 2px !important; }
-      #perfTableBody .sticky-col { min-width: 82px !important; max-width: 98px !important; padding: 4px 3px !important; }
-      #perfTableBody .sticky-col strong { font-size: 0.66rem !important; line-height: 1.1; }
-      #perfTableBody .ticker-line { font-size: 0.55rem; gap: 4px; margin-top: 1px; }
-      #perfTableBody .ticker-line .ticker-price { font-size: 0.62rem; }
-      #perfTableBody .asset-icon { width: 10px !important; height: 10px !important; margin-right: 2px !important; }
-      #perfTableBody .asset-icon svg { width: 8px !important; height: 8px !important; }
-      #perfTableBody .drag-handle { display: none !important; }
+      /* --- Porteføljeutvikling: Nordnet-stil --- */
+      #perfTable { min-width: auto !important; }
+      #perfTable thead { display: none; }
+      #perfTableBody tr {
+        display: block;
+        padding: 10px 8px;
+        border-bottom: 1px solid var(--border);
+      }
+      #perfTableBody td {
+        display: block;
+        padding: 2px 0 !important;
+        border: none;
+        text-align: left;
+      }
+      #perfTableBody td:first-child {
+        display: flex;
+        flex-direction: column;
+        padding-bottom: 6px !important;
+      }
+      #perfTableBody td:nth-child(2) {
+        display: inline-block;
+        margin-left: 8px;
+      }
+      #perfTableBody td:nth-child(3) {
+        font-weight: 700;
+        font-size: 0.85rem;
+        margin-top: 4px;
+      }
+      #perfTableBody td:nth-child(n+4) {
+        display: inline-block;
+        width: 22%;
+        text-align: left;
+        font-size: 0.7rem;
+        padding: 2px 0 !important;
+      }
+      #perfTableBody td:nth-child(n+4)::before {
+        content: attr(data-period);
+        display: block;
+        font-size: 0.6rem;
+        color: var(--muted);
+        font-weight: 500;
+      }
+      #perfTableBody .sticky-col {
+        position: static !important;
+        box-shadow: none !important;
+        min-width: auto !important;
+        max-width: none !important;
+        padding: 0 !important;
+      }
+      #perfTableBody .drag-handle,
       #perfTableBody .row-move-btns { display: none !important; }
-      #perfTableBody .rec-dot { width: 5px !important; height: 5px !important; margin-left: 2px !important; }
-      #perfTableBody td.num { font-size: 0.6rem !important; padding: 3px 2px !important; }
-      #perfTableBody td.num strong { font-size: 0.62rem !important; }
-      #perfTableBody .perf-cell { font-size: 0.6rem !important; }
-      #perfTableBody .perf-cell strong { font-size: 0.62rem !important; }
-      #perfTableBody .perf-sub { font-size: 0.52rem !important; margin-top: 0 !important; }
-      #perfTableBody td.num > div { gap: 1px !important; }
-
-      /* --- Eier-kolonne: K/M initialer --- */
-      #perfTableBody td:nth-child(2) { padding: 3px 1px !important; text-align: center; }
-      #perfTableBody .badge { padding: 1px 4px !important; font-size: 0.55rem !important; min-width: 16px; text-align: center; }
+      #perfTableBody .ticker-line { font-size: 0.6rem; gap: 4px; }
+      #perfTableBody .ticker-line .ticker-price { font-size: 0.7rem; }
+      #perfTableBody .badge { padding: 1px 4px; font-size: 0.6rem; }
       .badge-full { display: none; }
       .badge-short { display: inline; }
 
       /* --- Mine aksjer: kort-layout --- */
-      #holdingsBody { display: block; }
+      #holdingsTable { min-width: auto !important; }
+      #holdingsTable thead { display: none; }
       #holdingsBody tr {
         display: block;
         margin-bottom: 12px;
@@ -392,7 +425,6 @@
         align-items: flex-start;
       }
       #holdingsBody td.sticky-col::before { display: none; }
-      #holdingsTable thead { display: none; }
       #holdingsBody td input, #holdingsBody td select { width: auto; min-width: 100px; }
       #holdingsBody .month-chips { justify-content: flex-end; }
 
@@ -401,28 +433,12 @@
       #fundsBody input { font-size: 0.72rem !important; padding: 6px 4px !important; }
     }
 
-    /* ════════════════════════════════════════════════════════
-       LITE MOBIL (480px) — enda tettere
-       ════════════════════════════════════════════════════════ */
     @media (max-width: 480px) {
       .header-actions { grid-template-columns: 1fr; }
       .header-actions #refreshQuotesBtn { grid-column: span 1; }
       .grid-kpi { grid-template-columns: 1fr; }
-      #perfTableBody { font-size: 0.58rem; }
-      #perfTableBody td, #perfTableBody th { padding: 2px 1px !important; }
-      #perfTableBody .sticky-col { min-width: 72px !important; max-width: 86px !important; }
-      #perfTableBody .sticky-col strong { font-size: 0.6rem !important; }
-      #perfTableBody .ticker-line { font-size: 0.5rem; }
-      #perfTableBody .ticker-line .ticker-price { font-size: 0.56rem; }
-      #perfTableBody td.num { font-size: 0.55rem !important; }
-      #perfTableBody .perf-cell strong { font-size: 0.58rem !important; }
-      #perfTableBody .perf-sub { font-size: 0.48rem !important; }
-      #perfTableBody .badge { padding: 1px 3px !important; font-size: 0.5rem !important; }
-      .portfolio-table { font-size: 0.68rem; min-width: 260px; }
-      .portfolio-table thead th { padding: 4px 5px; font-size: 0.58rem; }
-      .portfolio-table thead th:first-child { width: 60px; }
-      .portfolio-table tbody td { padding: 5px 5px; }
-      .portfolio-table .kr-sub { display: none; }
+      #perfTableBody td:nth-child(n+4) { width: 30%; font-size: 0.65rem; }
+      #perfTableBody td:nth-child(n+4)::before { font-size: 0.55rem; }
     }
   </style>
 </head>
@@ -492,7 +508,7 @@
         <div id="perfToolbar" class="table-toolbar"></div>
       </div>
       <div class="table-wrap">
-        <table style="min-width:940px;">
+        <table id="perfTable">
           <thead>
             <tr>
               <th>Aksje / Fond</th>
@@ -1579,13 +1595,13 @@
         const price = q && typeof q.price === "number" ? q.price : null;
         const val = price !== null ? h.shares * price : null;
         const unrealizedLine = buildUnrealizedLine(h);
-        const cellHtml = (p) => {
+        const cellHtml = (p, label) => {
           const ref = getRef(q, p);
-          if (price === null || ref === null) return `<td class="num perf-cell">–</td>`;
+          if (price === null || ref === null) return `<td class="num perf-cell" data-period="${label}">–</td>`;
           const diff = h.shares * (price - ref);
           const pct = ((price - ref) / ref) * 100;
           const cls = diff >= 0 ? "pos" : "neg";
-          return `<td class="num perf-cell ${cls}"><strong>${fmtChangePct(pct)}</strong><span class="perf-sub">${fmtChangeNOK(diff)}</span></td>`;
+          return `<td class="num perf-cell ${cls}" data-period="${label}"><strong>${fmtChangePct(pct)}</strong><span class="perf-sub">${fmtChangeNOK(diff)}</span></td>`;
         };
         const tr = document.createElement("tr");
         tr.innerHTML = `
@@ -1598,7 +1614,7 @@
           </td>
           <td>${ownerBadge(h.owner)}</td>
           <td class="num">${val !== null ? fmtNOK(val) : "–"}${unrealizedLine}</td>
-          ${cellHtml("day")}${cellHtml("week")}${cellHtml("month")}${cellHtml("m3")}${cellHtml("m6")}${cellHtml("year")}`;
+          ${cellHtml("day", "1d")}${cellHtml("week", "1u")}${cellHtml("month", "1m")}${cellHtml("m3", "3m")}${cellHtml("m6", "6m")}${cellHtml("year", "1å")}`;
         tbody.appendChild(tr);
       });
       const filteredFunds = state.ownerFilter === "Alle" ? state.funds : state.funds.filter(f => f.owner === state.ownerFilter);
@@ -1621,15 +1637,15 @@
         const valuesHtml = g.entries.length > 1
           ? `<div style="display:flex;flex-direction:column;gap:2px;align-items:flex-end;">` + g.entries.map(f => `<div class="perf-sub" style="font-weight:600;color:var(--text);">${ownerDot(f.owner)}${new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(Number(f.amount) || 0)} kr</div>` + buildFundUnrealizedLine(f)).join("") + `</div>`
           : fmtNOK(totalVal) + buildFundUnrealizedLine(g.entries[0]);
-        const fundCellHtml = (p) => {
+        const fundCellHtml = (p, label) => {
           const ref = getRef(q, p);
-          if (price === null || ref === null || totalVal <= 0) return `<td class="num perf-cell">–</td>`;
+          if (price === null || ref === null || totalVal <= 0) return `<td class="num perf-cell" data-period="${label}">–</td>`;
           const pct = ((price - ref) / ref) * 100;
           const cls = pct >= 0 ? "pos" : "neg";
           if (g.entries.length === 1) {
             const val = Number(g.entries[0].amount) || 0;
             const diff = val - (val / (1 + pct / 100));
-            return `<td class="num perf-cell ${cls}"><strong>${fmtChangePct(pct)}</strong><span class="perf-sub">${fmtChangeNOK(diff)}</span></td>`;
+            return `<td class="num perf-cell ${cls}" data-period="${label}"><strong>${fmtChangePct(pct)}</strong><span class="perf-sub">${fmtChangeNOK(diff)}</span></td>`;
           }
           const amountsHtml = g.entries.map(f => {
             const val = Number(f.amount) || 0;
@@ -1638,7 +1654,7 @@
             const kr = new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(Math.round(diff));
             return `<div class="perf-sub">${ownerDot(f.owner)}${sign}${kr} kr</div>`;
           }).join("");
-          return `<td class="num perf-cell ${cls}" style="vertical-align:middle;"><strong>${fmtChangePct(pct)}</strong><div style="display:flex;flex-direction:column;gap:2px;margin-top:2px;">${amountsHtml}</div></td>`;
+          return `<td class="num perf-cell ${cls}" data-period="${label}" style="vertical-align:middle;"><strong>${fmtChangePct(pct)}</strong><div style="display:flex;flex-direction:column;gap:2px;margin-top:2px;">${amountsHtml}</div></td>`;
         };
         const tr = document.createElement("tr");
         tr.innerHTML = `
@@ -1651,7 +1667,7 @@
           </td>
           <td>${ownersHtml}</td>
           <td class="num">${valuesHtml}</td>
-          ${fundCellHtml("day")}${fundCellHtml("week")}${fundCellHtml("month")}${fundCellHtml("m3")}${fundCellHtml("m6")}${fundCellHtml("year")}`;
+          ${fundCellHtml("day", "1d")}${fundCellHtml("week", "1u")}${fundCellHtml("month", "1m")}${fundCellHtml("m3", "3m")}${fundCellHtml("m6", "6m")}${fundCellHtml("year", "1å")}`;
         tbody.appendChild(tr);
       });
     }
@@ -2240,8 +2256,8 @@
           const price = q && typeof q.price === "number" ? q.price : null;
           const val = price !== null ? h.shares * price : null;
           const unrealizedLine = buildUnrealizedLine(h);
-          const cellHtml = (p) => { const ref = getRef(q, p); if (price === null || ref === null) return `<td class="num perf-cell">–</td>`; const diff = h.shares * (price - ref); const pct = ((price - ref) / ref) * 100; const cls = diff >= 0 ? "pos" : "neg"; return `<td class="num perf-cell ${cls}"><strong>${fmtChangePct(pct)}</strong><span class="perf-sub">${fmtChangeNOK(diff)}</span></td>`; };
-          perfRows.push({ key: `stock:${h.id}`, name: h.name, sub: h.symbol, price, recDot: getRecDot(h.recommendation), assetIcon: getAssetIcon("stock"), cells: { owner: `<td>${ownerBadge(h.owner)}</td>`, value: `<td class="num">${val !== null ? fmtNOK(val) : "–"}${unrealizedLine}</td>`, day: cellHtml("day"), week: cellHtml("week"), month: cellHtml("month"), m3: cellHtml("m3"), m6: cellHtml("m6"), year: cellHtml("year") } });
+          const cellHtml = (p, label) => { const ref = getRef(q, p); if (price === null || ref === null) return `<td class="num perf-cell" data-period="${label}">–</td>`; const diff = h.shares * (price - ref); const pct = ((price - ref) / ref) * 100; const cls = diff >= 0 ? "pos" : "neg"; return `<td class="num perf-cell ${cls}" data-period="${label}"><strong>${fmtChangePct(pct)}</strong><span class="perf-sub">${fmtChangeNOK(diff)}</span></td>`; };
+          perfRows.push({ key: `stock:${h.id}`, name: h.name, sub: h.symbol, price, recDot: getRecDot(h.recommendation), assetIcon: getAssetIcon("stock"), cells: { owner: `<td>${ownerBadge(h.owner)}</td>`, value: `<td class="num">${val !== null ? fmtNOK(val) : "–"}${unrealizedLine}</td>`, day: cellHtml("day", "1d"), week: cellHtml("week", "1u"), month: cellHtml("month", "1m"), m3: cellHtml("m3", "3m"), m6: cellHtml("m6", "6m"), year: cellHtml("year", "1å") } });
         });
         const filteredFunds = state.ownerFilter === "Alle" ? state.funds : state.funds.filter(f => f.owner === state.ownerFilter);
         const fundGroups = [];
@@ -2255,8 +2271,8 @@
           const price = q && typeof q.price === "number" ? q.price : null;
           const ownersHtml = g.entries.length > 1 ? `<div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start;">` + g.entries.map(f => ownerBadge(f.owner)).join("") + `</div>` : ownerBadge(g.entries[0].owner);
           const valuesHtml = g.entries.length > 1 ? `<div style="display:flex;flex-direction:column;gap:2px;align-items:flex-end;">` + g.entries.map(f => `<div class="perf-sub" style="font-weight:600;color:var(--text);">${ownerDot(f.owner)}${new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(Number(f.amount) || 0)} kr</div>` + buildFundUnrealizedLine(f)).join("") + `</div>` : fmtNOK(totalVal) + buildFundUnrealizedLine(g.entries[0]);
-          const fundCellHtml = (p) => { const ref = getRef(q, p); if (price === null || ref === null || totalVal <= 0) return `<td class="num perf-cell">–</td>`; const pct = ((price - ref) / ref) * 100; const cls = pct >= 0 ? "pos" : "neg"; if (g.entries.length === 1) { const val = Number(g.entries[0].amount) || 0; const diff = val - (val / (1 + pct / 100)); return `<td class="num perf-cell ${cls}"><strong>${fmtChangePct(pct)}</strong><span class="perf-sub">${fmtChangeNOK(diff)}</span></td>`; } const amountsHtml = g.entries.map(f => { const val = Number(f.amount) || 0; const diff = val - (val / (1 + pct / 100)); const sign = diff > 0 ? "+" : ""; const kr = new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(Math.round(diff)); return `<div class="perf-sub">${ownerDot(f.owner)}${sign}${kr} kr</div>`; }).join(""); return `<td class="num perf-cell ${cls}" style="vertical-align:middle;"><strong>${fmtChangePct(pct)}</strong><div style="display:flex;flex-direction:column;gap:2px;margin-top:2px;">${amountsHtml}</div></td>`; };
-          perfRows.push({ key: `fund:${g.symbol || g.name}`, name: g.name, sub: `Fond${g.symbol ? " · " + g.symbol : ""}`, price, recDot: "", assetIcon: getAssetIcon("fund"), cells: { owner: `<td>${ownersHtml}</td>`, value: `<td class="num">${valuesHtml}</td>`, day: fundCellHtml("day"), week: fundCellHtml("week"), month: fundCellHtml("month"), m3: fundCellHtml("m3"), m6: fundCellHtml("m6"), year: fundCellHtml("year") } });
+          const fundCellHtml = (p, label) => { const ref = getRef(q, p); if (price === null || ref === null || totalVal <= 0) return `<td class="num perf-cell" data-period="${label}">–</td>`; const pct = ((price - ref) / ref) * 100; const cls = pct >= 0 ? "pos" : "neg"; if (g.entries.length === 1) { const val = Number(g.entries[0].amount) || 0; const diff = val - (val / (1 + pct / 100)); return `<td class="num perf-cell ${cls}" data-period="${label}"><strong>${fmtChangePct(pct)}</strong><span class="perf-sub">${fmtChangeNOK(diff)}</span></td>`; } const amountsHtml = g.entries.map(f => { const val = Number(f.amount) || 0; const diff = val - (val / (1 + pct / 100)); const sign = diff > 0 ? "+" : ""; const kr = new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(Math.round(diff)); return `<div class="perf-sub">${ownerDot(f.owner)}${sign}${kr} kr</div>`; }).join(""); return `<td class="num perf-cell ${cls}" data-period="${label}" style="vertical-align:middle;"><strong>${fmtChangePct(pct)}</strong><div style="display:flex;flex-direction:column;gap:2px;margin-top:2px;">${amountsHtml}</div></td>`; };
+          perfRows.push({ key: `fund:${g.symbol || g.name}`, name: g.name, sub: `Fond${g.symbol ? " · " + g.symbol : ""}`, price, recDot: "", assetIcon: getAssetIcon("fund"), cells: { owner: `<td>${ownersHtml}</td>`, value: `<td class="num">${valuesHtml}</td>`, day: fundCellHtml("day", "1d"), week: fundCellHtml("week", "1u"), month: fundCellHtml("month", "1m"), m3: fundCellHtml("m3", "3m"), m6: fundCellHtml("m6", "6m"), year: fundCellHtml("year", "1å") } });
         });
         const pSort = state.sortMode.perf || "manual";
         if (pSort === "alpha-asc") perfRows.sort((a, b) => a.name.localeCompare(b.name, "nb-NO", { sensitivity: "base" }));

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>🆕 v9 – Kenneth og Marielles Porteføljeoversikt</title>
+  <title>🆕 v10 – Kenneth og Marielles Porteføljeoversikt</title>
   <style>
     :root {
       --bg: #f8fafc; --surface: #ffffff; --surface-alt: #f1f5f9;
@@ -313,13 +313,17 @@
     .ask-detail-item .name { color: var(--muted); flex: 1; }
     .ask-detail-item .amount { font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
     .ask-detail-total { display: flex; justify-content: space-between; padding: 6px 0; font-size: 0.85rem; font-weight: 700; border-top: 2px solid var(--border); margin-top: 4px; }
-    .ask-formula { background: var(--surface-alt); padding: 10px; border-radius: var(--radius); font-size: 0.78rem; color: var(--muted); margin-top: 8px; font-family: ui-monospace, monospace; }
+    .ask-formula { background: var(--surface-alt); padding: 10px; border-radius: var(--radius); font-size: 0.78rem; color: var(--muted); margin-top: 8px; font-family: ui-monospace, monospace; line-height: 1.5; }
     .ask-formula strong { color: var(--text); }
 
+    /* Default: skjul mobil-celler */
     #perfTableBody .m-header,
     #perfTableBody .m-periods { display: none; }
     #perfTableBody .d-cell { display: table-cell; }
 
+    /* ════════════════════════════════════════════════════════
+       MOBIL: Nordnet-stil med grid-basert layout
+       ════════════════════════════════════════════════════════ */
     @media (max-width: 768px) {
       .container { padding: 16px 12px 60px; }
       header { gap: 12px; margin-bottom: 24px; }
@@ -415,7 +419,7 @@
   <div class="container">
     <header>
       <div>
-        <h1>📊 Kenneth og Marielles Porteføljeoversikt <span class="version-tag">v9</span></h1>
+        <h1>📊 Kenneth og Marielles Porteføljeoversikt <span class="version-tag">v10</span></h1>
         <p class="subtitle">Utbytte, beholdning, skattetype og scenario-stresstest · Alle beløp i NOK</p>
       </div>
       <div class="header-actions">
@@ -696,7 +700,7 @@
       </ul>
     </div>
 
-    <footer>Personlig oversikt · <strong>v9</strong> · Synkroniseres automatisk mellom PC og mobil via Vercel Blob.</footer>
+    <footer>Personlig oversikt · <strong>v10</strong> · Synkroniseres automatisk mellom PC og mobil via Vercel Blob.</footer>
   </div>
 
   <!-- ASK Detaljer Modal -->
@@ -713,6 +717,7 @@
     </div>
   </div>
 
+  <!-- ASK Innstillinger Modal -->
   <div class="modal-backdrop" id="askModal">
     <div class="modal">
       <div class="modal-header">
@@ -723,7 +728,7 @@
         <div>
           <label for="askTaxFreeInput">Gjenstående skattefritt uttak (kr)</label>
           <input id="askTaxFreeInput" type="number" min="0" step="100" placeholder="f.eks. 245000" />
-          <div style="font-size:0.75rem;color:var(--muted);margin-top:4px;">Hvor mye kan du ta ut skattefritt i dag? Oppdateres automatisk ved fremtidige innskudd/uttak.</div>
+          <div style="font-size:0.75rem;color:var(--muted);margin-top:4px;">Når du lagrer, settes skjermingsstartdato til i dag. Dette sikrer lik beregning på alle enheter.</div>
         </div>
         <div>
           <label for="askScreeningRateInput">Skjermingsrente etter skatt (%)</label>
@@ -733,7 +738,7 @@
         <div>
           <label for="askStartDateInput">Portefølje startdato (for posisjoner uten transaksjonshistorikk)</label>
           <input id="askStartDateInput" type="date" />
-          <div style="font-size:0.75rem;color:var(--muted);margin-top:4px;">Brukes for å beregne skjerming på eksisterende beholdning.</div>
+          <div style="font-size:0.75rem;color:var(--muted);margin-top:4px;">Brukes kun hvis skattefritt uttak ikke er satt manuelt.</div>
         </div>
         <div style="padding:10px;background:var(--surface-alt);border-radius:var(--radius);font-size:0.82rem;color:var(--muted);">
           <strong style="color:var(--text);">ℹ️ Hvordan det virker:</strong><br>
@@ -750,6 +755,7 @@
     </div>
   </div>
 
+  <!-- Transaksjon Modal -->
   <div class="modal-backdrop" id="txModal">
     <div class="modal">
       <div class="modal-header">
@@ -785,7 +791,7 @@
 
   <script>
     const STORAGE_KEY = "aksjer_oversikt_2027_v2";
-    const SCHEMA_VERSION = 9;
+    const SCHEMA_VERSION = 10;
     const MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Des"];
     const TAX_RATE_DIVIDEND = 0.3784;
     const TAX_RATE_WITHDRAWAL = 0.3784;
@@ -845,6 +851,7 @@
       holdings: [], funds: [], fundDeposits: [], transactions: [], quotes: {},
       quotesUpdatedAt: null, cloudUpdatedAt: null,
       askTaxFreeRemaining: 0,
+      askTaxFreeSetDate: null,  // 🆕 Dato når skattefritt uttak ble satt
       askScreeningRate: DEFAULT_SCREENING_RATE,
       askPortfolioStart: DEFAULT_PORTFOLIO_START
     };
@@ -941,12 +948,17 @@
       return `<span class="perf-sub ${cls}" style="font-weight:600;" title="Basert på kurs fra kl ${fmtTime(u.at)}">${pctStr} ${sign}${kr} kr</span>`;
     }
 
-    // 🆕 ASK-beregning med detaljert breakdown
+    // 🆕 ASK-beregning med detaljert breakdown og konsistent skjermingsstart
     function calcAskTax() {
       const screeningRate = state.askScreeningRate || DEFAULT_SCREENING_RATE;
       const portfolioStart = state.askPortfolioStart || DEFAULT_PORTFOLIO_START;
       const now = Date.now();
       const startDate = new Date(portfolioStart).getTime();
+
+      // 🆕 Bruk askTaxFreeSetDate hvis satt, ellers portfolioStart
+      const screeningStartDate = state.askTaxFreeSetDate
+        ? new Date(state.askTaxFreeSetDate).getTime()
+        : startDate;
 
       let totalInvested = 0;
       const stockInvestedDetails = [];
@@ -991,7 +1003,6 @@
 
       const unrealizedGain = totalMarketValue - totalInvested;
 
-      // Skjermingsfradrag - detaljert
       let screeningDeduction = 0;
       const screeningDetails = [];
 
@@ -1034,12 +1045,12 @@
         const hasTransactions = (state.transactions || []).some(tx => tx.holdingId === h.id && tx.type === "buy");
         if (!hasTransactions && h.avgPrice && h.shares > 0) {
           const investedAmount = h.avgPrice * h.shares;
-          const daysOwned = Math.max(0, (now - startDate) / (1000 * 60 * 60 * 24));
+          const daysOwned = Math.max(0, (now - screeningStartDate) / (1000 * 60 * 60 * 24));
           const deduction = investedAmount * screeningRate * (daysOwned / 365);
           screeningDeduction += deduction;
           screeningDetails.push({
             type: "Aksje (manuell)",
-            name: `${h.name} (fra ${portfolioStart})`,
+            name: `${h.name} (fra ${state.askTaxFreeSetDate || portfolioStart})`,
             amount: investedAmount,
             days: Math.round(daysOwned),
             deduction
@@ -1050,12 +1061,12 @@
       state.funds.forEach(f => {
         const hasDeposits = (state.fundDeposits || []).some(dep => dep.fundId === f.id);
         if (!hasDeposits && f.invested > 0) {
-          const daysOwned = Math.max(0, (now - startDate) / (1000 * 60 * 60 * 24));
+          const daysOwned = Math.max(0, (now - screeningStartDate) / (1000 * 60 * 60 * 24));
           const deduction = f.invested * screeningRate * (daysOwned / 365);
           screeningDeduction += deduction;
           screeningDetails.push({
             type: "Fond (manuell)",
-            name: `${f.name} (fra ${portfolioStart})`,
+            name: `${f.name} (fra ${state.askTaxFreeSetDate || portfolioStart})`,
             amount: f.invested,
             days: Math.round(daysOwned),
             deduction
@@ -1085,7 +1096,9 @@
         afterTaxValue: totalMarketValue - estimatedTax,
         screeningRate,
         portfolioStart,
-        daysSinceStart: Math.max(0, Math.round((now - startDate) / (1000 * 60 * 60 * 24)))
+        screeningFromDate: state.askTaxFreeSetDate || portfolioStart,
+        daysSinceStart: Math.max(0, Math.round((now - startDate) / (1000 * 60 * 60 * 24))),
+        daysSinceScreening: Math.max(0, Math.round((now - screeningStartDate) / (1000 * 60 * 60 * 24)))
       };
     }
 
@@ -1112,14 +1125,12 @@
         <div class="kpi-detail-row"><span class="label">Etter skatt</span><span class="value">${fmtNOK(ask.afterTaxValue)}</span></div>`;
     }
 
-    // 🆕 Vis detaljert breakdown i modal
     function openAskDetails() {
       const ask = calcAskTax();
       const content = document.getElementById("askDetailsContent");
 
       let html = '';
 
-      // Formel-oversikt
       html += `<div class="ask-detail-section">
         <h4>📐 Beregningsformler</h4>
         <div class="ask-formula">
@@ -1138,7 +1149,6 @@
         </div>
       </div>`;
 
-      // Innskutt kapital breakdown
       html += `<div class="ask-detail-section">
         <h4>💰 Innskutt kapital: ${fmtNOK(ask.totalInvested)}</h4>`;
       if (ask.stockInvestedDetails.length > 0) {
@@ -1155,7 +1165,6 @@
       }
       html += `</div>`;
 
-      // Markedsverdi breakdown
       html += `<div class="ask-detail-section">
         <h4>📊 Markedsverdi: ${fmtNOK(ask.totalMarketValue)}</h4>`;
       if (ask.stockValueDetails.length > 0) {
@@ -1172,11 +1181,11 @@
       }
       html += `</div>`;
 
-      // Skjermingsfradrag breakdown
       html += `<div class="ask-detail-section">
         <h4>🛡️ Skjermingsfradrag: ${fmtNOK(ask.screeningDeduction)}</h4>
         <div style="font-size:0.75rem;color:var(--muted);margin-bottom:8px;">
-          Skjermingsrente: ${(ask.screeningRate * 100).toFixed(2)}% · Startdato: ${ask.portfolioStart} · ${ask.daysSinceStart} dager
+          Skjermingsrente: ${(ask.screeningRate * 100).toFixed(2)}% · Beregnet fra: ${ask.screeningFromDate} · ${ask.daysSinceScreening} dager
+          ${ask.screeningFromDate !== ask.portfolioStart ? `<br>(Portfolio start: ${ask.portfolioStart})` : ''}
         </div>`;
       if (ask.screeningDetails.length === 0) {
         html += `<div style="font-size:0.8rem;color:var(--muted);font-style:italic;">Ingen skjerming beregnet. Legg til transaksjoner eller fond-innskudd for å beregne skjerming.</div>`;
@@ -1210,6 +1219,7 @@
       const rate = (Number(document.getElementById("askScreeningRateInput").value) || DEFAULT_SCREENING_RATE * 100) / 100;
       const start = document.getElementById("askStartDateInput").value || DEFAULT_PORTFOLIO_START;
       state.askTaxFreeRemaining = taxFree;
+      state.askTaxFreeSetDate = new Date().toISOString().slice(0, 10);  // 🆕 Sett til i dag
       state.askScreeningRate = rate;
       state.askPortfolioStart = start;
       saveState(true);
@@ -1312,6 +1322,7 @@
         state.sortMode = parsed.sortMode || { holdings: "manual", perf: "manual" };
         state.columns = parsed.columns || null;
         state.askTaxFreeRemaining = parsed.askTaxFreeRemaining || 0;
+        state.askTaxFreeSetDate = parsed.askTaxFreeSetDate || null;  // 🆕
         state.askScreeningRate = parsed.askScreeningRate ?? DEFAULT_SCREENING_RATE;
         state.askPortfolioStart = parsed.askPortfolioStart || DEFAULT_PORTFOLIO_START;
         const today = new Date().toISOString().slice(0, 10);
@@ -1337,6 +1348,7 @@
           state.scenario = Number(data.state.scenario) || state.scenario || 1;
           state.cloudUpdatedAt = data.state.updatedAt || null;
           if (data.state.askTaxFreeRemaining !== undefined) state.askTaxFreeRemaining = data.state.askTaxFreeRemaining;
+          if (data.state.askTaxFreeSetDate !== undefined) state.askTaxFreeSetDate = data.state.askTaxFreeSetDate;  // 🆕
           if (data.state.askScreeningRate !== undefined) state.askScreeningRate = data.state.askScreeningRate;
           if (data.state.askPortfolioStart !== undefined) state.askPortfolioStart = data.state.askPortfolioStart;
           recomputeUnrealizedSnapshots();
@@ -1359,6 +1371,7 @@
             holdings: state.holdings, funds: state.funds, fundDeposits: state.fundDeposits,
             transactions: state.transactions,
             askTaxFreeRemaining: state.askTaxFreeRemaining,
+            askTaxFreeSetDate: state.askTaxFreeSetDate,  // 🆕
             askScreeningRate: state.askScreeningRate,
             askPortfolioStart: state.askPortfolioStart,
             baseUpdatedAt: state.cloudUpdatedAt
@@ -1388,6 +1401,27 @@
       }
     }
 
+    // 🆕 To-veis synkronisering
+    async function syncBothWays() {
+      const statusEl = document.getElementById("quoteStatus");
+      statusEl.textContent = "Synkroniserer begge veier…";
+
+      // 1. Last opp lokale endringer
+      await saveToCloud(false);
+
+      // 2. Vent litt slik at skyen får oppdatert seg
+      await new Promise(r => setTimeout(r, 300));
+
+      // 3. Hent fra skyen
+      const success = await loadFromCloud();
+
+      if (success) {
+        statusEl.textContent = "✓ Synkronisert begge veier (" + new Date().toLocaleTimeString("nb-NO") + ")";
+      } else {
+        statusEl.textContent = "⚠ Synk feilet – sjekk nettverk";
+      }
+    }
+
     function saveState(showAlert = false, skipCloud = false) {
       state.schemaVersion = SCHEMA_VERSION;
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
@@ -1397,6 +1431,7 @@
         holdingsOrder: state.holdingsOrder, perfOrder: state.perfOrder,
         sortMode: state.sortMode, columns: state.columns,
         askTaxFreeRemaining: state.askTaxFreeRemaining,
+        askTaxFreeSetDate: state.askTaxFreeSetDate,  // 🆕
         askScreeningRate: state.askScreeningRate,
         askPortfolioStart: state.askPortfolioStart
       }));
@@ -2242,7 +2277,7 @@
     }
 
     function exportJSON() {
-      const blob = new Blob([JSON.stringify({ schemaVersion: SCHEMA_VERSION, exportedAt: new Date().toISOString(), scenario: state.scenario, holdings: state.holdings, funds: state.funds, transactions: state.transactions, askTaxFreeRemaining: state.askTaxFreeRemaining, askScreeningRate: state.askScreeningRate, askPortfolioStart: state.askPortfolioStart }, null, 2)], { type: "application/json" });
+      const blob = new Blob([JSON.stringify({ schemaVersion: SCHEMA_VERSION, exportedAt: new Date().toISOString(), scenario: state.scenario, holdings: state.holdings, funds: state.funds, transactions: state.transactions, askTaxFreeRemaining: state.askTaxFreeRemaining, askTaxFreeSetDate: state.askTaxFreeSetDate, askScreeningRate: state.askScreeningRate, askPortfolioStart: state.askPortfolioStart }, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = "aksjeoversikt-2027-backup.json";
@@ -2262,6 +2297,7 @@
             if (Array.isArray(data.transactions)) state.transactions = data.transactions;
             state.scenario = Number(data.scenario) || 1;
             if (data.askTaxFreeRemaining !== undefined) state.askTaxFreeRemaining = data.askTaxFreeRemaining;
+            if (data.askTaxFreeSetDate !== undefined) state.askTaxFreeSetDate = data.askTaxFreeSetDate;
             if (data.askScreeningRate !== undefined) state.askScreeningRate = data.askScreeningRate;
             if (data.askPortfolioStart !== undefined) state.askPortfolioStart = data.askPortfolioStart;
             recomputeUnrealizedSnapshots();
@@ -2295,7 +2331,7 @@
     document.getElementById("scenarioSlider").addEventListener("input", e => { state.scenario = Number(e.target.value); saveState(); render(); });
     document.getElementById("refreshQuotesBtn").addEventListener("click", fetchQuotes);
     document.getElementById("refreshNewsBtn").addEventListener("click", () => fetchNews(true));
-    document.getElementById("syncCloudBtn").addEventListener("click", async () => { await loadFromCloud(); });
+    document.getElementById("syncCloudBtn").addEventListener("click", syncBothWays);  // 🆕 To-veis synk
     document.getElementById("syncExdayBtn").addEventListener("click", syncExdayMonths);
     document.getElementById("themeBtn").addEventListener("click", () => {
       const current = document.documentElement.getAttribute("data-theme");

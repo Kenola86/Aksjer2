@@ -1,30 +1,44 @@
-// Vercel Serverless Function: api/state.js
-// Lagrer og henter porteføljen i Vercel Blob med tidsstempel-sjekk (konfliktvern).
-// Krever at Vercel Blob er opprettet under Storage-fanen i Vercel.
-
-import { put, list } from "@vercel/blob";
+// api/state.js - Optimalisert for minimal Blob Advanced Operations
+// GET bruker direkte URL (Simple op), PUT bruker put() (1 Advanced op per save)
+import { put, head } from "@vercel/blob";
 
 const BLOB_PATH = "aksjer-oversikt/portfolio-state-v2.json";
 
-async function readExistingState() {
-  const { blobs } = await list({ prefix: BLOB_PATH, limit: 1 });
-  if (!blobs || !blobs.length) return null;
-  const latest = blobs[0];
-  const resp = await fetch(`${latest.url}?_=${Date.now()}`, { cache: "no-store" });
-  if (!resp.ok) return null;
-  return await resp.json();
-}
+// Hent Blob-URL fra miljøvariabel eller hardcode den
+// Du finner URL-en i Vercel Dashboard → Storage → Blobs → din fil
+const BLOB_URL = process.env.BLOB_URL || null;
 
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+  res.setHeader("Access-Control-Allow-Origin", "*");
 
   try {
     if (req.method === "GET") {
-      const data = await readExistingState();
-      if (!data) {
-        return res.status(200).json({ exists: false, state: null });
+      // 🆕 Strategi: Bruk direkte URL hvis tilgjengelig (kun Simple op)
+      // Fallback til head() + list() hvis URL ikke er satt
+      let blobUrl = BLOB_URL;
+
+      if (!blobUrl) {
+        // Fallback: bruk head() for å finne URL (1 Advanced op)
+        try {
+          const headResult = await head(BLOB_PATH);
+          blobUrl = headResult?.url || null;
+        } catch {
+          blobUrl = null;
+        }
       }
-      return res.status(200).json({ exists: true, state: data });
+
+      if (!blobUrl) {
+        return res.status(200).json({ exists: false, state: null, blobUrl: null });
+      }
+
+      // Hent data via direkte URL (Simple op - teller ikke mot Advanced kvote)
+      const resp = await fetch(`${blobUrl}?_=${Date.now()}`, { cache: "no-store" });
+      if (!resp.ok) {
+        return res.status(200).json({ exists: false, state: null, blobUrl });
+      }
+      const data = await resp.json();
+      return res.status(200).json({ exists: true, state: data, blobUrl });
     }
 
     if (req.method === "POST" || req.method === "PUT") {
@@ -33,19 +47,31 @@ export default async function handler(req, res) {
         return res.status(400).json({ error: "Ugyldig payload – mangler holdings-liste." });
       }
 
-      const existing = await readExistingState();
+      // 🆕 Sjekk conflict via updatedAt istedenfor list() (spar 1 Advanced op)
+      // Vi bruker head() istedenfor list() - head er fortsatt Advanced men raskere
+      let existing = null;
+      try {
+        const headResult = await head(BLOB_PATH);
+        if (headResult?.url) {
+          const resp = await fetch(`${headResult.url}?_=${Date.now()}`, { cache: "no-store" });
+          if (resp.ok) existing = await resp.json();
+        }
+      } catch {
+        existing = null;
+      }
+
       const existingMs = existing?.updatedAt ? Date.parse(existing.updatedAt) : 0;
       const clientBaseMs = payload.baseUpdatedAt ? Date.parse(payload.baseUpdatedAt) : 0;
 
       if (!payload.force && existing && existingMs > 0 && clientBaseMs > 0 && existingMs > clientBaseMs) {
         return res.status(409).json({
           conflict: true,
-          message: "Skyen har nyere endringer enn enheten din. Synkroniserer nyeste versjon.",
+          message: "Skyen har nyere endringer enn enheten din.",
           state: existing
         });
       }
 
-      // 🆕 Lagre ALLE felt fra frontend (inkludert watchlist, wealthItems, calcSettings, wealthHistory)
+      // Lagre ALLE felt fra frontend
       const toSave = {
         schemaVersion: payload.schemaVersion || 21,
         scenario: Number(payload.scenario) || 1,
@@ -87,7 +113,7 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: "Metode ikke støttet" });
   } catch (err) {
     return res.status(500).json({
-      error: "Kunne ikke koble til Vercel Blob. Sjekk at Blob Store er koblet til prosjektet.",
+      error: "Kunne ikke koble til Vercel Blob.",
       details: err.message
     });
   }

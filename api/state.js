@@ -1,6 +1,6 @@
 // Vercel Serverless Function: api/state.js
 // Lagrer og henter porteføljen i Vercel Blob med tidsstempel-sjekk (konfliktvern).
-// Krever at Vercel Blob er opprettet under Storage-fanen i Vercel (setter BLOB_READ_WRITE_TOKEN automatisk).
+// Krever at Vercel Blob er opprettet under Storage-fanen i Vercel.
 
 import { put, list } from "@vercel/blob";
 
@@ -45,11 +45,29 @@ export default async function handler(req, res) {
         });
       }
 
+      // 🆕 Lagre ALLE felt fra frontend
       const toSave = {
-        schemaVersion: 3,
+        schemaVersion: payload.schemaVersion || 19,
         scenario: Number(payload.scenario) || 1,
         holdings: payload.holdings,
         funds: Array.isArray(payload.funds) ? payload.funds : [],
+        fundDeposits: Array.isArray(payload.fundDeposits) ? payload.fundDeposits : [],
+        transactions: Array.isArray(payload.transactions) ? payload.transactions : [],
+        askTaxFreeRemaining: payload.askTaxFreeRemaining ?? 0,
+        askTaxFreeSetDate: payload.askTaxFreeSetDate || null,
+        askScreeningRate: payload.askScreeningRate ?? 0.024,
+        askPortfolioStart: payload.askPortfolioStart || "2023-01-01",
+        // 🆕 Nye felt for formue
+        wealthItems: Array.isArray(payload.wealthItems) ? payload.wealthItems : [],
+        wealthItemsUpdatedAt: payload.wealthItemsUpdatedAt || 0,
+        calcSettings: payload.calcSettings || {
+          likningPrimary: 25, likningSecondary: 100, likningProperty: 100,
+          likningAsk: 80, likningOther: 100,
+          wealthTaxThreshold: 1700000, wealthTaxBracket: 20000000,
+          wealthTaxRateLow: 1.1, wealthTaxRateHigh: 1.3,
+          askWithdrawalTax: 37.84
+        },
+        calcSettingsUpdatedAt: payload.calcSettingsUpdatedAt || 0,
         updatedAt: new Date().toISOString()
       };
 

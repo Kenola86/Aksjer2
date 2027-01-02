@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>🆕 v17 – Kenneth og Marielles Porteføljeoversikt</title>
+  <title>🆕 v18 – Kenneth og Marielles Porteføljeoversikt</title>
   <style>
     :root {
       --bg: #f8fafc; --surface: #ffffff; --surface-alt: #f1f5f9;
@@ -454,13 +454,14 @@
   <div class="container">
     <header>
       <div>
-        <h1>📊 Kenneth og Marielles Porteføljeoversikt <span class="version-tag">v17</span></h1>
+        <h1>📊 Kenneth og Marielles Porteføljeoversikt <span class="version-tag">v18</span></h1>
         <p class="subtitle">Utbytte, beholdning, skattetype og scenario-stresstest · Alle beløp i NOK</p>
       </div>
       <div class="header-actions">
         <button id="syncExdayBtn">🔄 Hent betalingsmåneder</button>
         <button id="syncCloudBtn">☁️ Last opp til sky</button>
         <button id="forceDownloadBtn">⬇️ Last ned fra sky</button>
+        <button id="debugBtn" title="Vis debug-info">🐛 Debug</button>
         <button id="refreshQuotesBtn" class="primary">📈 Oppdater kurser</button>
         <button id="refreshNewsBtn">📰 Oppdater nyheter</button>
         <button id="calcSettingsBtn">🧮 Beregningsinnstillinger</button>
@@ -820,7 +821,7 @@
       </div>
     </div>
 
-    <footer>Personlig oversikt · <strong>v17</strong> · Synkroniseres automatisk mellom PC og mobil via Vercel Blob.</footer>
+    <footer>Personlig oversikt · <strong>v18</strong> · Synkroniseres automatisk mellom PC og mobil via Vercel Blob.</footer>
   </div>
 
   <div class="modal-backdrop" id="askDetailsModal">
@@ -841,18 +842,9 @@
         <button class="modal-close" onclick="closeAskModal()">✕</button>
       </div>
       <div class="modal-body">
-        <div>
-          <label for="askTaxFreeInput">Gjenstående skattefritt uttak (kr)</label>
-          <input id="askTaxFreeInput" type="number" min="0" step="100" placeholder="f.eks. 245000" />
-        </div>
-        <div>
-          <label for="askScreeningRateInput">Skjermingsrente etter skatt (%)</label>
-          <input id="askScreeningRateInput" type="number" min="0" max="20" step="0.01" placeholder="f.eks. 2.4" />
-        </div>
-        <div>
-          <label for="askStartDateInput">Portefølje startdato</label>
-          <input id="askStartDateInput" type="date" />
-        </div>
+        <div><label for="askTaxFreeInput">Gjenstående skattefritt uttak (kr)</label><input id="askTaxFreeInput" type="number" min="0" step="100" placeholder="f.eks. 245000" /></div>
+        <div><label for="askScreeningRateInput">Skjermingsrente etter skatt (%)</label><input id="askScreeningRateInput" type="number" min="0" max="20" step="0.01" placeholder="f.eks. 2.4" /></div>
+        <div><label for="askStartDateInput">Portefølje startdato</label><input id="askStartDateInput" type="date" /></div>
       </div>
       <div class="modal-footer">
         <button onclick="closeAskModal()">Avbryt</button>
@@ -987,7 +979,7 @@
 
   <script>
     const STORAGE_KEY = "aksjer_oversikt_2027_v2";
-    const SCHEMA_VERSION = 17;
+    const SCHEMA_VERSION = 18;
     const MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Des"];
     const TAX_RATE_DIVIDEND = 0.3784;
     const DEFAULT_SCREENING_RATE = 0.024;
@@ -1892,7 +1884,7 @@
       recomputeUnrealizedSnapshots();
     }
 
-    // 🆕 Robust lastning fra skyen med timestamp-sammenligning
+    // 🆕 Robust lastning fra skyen
     async function loadFromCloud(forceAll = false) {
       const statusEl = document.getElementById("quoteStatus");
       try {
@@ -1900,7 +1892,6 @@
         if (!res.ok) { statusEl.textContent = "Kunne ikke synkronisere fra skyen (HTTP " + res.status + ")."; return false; }
         const data = await res.json();
         if (data.exists && data.state) {
-          // holdings, funds, transactions - alltid oppdater hvis forceAll
           if (Array.isArray(data.state.holdings) && (forceAll || data.state.holdings.length > 0 || state.holdings.length === 0)) {
             state.holdings = data.state.holdings;
           }
@@ -1914,7 +1905,7 @@
             state.transactions = data.state.transactions;
           }
 
-          // 🆕 wealthItems med timestamp-sammenligning
+          // wealthItems med timestamp-sammenligning
           if (Array.isArray(data.state.wealthItems)) {
             const remoteTs = Number(data.state.wealthItemsUpdatedAt) || 0;
             const localTs = Number(state.wealthItemsUpdatedAt) || 0;
@@ -1922,13 +1913,12 @@
               state.wealthItems = data.state.wealthItems;
               state.wealthItemsUpdatedAt = remoteTs;
             }
-            // Hvis local er nyere, behold local (ikke overskriv)
           } else if (forceAll) {
             state.wealthItems = [];
             state.wealthItemsUpdatedAt = 0;
           }
 
-          // 🆕 calcSettings med timestamp-sammenligning
+          // calcSettings med timestamp-sammenligning
           if (data.state.calcSettings) {
             const remoteTs = Number(data.state.calcSettingsUpdatedAt) || 0;
             const localTs = Number(state.calcSettingsUpdatedAt) || 0;
@@ -1952,40 +1942,65 @@
           return true;
         }
         return false;
-      } catch (e) { statusEl.textContent = "Nettverksfeil ved synkronisering fra skyen."; return false; }
+      } catch (e) { statusEl.textContent = "Nettverksfeil ved synkronisering fra skyen: " + e.message; return false; }
     }
 
+    // 🆬 Robust opplasting til skyen med bedre feilhåndtering
     async function saveToCloud(showMessage = false) {
       const statusEl = document.getElementById("quoteStatus");
+      const payload = {
+        schemaVersion: SCHEMA_VERSION,
+        scenario: state.scenario,
+        holdings: state.holdings,
+        funds: state.funds,
+        fundDeposits: state.fundDeposits,
+        transactions: state.transactions,
+        askTaxFreeRemaining: state.askTaxFreeRemaining,
+        askTaxFreeSetDate: state.askTaxFreeSetDate,
+        askScreeningRate: state.askScreeningRate,
+        askPortfolioStart: state.askPortfolioStart,
+        wealthItems: state.wealthItems || [],
+        wealthItemsUpdatedAt: state.wealthItemsUpdatedAt || 0,
+        calcSettings: state.calcSettings || { ...DEFAULT_CALC_SETTINGS },
+        calcSettingsUpdatedAt: state.calcSettingsUpdatedAt || 0,
+        baseUpdatedAt: state.cloudUpdatedAt
+      };
+
+      console.log("📤 Sender til skyen:", {
+        holdings: payload.holdings.length,
+        funds: payload.funds.length,
+        wealthItems: payload.wealthItems.length,
+        wealthItemsUpdatedAt: payload.wealthItemsUpdatedAt,
+        calcSettings: payload.calcSettings
+      });
+
       try {
         const res = await fetch("/api/state", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            schemaVersion: SCHEMA_VERSION, scenario: state.scenario,
-            holdings: state.holdings, funds: state.funds, fundDeposits: state.fundDeposits,
-            transactions: state.transactions,
-            askTaxFreeRemaining: state.askTaxFreeRemaining,
-            askTaxFreeSetDate: state.askTaxFreeSetDate,
-            askScreeningRate: state.askScreeningRate,
-            askPortfolioStart: state.askPortfolioStart,
-            wealthItems: state.wealthItems,
-            wealthItemsUpdatedAt: state.wealthItemsUpdatedAt,
-            calcSettings: state.calcSettings,
-            calcSettingsUpdatedAt: state.calcSettingsUpdatedAt,
-            baseUpdatedAt: state.cloudUpdatedAt
-          })
+          body: JSON.stringify(payload)
         });
+
         if (res.status === 409) {
           const conflictData = await res.json();
           if (conflictData.state && Array.isArray(conflictData.state.holdings)) {
             state.holdings = conflictData.state.holdings;
             state.scenario = Number(conflictData.state.scenario) || 1;
             state.cloudUpdatedAt = conflictData.state.updatedAt || null;
+            // 🆕 Oppdater også wealthItems fra conflict
+            if (Array.isArray(conflictData.state.wealthItems)) {
+              state.wealthItems = conflictData.state.wealthItems;
+              state.wealthItemsUpdatedAt = Number(conflictData.state.wealthItemsUpdatedAt) || 0;
+            }
+            if (conflictData.state.calcSettings) {
+              state.calcSettings = { ...DEFAULT_CALC_SETTINGS, ...conflictData.state.calcSettings };
+              state.calcSettingsUpdatedAt = Number(conflictData.state.calcSettingsUpdatedAt) || 0;
+            }
             recomputeUnrealizedSnapshots();
-            saveState(false, true); render();
+            saveState(false, true);
+            render();
           }
-          statusEl.textContent = "Skyen hadde nyere endringer – hentet nyeste versjon.";
+          statusEl.textContent = "⚠️ Skyen hadde nyere endringer – hentet nyeste versjon.";
           return false;
         }
         if (!res.ok) throw new Error("HTTP " + res.status);
@@ -1995,12 +2010,13 @@
         if (showMessage) statusEl.textContent = "✓ Lastet opp til skyen (" + new Date(data.updatedAt).toLocaleTimeString("nb-NO") + ")";
         return true;
       } catch (err) {
-        if (showMessage) statusEl.textContent = "Lagret lokalt (sky-synk feilet: " + err.message + ").";
+        console.error("❌ Upload feilet:", err);
+        if (showMessage) statusEl.textContent = "❌ Upload feilet: " + err.message;
         return false;
       }
     }
 
-    // 🆕 Bare upload - ingen download etterpå (unngår race condition)
+    // 🆕 Bare upload - ingen download etterpå
     async function uploadToCloud() {
       const statusEl = document.getElementById("quoteStatus");
       statusEl.textContent = "Laster opp til skyen…";
@@ -2012,7 +2028,7 @@
       }
     }
 
-    // 🆕 Tving nedlasting av ALLE data fra skyen (overskriver local uansett)
+    // 🆕 Tving nedlasting av ALLE data fra skyen
     async function forceDownloadFromCloud() {
       const statusEl = document.getElementById("quoteStatus");
       if (!confirm("Dette vil overskrive ALLE lokale data (inkludert boliger, biler, gjeld) med det som er lagret i skyen. Fortsett?")) return;
@@ -2026,14 +2042,39 @@
       }
     }
 
+    // 🆕 Debug-funksjon som viser hva som er lagret lokalt
+    function showDebugInfo() {
+      const info = {
+        schemaVersion: state.schemaVersion,
+        holdings: state.holdings.length,
+        funds: state.funds.length,
+        wealthItems: state.wealthItems.length,
+        wealthItemsUpdatedAt: state.wealthItemsUpdatedAt,
+        calcSettings: state.calcSettings,
+        calcSettingsUpdatedAt: state.calcSettingsUpdatedAt,
+        cloudUpdatedAt: state.cloudUpdatedAt,
+        localStorage: localStorage.getItem(STORAGE_KEY) ? "Ja" : "Nei"
+      };
+      console.log("🐛 Debug info:", info);
+      alert(JSON.stringify(info, null, 2));
+    }
+
     function saveState(showAlert = false, skipCloud = false) {
       state.schemaVersion = SCHEMA_VERSION;
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        schemaVersion: state.schemaVersion, scenario: state.scenario, holdings: state.holdings,
-        funds: state.funds, fundDeposits: state.fundDeposits, transactions: state.transactions,
-        quotes: state.quotes, quotesUpdatedAt: state.quotesUpdatedAt, cloudUpdatedAt: state.cloudUpdatedAt,
-        holdingsOrder: state.holdingsOrder, perfOrder: state.perfOrder,
-        sortMode: state.sortMode, columns: state.columns,
+        schemaVersion: state.schemaVersion,
+        scenario: state.scenario,
+        holdings: state.holdings,
+        funds: state.funds,
+        fundDeposits: state.fundDeposits,
+        transactions: state.transactions,
+        quotes: state.quotes,
+        quotesUpdatedAt: state.quotesUpdatedAt,
+        cloudUpdatedAt: state.cloudUpdatedAt,
+        holdingsOrder: state.holdingsOrder,
+        perfOrder: state.perfOrder,
+        sortMode: state.sortMode,
+        columns: state.columns,
         askTaxFreeRemaining: state.askTaxFreeRemaining,
         askTaxFreeSetDate: state.askTaxFreeSetDate,
         askScreeningRate: state.askScreeningRate,
@@ -2823,6 +2864,7 @@
     document.getElementById("refreshNewsBtn").addEventListener("click", () => fetchNews(true));
     document.getElementById("syncCloudBtn").addEventListener("click", uploadToCloud);
     document.getElementById("forceDownloadBtn").addEventListener("click", forceDownloadFromCloud);
+    document.getElementById("debugBtn").addEventListener("click", showDebugInfo);
     document.getElementById("syncExdayBtn").addEventListener("click", syncExdayMonths);
     document.getElementById("calcSettingsBtn").addEventListener("click", openCalcSettings);
     document.getElementById("themeBtn").addEventListener("click", () => {

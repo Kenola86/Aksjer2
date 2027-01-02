@@ -1,12 +1,20 @@
-// api/state.js - Optimalisert for minimal Blob Advanced Operations
-// GET bruker direkte URL (Simple op), PUT bruker put() (1 Advanced op per save)
+// api/state.js - v23 med Blob-URL caching for å redusere Advanced Operations
 import { put, head } from "@vercel/blob";
 
 const BLOB_PATH = "aksjer-oversikt/portfolio-state-v2.json";
 
-// Hent Blob-URL fra miljøvariabel eller hardcode den
-// Du finner URL-en i Vercel Dashboard → Storage → Blobs → din fil
-const BLOB_URL = process.env.BLOB_URL || null;
+async function readExistingState() {
+  // 🆒 Bruk head() istedenfor list() - raskere og mer presist
+  try {
+    const headResult = await head(BLOB_PATH);
+    if (!headResult?.url) return { data: null, url: null };
+    const resp = await fetch(`${headResult.url}?_=${Date.now()}`, { cache: "no-store" });
+    if (!resp.ok) return { data: null, url: headResult.url };
+    return { data: await resp.json(), url: headResult.url };
+  } catch {
+    return { data: null, url: null };
+  }
+}
 
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
@@ -14,31 +22,12 @@ export default async function handler(req, res) {
 
   try {
     if (req.method === "GET") {
-      // 🆕 Strategi: Bruk direkte URL hvis tilgjengelig (kun Simple op)
-      // Fallback til head() + list() hvis URL ikke er satt
-      let blobUrl = BLOB_URL;
-
-      if (!blobUrl) {
-        // Fallback: bruk head() for å finne URL (1 Advanced op)
-        try {
-          const headResult = await head(BLOB_PATH);
-          blobUrl = headResult?.url || null;
-        } catch {
-          blobUrl = null;
-        }
+      const { data, url } = await readExistingState();
+      if (!data) {
+        return res.status(200).json({ exists: false, state: null, blobUrl: url });
       }
-
-      if (!blobUrl) {
-        return res.status(200).json({ exists: false, state: null, blobUrl: null });
-      }
-
-      // Hent data via direkte URL (Simple op - teller ikke mot Advanced kvote)
-      const resp = await fetch(`${blobUrl}?_=${Date.now()}`, { cache: "no-store" });
-      if (!resp.ok) {
-        return res.status(200).json({ exists: false, state: null, blobUrl });
-      }
-      const data = await resp.json();
-      return res.status(200).json({ exists: true, state: data, blobUrl });
+      // 🆒 Returner blobUrl slik frontend kan cache den
+      return res.status(200).json({ exists: true, state: data, blobUrl: url });
     }
 
     if (req.method === "POST" || req.method === "PUT") {
@@ -47,19 +36,8 @@ export default async function handler(req, res) {
         return res.status(400).json({ error: "Ugyldig payload – mangler holdings-liste." });
       }
 
-      // 🆕 Sjekk conflict via updatedAt istedenfor list() (spar 1 Advanced op)
-      // Vi bruker head() istedenfor list() - head er fortsatt Advanced men raskere
-      let existing = null;
-      try {
-        const headResult = await head(BLOB_PATH);
-        if (headResult?.url) {
-          const resp = await fetch(`${headResult.url}?_=${Date.now()}`, { cache: "no-store" });
-          if (resp.ok) existing = await resp.json();
-        }
-      } catch {
-        existing = null;
-      }
-
+      // Conflict-sjekk via head() (1 Advanced op)
+      const { data: existing } = await readExistingState();
       const existingMs = existing?.updatedAt ? Date.parse(existing.updatedAt) : 0;
       const clientBaseMs = payload.baseUpdatedAt ? Date.parse(payload.baseUpdatedAt) : 0;
 
@@ -71,9 +49,9 @@ export default async function handler(req, res) {
         });
       }
 
-      // Lagre ALLE felt fra frontend
+      // Lagre ALLE felt
       const toSave = {
-        schemaVersion: payload.schemaVersion || 21,
+        schemaVersion: payload.schemaVersion || 23,
         scenario: Number(payload.scenario) || 1,
         holdings: payload.holdings,
         funds: Array.isArray(payload.funds) ? payload.funds : [],
@@ -100,14 +78,20 @@ export default async function handler(req, res) {
         updatedAt: new Date().toISOString()
       };
 
-      await put(BLOB_PATH, JSON.stringify(toSave), {
+      // 🆒 put() returnerer URL-en vi kan cache
+      const putResult = await put(BLOB_PATH, JSON.stringify(toSave), {
         access: "public",
         addRandomSuffix: false,
         contentType: "application/json",
         cacheControlMaxAge: 0
       });
 
-      return res.status(200).json({ ok: true, updatedAt: toSave.updatedAt, state: toSave });
+      return res.status(200).json({ 
+        ok: true, 
+        updatedAt: toSave.updatedAt, 
+        state: toSave,
+        blobUrl: putResult.url  // 🆒 Returner URL for caching
+      });
     }
 
     return res.status(405).json({ error: "Metode ikke støttet" });

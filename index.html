@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>🆕 v15 – Kenneth og Marielles Porteføljeoversikt</title>
+  <title>🆕 v16 – Kenneth og Marielles Porteføljeoversikt</title>
   <style>
     :root {
       --bg: #f8fafc; --surface: #ffffff; --surface-alt: #f1f5f9;
@@ -346,8 +346,6 @@
     .tax-highlight .tax-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; font-weight: 600; letter-spacing: 0.05em; }
     .tax-highlight .tax-amount { font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 4px; }
     .tax-highlight .tax-note { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
-
-    /* 🆕 Beregningsinnstillinger modal */
     .calc-section { border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; background: var(--surface-alt); }
     .calc-section h4 { margin: 0 0 10px; font-size: 0.9rem; color: var(--text); font-weight: 700; display: flex; align-items: center; gap: 8px; }
     .calc-section .calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -355,9 +353,7 @@
     .calc-field label { font-size: 0.72rem; margin-bottom: 4px; }
     .calc-field input { font-size: 0.85rem; padding: 8px 10px; }
     .calc-hint { font-size: 0.72rem; color: var(--muted); margin-top: 4px; font-style: italic; }
-    @media (max-width: 560px) {
-      .calc-section .calc-grid { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 560px) { .calc-section .calc-grid { grid-template-columns: 1fr; } }
 
     #perfTableBody .m-header, #perfTableBody .m-periods { display: none; }
     #perfTableBody .d-cell { display: table-cell; }
@@ -424,7 +420,6 @@
       #perfTableBody .m-period .p-pct.neg, #perfTableBody .m-period .p-kr.neg { color: var(--danger); }
       #perfTableBody .drag-handle, #perfTableBody .row-move-btns { display: none !important; }
 
-      /* 🆕 Mine aksjer som kort på mobil */
       #holdingsTable { min-width: auto !important; }
       #holdingsTable thead { display: none; }
       #holdingsBody { display: block; }
@@ -459,12 +454,13 @@
   <div class="container">
     <header>
       <div>
-        <h1>📊 Kenneth og Marielles Porteføljeoversikt <span class="version-tag">v15</span></h1>
+        <h1>📊 Kenneth og Marielles Porteføljeoversikt <span class="version-tag">v16</span></h1>
         <p class="subtitle">Utbytte, beholdning, skattetype og scenario-stresstest · Alle beløp i NOK</p>
       </div>
       <div class="header-actions">
         <button id="syncExdayBtn">🔄 Hent betalingsmåneder</button>
         <button id="syncCloudBtn">☁️ Synk nå</button>
+        <button id="forceDownloadBtn">⬇️ Last ned fra sky</button>
         <button id="refreshQuotesBtn" class="primary">📈 Oppdater kurser</button>
         <button id="refreshNewsBtn">📰 Oppdater nyheter</button>
         <button id="calcSettingsBtn">🧮 Beregningsinnstillinger</button>
@@ -824,10 +820,9 @@
       </div>
     </div>
 
-    <footer>Personlig oversikt · <strong>v15</strong> · Synkroniseres automatisk mellom PC og mobil via Vercel Blob.</footer>
+    <footer>Personlig oversikt · <strong>v16</strong> · Synkroniseres automatisk mellom PC og mobil via Vercel Blob.</footer>
   </div>
 
-  <!-- ASK Detaljer Modal -->
   <div class="modal-backdrop" id="askDetailsModal">
     <div class="modal">
       <div class="modal-header">
@@ -841,7 +836,6 @@
     </div>
   </div>
 
-  <!-- ASK Innstillinger Modal -->
   <div class="modal-backdrop" id="askModal">
     <div class="modal">
       <div class="modal-header">
@@ -870,7 +864,6 @@
     </div>
   </div>
 
-  <!-- 🆕 Beregningsinnstillinger Modal -->
   <div class="modal-backdrop" id="calcSettingsModal">
     <div class="modal">
       <div class="modal-header">
@@ -896,7 +889,6 @@
           </div>
           <div class="calc-hint">Likningsverdi som andel av markedsverdi.</div>
         </div>
-
         <div class="calc-section">
           <h4>📈 Aksjer & Fond</h4>
           <div class="calc-grid">
@@ -911,7 +903,6 @@
           </div>
           <div class="calc-hint">Likningsverdi for aksjer/fond per kontotype.</div>
         </div>
-
         <div class="calc-section">
           <h4>🏛️ Formueskatt</h4>
           <div class="calc-grid">
@@ -934,7 +925,6 @@
           </div>
           <div class="calc-hint">Lav sats brukes til mellomgrensen, høy sats over.</div>
         </div>
-
         <div class="calc-section">
           <h4>💳 ASK Uttaksskatt</h4>
           <div class="calc-grid single">
@@ -954,7 +944,6 @@
     </div>
   </div>
 
-  <!-- Formue Item Modal -->
   <div class="modal-backdrop" id="wealthModal">
     <div class="modal">
       <div class="modal-header">
@@ -969,9 +958,9 @@
         <div>
           <label for="wealthItemType">Type</label>
           <select id="wealthItemType">
-            <option value="primary_home">Primærbolig</option>
-            <option value="secondary_home">Sekundærbolig</option>
-            <option value="property">Annen eiendom</option>
+            <option value="primary_home">Primærbolig (25% likningsverdi)</option>
+            <option value="secondary_home">Sekundærbolig (100% likningsverdi)</option>
+            <option value="property">Annen eiendom (100% likningsverdi)</option>
             <option value="car">Bil</option>
             <option value="boat">Båt</option>
             <option value="other_asset">Annen eiendel</option>
@@ -1006,7 +995,6 @@
     </div>
   </div>
 
-  <!-- Transaksjon Modal -->
   <div class="modal-backdrop" id="txModal">
     <div class="modal">
       <div class="modal-header">
@@ -1042,13 +1030,12 @@
 
   <script>
     const STORAGE_KEY = "aksjer_oversikt_2027_v2";
-    const SCHEMA_VERSION = 15;
+    const SCHEMA_VERSION = 16;
     const MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Des"];
     const TAX_RATE_DIVIDEND = 0.3784;
     const DEFAULT_SCREENING_RATE = 0.024;
     const DEFAULT_PORTFOLIO_START = "2023-01-01";
 
-    // 🆕 Standard beregningsinnstillinger
     const DEFAULT_CALC_SETTINGS = {
       likningPrimary: 25,
       likningSecondary: 100,
@@ -1163,7 +1150,6 @@
       return `<span class="badge badge-${(o || "Ufordelt").toLowerCase()}"><span class="badge-full">${o}</span><span class="badge-short">${short}</span></span>`;
     }
 
-    // 🆕 Hjelpere som bruker calcSettings
     function getLikningsverdi(type, marketValue) {
       const cs = state.calcSettings;
       if (type === 'primary_home') return marketValue * (cs.likningPrimary / 100);
@@ -1414,7 +1400,6 @@
       renderAskKpi();
     }
 
-    // 🆕 Beregningsinnstillinger
     function openCalcSettings() {
       const cs = state.calcSettings;
       document.getElementById("csLikningPrimary").value = cs.likningPrimary;
@@ -1585,7 +1570,6 @@
           : "Under bunnfradrag";
       }
 
-      // 🆕 Total markedsverdi av aksjer + fond i overskriften
       const stocksTotalEl = document.getElementById("wealthStocksTotal");
       if (stocksTotalEl) {
         const totalMarketValue = totals.stocksValue + totals.fundsValue;
@@ -1593,13 +1577,11 @@
         stocksTotalEl.title = `Aksjer: ${fmtNOK(totals.stocksValue)} + Fond: ${fmtNOK(totals.fundsValue)} = 100% markedsverdi`;
       }
 
-      // 🆕 Bolig-subtitle med gjeldende satser
       const propSubtitle = document.getElementById("wealthPropertySubtitle");
       if (propSubtitle) {
         propSubtitle.textContent = `Likningsverdi: Primær ${cs.likningPrimary}%, Sekundær ${cs.likningSecondary}%, Annen ${cs.likningProperty}%`;
       }
 
-      // Aksjer & Fond med likningsverdi
       const stocksList = document.getElementById("wealthStocksList");
       const allInvestments = [];
       tax.stockWealthDetails.forEach(d => {
@@ -1647,7 +1629,6 @@
         `).join("");
       }
 
-      // Eiendom med markedsverdi som hovedtall
       const propertyList = document.getElementById("wealthPropertyList");
       const propertyItems = (state.wealthItems || []).filter(i => ['primary_home', 'secondary_home', 'property'].includes(i.type));
       propertyList.innerHTML = propertyItems.length === 0
@@ -1675,7 +1656,6 @@
             `;
           }).join("");
 
-      // Andre eiendeler
       const assetsList = document.getElementById("wealthAssetsList");
       const assetItems = (state.wealthItems || []).filter(i => ['car', 'boat', 'other_asset'].includes(i.type));
       assetsList.innerHTML = assetItems.length === 0
@@ -1697,7 +1677,6 @@
           </div>
         `).join("");
 
-      // Gjeld
       const debtsList = document.getElementById("wealthDebtsList");
       const debtItems = (state.wealthItems || []).filter(i => ['mortgage', 'consumer_loan', 'credit_card', 'other_debt'].includes(i.type));
       debtsList.innerHTML = debtItems.length === 0
@@ -1719,7 +1698,6 @@
           </div>
         `).join("");
 
-      // Formueskatt-oppsummering
       const taxSummary = document.getElementById("wealthTaxSummary");
       if (taxSummary) {
         const taxClass = tax.wealthTax > 0 ? "tax-highlight" : "tax-highlight zero";
@@ -1954,25 +1932,47 @@
       recomputeUnrealizedSnapshots();
     }
 
-    async function loadFromCloud() {
+    // 🆕 Robust lastning fra skyen - håndterer alle felt
+    async function loadFromCloud(forceAll = false) {
       const statusEl = document.getElementById("quoteStatus");
       try {
         const res = await fetch("/api/state?_=" + Date.now(), { cache: "no-store" });
         if (!res.ok) { statusEl.textContent = "Kunne ikke synkronisere fra skyen (HTTP " + res.status + ")."; return false; }
         const data = await res.json();
-        if (data.exists && data.state && Array.isArray(data.state.holdings)) {
-          if (data.state.holdings.length > 0 || state.holdings.length === 0) state.holdings = data.state.holdings;
-          if (Array.isArray(data.state.funds) && (data.state.funds.length > 0 || state.funds.length === 0)) state.funds = data.state.funds;
-          if (Array.isArray(data.state.fundDeposits) && (data.state.fundDeposits.length > 0 || state.fundDeposits.length === 0)) state.fundDeposits = data.state.fundDeposits;
-          if (Array.isArray(data.state.transactions)) state.transactions = data.state.transactions;
+        if (data.exists && data.state) {
+          // holdings
+          if (Array.isArray(data.state.holdings) && (forceAll || data.state.holdings.length > 0 || state.holdings.length === 0)) {
+            state.holdings = data.state.holdings;
+          }
+          // funds
+          if (Array.isArray(data.state.funds) && (forceAll || data.state.funds.length > 0 || state.funds.length === 0)) {
+            state.funds = data.state.funds;
+          }
+          // fundDeposits
+          if (Array.isArray(data.state.fundDeposits) && (forceAll || data.state.fundDeposits.length > 0 || state.fundDeposits.length === 0)) {
+            state.fundDeposits = data.state.fundDeposits;
+          }
+          // transactions
+          if (Array.isArray(data.state.transactions)) {
+            state.transactions = data.state.transactions;
+          }
+          // wealthItems - 🆕 ALLTID oppdater hvis tilgjengelig
+          if (Array.isArray(data.state.wealthItems)) {
+            state.wealthItems = data.state.wealthItems;
+          } else if (forceAll) {
+            state.wealthItems = [];
+          }
+          // calcSettings - 🆕 ALLTID oppdater hvis tilgjengelig
+          if (data.state.calcSettings) {
+            state.calcSettings = { ...DEFAULT_CALC_SETTINGS, ...data.state.calcSettings };
+          }
+          // scenario
           state.scenario = Number(data.state.scenario) || state.scenario || 1;
           state.cloudUpdatedAt = data.state.updatedAt || null;
           if (data.state.askTaxFreeRemaining !== undefined) state.askTaxFreeRemaining = data.state.askTaxFreeRemaining;
           if (data.state.askTaxFreeSetDate !== undefined) state.askTaxFreeSetDate = data.state.askTaxFreeSetDate;
           if (data.state.askScreeningRate !== undefined) state.askScreeningRate = data.state.askScreeningRate;
           if (data.state.askPortfolioStart !== undefined) state.askPortfolioStart = data.state.askPortfolioStart;
-          if (Array.isArray(data.state.wealthItems)) state.wealthItems = data.state.wealthItems;
-          if (data.state.calcSettings) state.calcSettings = { ...DEFAULT_CALC_SETTINGS, ...data.state.calcSettings };
           recomputeUnrealizedSnapshots();
           saveState(false, true); render();
           statusEl.textContent = "Synkronisert fra skyen (" + new Date(data.state.updatedAt).toLocaleTimeString("nb-NO") + ").";
@@ -2030,9 +2030,23 @@
       statusEl.textContent = "Synkroniserer begge veier…";
       await saveToCloud(false);
       await new Promise(r => setTimeout(r, 300));
-      const success = await loadFromCloud();
+      const success = await loadFromCloud(false);
       if (success) statusEl.textContent = "✓ Synkronisert begge veier (" + new Date().toLocaleTimeString("nb-NO") + ")";
       else statusEl.textContent = "⚠ Synk feilet – sjekk nettverk";
+    }
+
+    // 🆕 Tving nedlasting av ALLE data fra skyen
+    async function forceDownloadFromCloud() {
+      const statusEl = document.getElementById("quoteStatus");
+      if (!confirm("Dette vil overskrive alle lokale data med det som er lagret i skyen. Fortsett?")) return;
+      statusEl.textContent = "Laster ned alle data fra skyen…";
+      const success = await loadFromCloud(true);
+      if (success) {
+        statusEl.textContent = "✓ Alle data lastet ned fra skyen (" + new Date().toLocaleTimeString("nb-NO") + ")";
+        alert("Alle data er nå synkronisert fra skyen!");
+      } else {
+        statusEl.textContent = "⚠ Nedlasting feilet – sjekk nettverk";
+      }
     }
 
     function saveState(showAlert = false, skipCloud = false) {
@@ -2827,6 +2841,7 @@
     document.getElementById("refreshQuotesBtn").addEventListener("click", fetchQuotes);
     document.getElementById("refreshNewsBtn").addEventListener("click", () => fetchNews(true));
     document.getElementById("syncCloudBtn").addEventListener("click", syncBothWays);
+    document.getElementById("forceDownloadBtn").addEventListener("click", forceDownloadFromCloud);
     document.getElementById("syncExdayBtn").addEventListener("click", syncExdayMonths);
     document.getElementById("calcSettingsBtn").addEventListener("click", openCalcSettings);
     document.getElementById("themeBtn").addEventListener("click", () => {
@@ -2853,7 +2868,7 @@
     renderNewMonthChips();
     render();
     fetchNews();
-    loadFromCloud().then(() => fetchQuotes());
+    loadFromCloud(false).then(() => fetchQuotes());
     setInterval(fetchQuotes, 15 * 60 * 1000);
     setInterval(() => fetchNews(false), 30 * 60 * 1000);
 

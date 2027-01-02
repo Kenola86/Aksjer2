@@ -355,7 +355,9 @@ footer { text-align: center; font-size: 0.85rem; color: var(--muted); margin-top
 .calc-hint { font-size: 0.72rem; color: var(--muted); margin-top: 4px; font-style: italic; }
 @media (max-width: 560px) { .calc-section .calc-grid { grid-template-columns: 1fr; } }
 
-/* 🆕 Formuehistorikk graf */
+/* 🆕 Formuehistorikk */
+.wealth-history-controls { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+.wealth-history-controls .pill { padding: 6px 12px; font-size: 0.8rem; }
 .wealth-history-chart { width: 100%; height: 280px; position: relative; margin-top: 12px; }
 .wealth-history-chart svg { width: 100%; height: 100%; overflow: visible; }
 .wealth-history-chart .axis-line { stroke: var(--border); stroke-width: 1; }
@@ -364,9 +366,6 @@ footer { text-align: center; font-size: 0.85rem; color: var(--muted); margin-top
 .wealth-history-chart .data-area { fill: url(#wealthGradient); opacity: 0.3; }
 .wealth-history-chart .data-point { fill: var(--primary); stroke: var(--surface); stroke-width: 2; cursor: pointer; }
 .wealth-history-chart .data-point:hover { r: 6; }
-.wealth-history-controls { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
-.wealth-history-controls button { padding: 6px 12px; font-size: 0.8rem; }
-.wealth-history-controls button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 .wealth-history-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
 @media (max-width: 600px) { .wealth-history-stats { grid-template-columns: 1fr; } }
 .wealth-history-stat { background: var(--surface-alt); padding: 10px; border-radius: var(--radius); }
@@ -376,9 +375,10 @@ footer { text-align: center; font-size: 0.85rem; color: var(--muted); margin-top
 .wealth-history-stat .stat-value.neg { color: var(--danger); }
 
 /* 🆕 Utbytte-påminnelser */
-.dividend-reminder { background: var(--surface-alt); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px; margin-bottom: 12px; }
-.dividend-reminder-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-.dividend-reminder-header h3 { margin: 0; font-size: 1rem; }
+.dividend-summary { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.dividend-summary-item { background: var(--surface-alt); padding: 12px 16px; border-radius: var(--radius); flex: 1; min-width: 140px; }
+.dividend-summary-item .label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; }
+.dividend-summary-item .value { font-size: 1.1rem; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 4px; }
 .dividend-reminder-list { display: flex; flex-direction: column; gap: 8px; }
 .dividend-reminder-item { display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: var(--surface); border-radius: var(--radius); border-left: 4px solid var(--primary); }
 .dividend-reminder-item.urgent { border-left-color: var(--danger); background: var(--danger-light); }
@@ -392,10 +392,6 @@ footer { text-align: center; font-size: 0.85rem; color: var(--muted); margin-top
 .dividend-reminder-days { font-size: 0.75rem; color: var(--muted); text-align: right; }
 .dividend-reminder-days.urgent { color: var(--danger); font-weight: 600; }
 .dividend-reminder-days.soon { color: var(--warn-text); font-weight: 600; }
-.dividend-summary { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
-.dividend-summary-item { background: var(--surface-alt); padding: 12px 16px; border-radius: var(--radius); flex: 1; min-width: 140px; }
-.dividend-summary-item .label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; }
-.dividend-summary-item .value { font-size: 1.2rem; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 4px; }
 
 #perfTableBody .m-header, #perfTableBody .m-periods { display: none; }
 #perfTableBody .d-cell { display: table-cell; }
@@ -540,7 +536,7 @@ button, .btn, select, input { min-height: 44px; }
 
 <!-- 🆕 Utbytte-påminnelser -->
 <div class="card">
-<div class="section-header"><h2>🔔 Kommende utbytter</h2><span class="subtitle" id="dividendReminderSubtitle">Basert på utbyttemåneder</span></div>
+<div class="section-header"><h2>🔔 Kommende utbytter</h2><span class="subtitle" id="dividendReminderSubtitle">Neste 60 dager</span></div>
 <div id="dividendSummary" class="dividend-summary"></div>
 <div id="dividendReminders" class="dividend-reminder-list"></div>
 </div>
@@ -713,7 +709,6 @@ function fmtChangeNOK(n){ if(n==null||Number.isNaN(n))return"–"; const s=n>0?"
 function fmtChangePct(n){ if(n==null||Number.isNaN(n))return"–"; const s=n>0?"+":""; return s+new Intl.NumberFormat("nb-NO",{minimumFractionDigits:2,maximumFractionDigits:2}).format(n)+" %"; }
 function fmtTime(ts){ return ts?new Date(ts).toLocaleTimeString("nb-NO",{hour:"2-digit",minute:"2-digit"}):""; }
 function fmtDate(ts){ if(!ts)return"–"; return new Date(ts).toLocaleDateString("nb-NO",{day:"2-digit",month:"short",year:"numeric"}); }
-function daysBetween(d1,d2){ return Math.round((d2-d1)/864e5); }
 
 function getRecDot(rec){ if(!rec||rec==="Ingen")return""; const m={"Sterk kjøp":"strong-buy","Kjøp":"buy","Hold":"hold","Selg":"sell"}; const c=m[rec]; return c?`<span class="rec-dot ${c}" aria-label="${rec}"></span>`:""; }
 function getAssetIcon(t){ return t==="fund"?`<span class="asset-icon fund">${ASSET_ICONS.fund}</span>`:`<span class="asset-icon stock">${ASSET_ICONS.stock}</span>`; }
@@ -724,45 +719,16 @@ function getLikningsverdi(type,val){ const c=state.calcSettings; if(type==="prim
 function getLikningsprosent(type){ const c=state.calcSettings; if(type==="primary_home")return c.likningPrimary; if(type==="secondary_home")return c.likningSecondary; if(type==="property")return c.likningProperty; return 100; }
 function getLikningsprosentForAccount(a){ return a==="ASK"?state.calcSettings.likningAsk:state.calcSettings.likningOther; }
 
+function calcUnrealized(h){ const q=state.quotes[h.symbol]; const price=q&&typeof q.price==="number"?q.price:null; const avgPrice=h.avgPrice!==null&&h.avgPrice!==undefined&&!Number.isNaN(h.avgPrice)?Number(h.avgPrice):null; if(price===null||avgPrice===null||avgPrice<=0)return null; return {diff:(price-avgPrice)*h.shares,pct:((price-avgPrice)/avgPrice)*100,price,avgPrice}; }
 function recomputeUnrealizedSnapshots(){ const at=state.quotesUpdatedAt||Date.now(); state.holdings.forEach(h=>{ const q=state.quotes[h.symbol]; const p=q&&typeof q.price==="number"?q.price:null; const a=(h.avgPrice!=null&&!Number.isNaN(h.avgPrice))?Number(h.avgPrice):null; h.unrealized=(p==null||a==null||a<=0||!h.shares)?null:{diff:(p-a)*h.shares,pct:((p-a)/a)*100,at}; }); state.funds.forEach(f=>{ const v=Number(f.amount)||0; const i=(f.invested!=null&&!Number.isNaN(f.invested))?Number(f.invested):null; f.unrealized=(i==null||i<=0||v<=0)?null:{diff:v-i,pct:((v-i)/i)*100,at}; }); }
 function buildUnrealizedLine(h){ const u=h.unrealized; if(!u)return""; const c=u.diff>=0?"pos":"neg"; const s=u.diff>=0?"+":""; return `<span class="perf-sub ${c}" style="font-weight:600">${s}${new Intl.NumberFormat("nb-NO",{minimumFractionDigits:1,maximumFractionDigits:1}).format(u.pct)} % ${s}${new Intl.NumberFormat("nb-NO",{maximumFractionDigits:0}).format(Math.round(u.diff))} kr</span>`; }
 function buildFundUnrealizedLine(f){ return buildUnrealizedLine(f); }
 
-function calcAskTax(){
-const cs=state.calcSettings; const sr=state.askScreeningRate||DEFAULT_SCREENING_RATE; const ps=state.askPortfolioStart||DEFAULT_PORTFOLIO_START; const now=Date.now(); const sd=new Date(ps).getTime(); const ssd=state.askTaxFreeSetDate?new Date(state.askTaxFreeSetDate).getTime():sd;
-let totalInvested=0; const stockInv=[]; state.holdings.forEach(h=>{ const a=(h.avgPrice!=null&&!Number.isNaN(h.avgPrice))?Number(h.avgPrice):0; const inv=a*h.shares; totalInvested+=inv; if(h.shares>0&&a>0)stockInv.push({name:h.name,invested:inv,shares:h.shares,avgPrice:a}); });
-const fundInv=[]; state.funds.forEach(f=>{ const i=Number(f.invested)||0; totalInvested+=i; if(i>0)fundInv.push({name:f.name,invested:i,owner:f.owner}); });
-let totalMV=0; const stockVal=[]; state.holdings.forEach(h=>{ const q=state.quotes[h.symbol]; const p=q&&typeof q.price==="number"?q.price:null; const v=p!=null?h.shares*p:0; totalMV+=v; if(h.shares>0)stockVal.push({name:h.name,value:v,price:p||0,shares:h.shares}); });
-const fundVal=[]; state.funds.forEach(f=>{ const v=Number(f.amount)||0; totalMV+=v; if(v>0)fundVal.push({name:f.name,value:v,owner:f.owner}); });
-const ug=totalMV-totalInvested; let sd2=0; const sdet=[];
-(state.transactions||[]).forEach(tx=>{ if(tx.type==="buy"){ const d=new Date(tx.date).getTime(); if(!isNaN(d)){ const days=Math.max(0,(now-d)/864e5); const amt=tx.quantity*tx.price+(tx.commission||0); const ded=amt*sr*(days/365); sd2+=ded; sdet.push({type:"Transaksjon",name:`${tx.name} (${tx.date})`,amount:amt,days:Math.round(days),deduction:ded}); } } });
-(state.fundDeposits||[]).forEach(dep=>{ const d=new Date(dep.date).getTime(); if(!isNaN(d)){ const days=Math.max(0,(now-d)/864e5); const ded=dep.amount*sr*(days/365); sd2+=ded; sdet.push({type:"Fond-innskudd",name:`${dep.fundName} (${dep.date})`,amount:dep.amount,days:Math.round(days),deduction:ded}); } });
-state.holdings.forEach(h=>{ const has=(state.transactions||[]).some(tx=>tx.holdingId===h.id&&tx.type==="buy"); if(!has&&h.avgPrice&&h.shares>0){ const amt=h.avgPrice*h.shares; const days=Math.max(0,(now-ssd)/864e5); const ded=amt*sr*(days/365); sd2+=ded; sdet.push({type:"Aksje (manuell)",name:`${h.name}`,amount:amt,days:Math.round(days),deduction:ded}); } });
-state.funds.forEach(f=>{ const has=(state.fundDeposits||[]).some(d=>d.fundId===f.id); if(!has&&f.invested>0){ const days=Math.max(0,(now-ssd)/864e5); const ded=f.invested*sr*(days/365); sd2+=ded; sdet.push({type:"Fond (manuell)",name:`${f.name}`,amount:f.invested,days:Math.round(days),deduction:ded}); } });
-const tfr=state.askTaxFreeRemaining||0; const tw=Math.max(0,totalMV-tfr); const tg=Math.max(0,tw-sd2); const et=tg*(cs.askWithdrawalTax/100);
-return { taxFreeRemaining:tfr, totalInvested, totalMarketValue:totalMV, unrealizedGain:ug, screeningDeduction:sd2, screeningDetails:sdet, stockInvestedDetails:stockInv, fundInvestedDetails:fundInv, stockValueDetails:stockVal, fundValueDetails:fundVal, taxableWithdrawal:tw, taxableGain:tg, estimatedTax:et, afterTaxValue:totalMV-et, screeningRate:sr, screeningFromDate:state.askTaxFreeSetDate||ps, daysSinceScreening:Math.max(0,Math.round((now-ssd)/864e5)), withdrawalTaxRate:cs.askWithdrawalTax };
-}
+function calcAskTax(){ const cs=state.calcSettings; const sr=state.askScreeningRate||DEFAULT_SCREENING_RATE; const ps=state.askPortfolioStart||DEFAULT_PORTFOLIO_START; const now=Date.now(); const sd=new Date(ps).getTime(); const ssd=state.askTaxFreeSetDate?new Date(state.askTaxFreeSetDate).getTime():sd; let totalInvested=0; const stockInv=[]; state.holdings.forEach(h=>{ const a=(h.avgPrice!=null&&!Number.isNaN(h.avgPrice))?Number(h.avgPrice):0; const inv=a*h.shares; totalInvested+=inv; if(h.shares>0&&a>0)stockInv.push({name:h.name,invested:inv,shares:h.shares,avgPrice:a}); }); const fundInv=[]; state.funds.forEach(f=>{ const i=Number(f.invested)||0; totalInvested+=i; if(i>0)fundInv.push({name:f.name,invested:i,owner:f.owner}); }); let totalMV=0; const stockVal=[]; state.holdings.forEach(h=>{ const q=state.quotes[h.symbol]; const p=q&&typeof q.price==="number"?q.price:null; const v=p!=null?h.shares*p:0; totalMV+=v; if(h.shares>0)stockVal.push({name:h.name,value:v,price:p||0,shares:h.shares}); }); const fundVal=[]; state.funds.forEach(f=>{ const v=Number(f.amount)||0; totalMV+=v; if(v>0)fundVal.push({name:f.name,value:v,owner:f.owner}); }); const ug=totalMV-totalInvested; let sd2=0; const sdet=[]; (state.transactions||[]).forEach(tx=>{ if(tx.type==="buy"){ const d=new Date(tx.date).getTime(); if(!isNaN(d)){ const days=Math.max(0,(now-d)/864e5); const amt=tx.quantity*tx.price+(tx.commission||0); const ded=amt*sr*(days/365); sd2+=ded; sdet.push({type:"Transaksjon",name:`${tx.name} (${tx.date})`,amount:amt,days:Math.round(days),deduction:ded}); } } }); (state.fundDeposits||[]).forEach(dep=>{ const d=new Date(dep.date).getTime(); if(!isNaN(d)){ const days=Math.max(0,(now-d)/864e5); const ded=dep.amount*sr*(days/365); sd2+=ded; sdet.push({type:"Fond-innskudd",name:`${dep.fundName} (${dep.date})`,amount:dep.amount,days:Math.round(days),deduction:ded}); } }); state.holdings.forEach(h=>{ const has=(state.transactions||[]).some(tx=>tx.holdingId===h.id&&tx.type==="buy"); if(!has&&h.avgPrice&&h.shares>0){ const amt=h.avgPrice*h.shares; const days=Math.max(0,(now-ssd)/864e5); const ded=amt*sr*(days/365); sd2+=ded; sdet.push({type:"Aksje (manuell)",name:`${h.name}`,amount:amt,days:Math.round(days),deduction:ded}); } }); state.funds.forEach(f=>{ const has=(state.fundDeposits||[]).some(d=>d.fundId===f.id); if(!has&&f.invested>0){ const days=Math.max(0,(now-ssd)/864e5); const ded=f.invested*sr*(days/365); sd2+=ded; sdet.push({type:"Fond (manuell)",name:`${f.name}`,amount:f.invested,days:Math.round(days),deduction:ded}); } }); const tfr=state.askTaxFreeRemaining||0; const tw=Math.max(0,totalMV-tfr); const tg=Math.max(0,tw-sd2); const et=tg*(cs.askWithdrawalTax/100); return { taxFreeRemaining:tfr, totalInvested, totalMarketValue:totalMV, unrealizedGain:ug, screeningDeduction:sd2, screeningDetails:sdet, stockInvestedDetails:stockInv, fundInvestedDetails:fundInv, stockValueDetails:stockVal, fundValueDetails:fundVal, taxableWithdrawal:tw, taxableGain:tg, estimatedTax:et, afterTaxValue:totalMV-et, screeningRate:sr, screeningFromDate:state.askTaxFreeSetDate||ps, daysSinceScreening:Math.max(0,Math.round((now-ssd)/864e5)), withdrawalTaxRate:cs.askWithdrawalTax }; }
 
-function renderAskKpi(){
-const a=calcAskTax(); const el=document.getElementById("askTaxFreeRemaining"); const d=document.getElementById("askDetails"); if(!el||!d)return;
-el.textContent=fmtNOK(a.taxFreeRemaining); el.style.color=a.taxFreeRemaining>0?"var(--ok)":"var(--danger)";
-const gc=a.unrealizedGain>=0?"pos":"neg"; const gs=a.unrealizedGain>=0?"+":"";
-d.innerHTML=`<div class="kpi-detail-row"><span class="label">Innskutt kapital</span><span class="value">${fmtNOK(a.totalInvested)}</span></div><div class="kpi-detail-row"><span class="label">Markedsverdi</span><span class="value">${fmtNOK(a.totalMarketValue)}</span></div><div class="kpi-detail-row"><span class="label">Urealisert gevinst</span><span class="value ${gc}">${gs}${fmtNOK(a.unrealizedGain)}</span></div><div class="kpi-detail-row"><span class="label">Skjermingsfradrag</span><span class="value">${fmtNOK(a.screeningDeduction)}</span></div><div class="kpi-detail-row" style="border-top:1px solid var(--border);padding-top:6px;margin-top:4px"><span class="label" style="font-weight:600">Ved full uttak:</span><span></span></div><div class="kpi-detail-row"><span class="label">Skattepliktig uttak</span><span class="value">${fmtNOK(a.taxableWithdrawal)}</span></div><div class="kpi-detail-row"><span class="label">Etter skjerming</span><span class="value">${fmtNOK(a.taxableGain)}</span></div><div class="kpi-detail-row"><span class="label">Skatt (${a.withdrawalTaxRate}%)</span><span class="value neg">${fmtNOK(a.estimatedTax)}</span></div><div class="kpi-detail-row"><span class="label">Etter skatt</span><span class="value">${fmtNOK(a.afterTaxValue)}</span></div>`;
-}
+function renderAskKpi(){ const a=calcAskTax(); const el=document.getElementById("askTaxFreeRemaining"); const d=document.getElementById("askDetails"); if(!el||!d)return; el.textContent=fmtNOK(a.taxFreeRemaining); el.style.color=a.taxFreeRemaining>0?"var(--ok)":"var(--danger)"; const gc=a.unrealizedGain>=0?"pos":"neg"; const gs=a.unrealizedGain>=0?"+":""; d.innerHTML=`<div class="kpi-detail-row"><span class="label">Innskutt kapital</span><span class="value">${fmtNOK(a.totalInvested)}</span></div><div class="kpi-detail-row"><span class="label">Markedsverdi</span><span class="value">${fmtNOK(a.totalMarketValue)}</span></div><div class="kpi-detail-row"><span class="label">Urealisert gevinst</span><span class="value ${gc}">${gs}${fmtNOK(a.unrealizedGain)}</span></div><div class="kpi-detail-row"><span class="label">Skjermingsfradrag</span><span class="value">${fmtNOK(a.screeningDeduction)}</span></div><div class="kpi-detail-row" style="border-top:1px solid var(--border);padding-top:6px;margin-top:4px"><span class="label" style="font-weight:600">Ved full uttak:</span><span></span></div><div class="kpi-detail-row"><span class="label">Skattepliktig uttak</span><span class="value">${fmtNOK(a.taxableWithdrawal)}</span></div><div class="kpi-detail-row"><span class="label">Etter skjerming</span><span class="value">${fmtNOK(a.taxableGain)}</span></div><div class="kpi-detail-row"><span class="label">Skatt (${a.withdrawalTaxRate}%)</span><span class="value neg">${fmtNOK(a.estimatedTax)}</span></div><div class="kpi-detail-row"><span class="label">Etter skatt</span><span class="value">${fmtNOK(a.afterTaxValue)}</span></div>`; }
 
-function openAskDetails(){
-const a=calcAskTax(); const c=document.getElementById("askDetailsContent"); let h="";
-h+=`<div class="ask-detail-section"><h4>📐 Beregning</h4><div class="ask-formula"><strong>Skattepliktig uttak</strong> = ${fmtNOK(a.totalMarketValue)} − ${fmtNOK(a.taxFreeRemaining)} = <strong>${fmtNOK(a.taxableWithdrawal)}</strong><br><br><strong>Etter skjerming</strong> = ${fmtNOK(a.taxableWithdrawal)} − ${fmtNOK(a.screeningDeduction)} = <strong>${fmtNOK(a.taxableGain)}</strong><br><br><strong>Skatt</strong> = ${fmtNOK(a.taxableGain)} × ${a.withdrawalTaxRate}% = <strong>${fmtNOK(a.estimatedTax)}</strong><br><br><strong>Etter skatt</strong> = ${fmtNOK(a.totalMarketValue)} − ${fmtNOK(a.estimatedTax)} = <strong>${fmtNOK(a.afterTaxValue)}</strong></div></div>`;
-h+=`<div class="ask-detail-section"><h4>💰 Innskutt kapital: ${fmtNOK(a.totalInvested)}</h4>`;
-a.stockInvestedDetails.forEach(d=>{h+=`<div class="ask-detail-item"><span class="name">${d.name} (${d.shares} × ${fmtPrice(d.avgPrice)})</span><span class="amount">${fmtNOK(d.invested)}</span></div>`;});
-a.fundInvestedDetails.forEach(d=>{h+=`<div class="ask-detail-item"><span class="name">${d.name} (${d.owner})</span><span class="amount">${fmtNOK(d.invested)}</span></div>`;});
-h+=`</div>`;
-h+=`<div class="ask-detail-section"><h4>🛡️ Skjermingsfradrag: ${fmtNOK(a.screeningDeduction)}</h4><div style="font-size:.75rem;color:var(--muted);margin-bottom:8px">Rente: ${(a.screeningRate*100).toFixed(2)}% · Fra: ${a.screeningFromDate} · ${a.daysSinceScreening} dager</div>`;
-if(!a.screeningDetails.length)h+=`<div style="font-size:.8rem;color:var(--muted);font-style:italic">Ingen skjerming beregnet.</div>`;
-else a.screeningDetails.forEach(d=>{h+=`<div class="ask-detail-item"><span class="name">${d.type}: ${d.name}</span><span class="amount">${fmtNOK(d.deduction)}</span></div>`;});
-h+=`</div>`;
-c.innerHTML=h; document.getElementById("askDetailsModal").classList.add("open");
-}
+function openAskDetails(){ const a=calcAskTax(); const c=document.getElementById("askDetailsContent"); let h=""; h+=`<div class="ask-detail-section"><h4>📐 Beregning</h4><div class="ask-formula"><strong>Skattepliktig uttak</strong> = ${fmtNOK(a.totalMarketValue)} − ${fmtNOK(a.taxFreeRemaining)} = <strong>${fmtNOK(a.taxableWithdrawal)}</strong><br><br><strong>Etter skjerming</strong> = ${fmtNOK(a.taxableWithdrawal)} − ${fmtNOK(a.screeningDeduction)} = <strong>${fmtNOK(a.taxableGain)}</strong><br><br><strong>Skatt</strong> = ${fmtNOK(a.taxableGain)} × ${a.withdrawalTaxRate}% = <strong>${fmtNOK(a.estimatedTax)}</strong><br><br><strong>Etter skatt</strong> = ${fmtNOK(a.totalMarketValue)} − ${fmtNOK(a.estimatedTax)} = <strong>${fmtNOK(a.afterTaxValue)}</strong></div></div>`; h+=`<div class="ask-detail-section"><h4>💰 Innskutt kapital: ${fmtNOK(a.totalInvested)}</h4>`; a.stockInvestedDetails.forEach(d=>{h+=`<div class="ask-detail-item"><span class="name">${d.name} (${d.shares} × ${fmtPrice(d.avgPrice)})</span><span class="amount">${fmtNOK(d.invested)}</span></div>`;}); a.fundInvestedDetails.forEach(d=>{h+=`<div class="ask-detail-item"><span class="name">${d.name} (${d.owner})</span><span class="amount">${fmtNOK(d.invested)}</span></div>`;}); h+=`</div>`; h+=`<div class="ask-detail-section"><h4>🛡️ Skjermingsfradrag: ${fmtNOK(a.screeningDeduction)}</h4><div style="font-size:.75rem;color:var(--muted);margin-bottom:8px">Rente: ${(a.screeningRate*100).toFixed(2)}% · Fra: ${a.screeningFromDate} · ${a.daysSinceScreening} dager</div>`; if(!a.screeningDetails.length)h+=`<div style="font-size:.8rem;color:var(--muted);font-style:italic">Ingen skjerming beregnet.</div>`; else a.screeningDetails.forEach(d=>{h+=`<div class="ask-detail-item"><span class="name">${d.type}: ${d.name}</span><span class="amount">${fmtNOK(d.deduction)}</span></div>`;}); h+=`</div>`; c.innerHTML=h; document.getElementById("askDetailsModal").classList.add("open"); }
 function closeAskDetailsModal(){document.getElementById("askDetailsModal").classList.remove("open");}
 function openAskSettings(){ document.getElementById("askTaxFreeInput").value=state.askTaxFreeRemaining||0; document.getElementById("askScreeningRateInput").value=((state.askScreeningRate||DEFAULT_SCREENING_RATE)*100).toFixed(2); document.getElementById("askStartDateInput").value=state.askPortfolioStart||DEFAULT_PORTFOLIO_START; document.getElementById("askModal").classList.add("open"); }
 function closeAskModal(){document.getElementById("askModal").classList.remove("open");}
@@ -773,288 +739,25 @@ function closeCalcSettings(){document.getElementById("calcSettingsModal").classL
 function saveCalcSettings(){ state.calcSettings={ likningPrimary:Number(document.getElementById("csLikningPrimary").value)||0, likningSecondary:Number(document.getElementById("csLikningSecondary").value)||0, likningProperty:Number(document.getElementById("csLikningProperty").value)||0, likningAsk:Number(document.getElementById("csLikningAsk").value)||0, likningOther:Number(document.getElementById("csLikningOther").value)||0, wealthTaxThreshold:Number(document.getElementById("csWealthTaxThreshold").value)||0, wealthTaxBracket:Number(document.getElementById("csWealthTaxBracket").value)||0, wealthTaxRateLow:Number(document.getElementById("csWealthTaxRateLow").value)||0, wealthTaxRateHigh:Number(document.getElementById("csWealthTaxRateHigh").value)||0, askWithdrawalTax:Number(document.getElementById("csAskWithdrawalTax").value)||0 }; state.calcSettingsUpdatedAt=Date.now(); saveState(true); closeCalcSettings(); render(); }
 function resetCalcSettings(){ if(!confirm("Tilbakestill beregningsinnstillinger?"))return; state.calcSettings={...DEFAULT_CALC_SETTINGS}; state.calcSettingsUpdatedAt=Date.now(); saveState(true); openCalcSettings(); render(); }
 
-function calcWealthTax(){
-const cs=state.calcSettings; let hw=0; const hd=[];
-(state.wealthItems||[]).forEach(i=>{ if(!["primary_home","secondary_home","property"].includes(i.type))return; const v=Number(i.value)||0; const lv=getLikningsverdi(i.type,v); hw+=lv; hd.push({name:i.name,type:i.type,marketValue:v,rate:getLikningsprosent(i.type),likningsverdi:lv,owner:i.owner,id:i.id}); });
-let ow=0; const od=[]; (state.wealthItems||[]).forEach(i=>{ if(!["car","boat","other_asset"].includes(i.type))return; const v=Number(i.value)||0; ow+=v; od.push({name:i.name,value:v,owner:i.owner,id:i.id}); });
-let sw=0; const sd=[]; state.holdings.forEach(h=>{ const q=state.quotes[h.symbol]; const p=q&&typeof q.price==="number"?q.price:null; const mv=p!=null?h.shares*p:0; const r=getLikningsprosentForAccount(h.account); const lv=mv*(r/100); sw+=lv; if(mv>0)sd.push({name:h.name,symbol:h.symbol,marketValue:mv,likningsverdi:lv,rate:r,account:h.account,owner:h.owner}); });
-let fw=0; const fd=[]; state.funds.forEach(f=>{ const mv=Number(f.amount)||0; const r=getLikningsprosentForAccount("ASK"); const lv=mv*(r/100); fw+=lv; if(mv>0)fd.push({name:f.name,marketValue:mv,likningsverdi:lv,rate:r,owner:f.owner}); });
-let td=0; const dd=[]; (state.wealthItems||[]).forEach(i=>{ if(!["mortgage","consumer_loan","credit_card","other_debt"].includes(i.type))return; const v=Number(i.value)||0; td+=v; dd.push({name:i.name,value:v,owner:i.owner,id:i.id}); });
-const ta=hw+ow+sw+fw; const nw=Math.max(0,ta-td); const tw=Math.max(0,nw-cs.wealthTaxThreshold);
-let wt=0,tl=0,th=0; if(tw>0){ if(tw<=cs.wealthTaxBracket){tl=tw*(cs.wealthTaxRateLow/100);}else{tl=cs.wealthTaxBracket*(cs.wealthTaxRateLow/100);th=(tw-cs.wealthTaxBracket)*(cs.wealthTaxRateHigh/100);} wt=tl+th; }
-return {housingWealthValue:hw,housingDetails:hd,otherAssetsWealthValue:ow,otherAssetsDetails:od,stocksWealthValue:sw,stockWealthDetails:sd,fundsWealthValue:fw,fundWealthDetails:fd,totalAssetsWealth:ta,totalDebt:td,debtDetails:dd,netWealthForTax:nw,taxableWealth:tw,wealthTax:wt,taxLow:tl,taxHigh:th,bunnfradrag:cs.wealthTaxThreshold,bracket:cs.wealthTaxBracket,rateLow:cs.wealthTaxRateLow,rateHigh:cs.wealthTaxRateHigh};
-}
+function calcWealthTax(){ const cs=state.calcSettings; let hw=0; const hd=[]; (state.wealthItems||[]).forEach(i=>{ if(!["primary_home","secondary_home","property"].includes(i.type))return; const v=Number(i.value)||0; const lv=getLikningsverdi(i.type,v); hw+=lv; hd.push({name:i.name,type:i.type,marketValue:v,rate:getLikningsprosent(i.type),likningsverdi:lv,owner:i.owner,id:i.id}); }); let ow=0; const od=[]; (state.wealthItems||[]).forEach(i=>{ if(!["car","boat","other_asset"].includes(i.type))return; const v=Number(i.value)||0; ow+=v; od.push({name:i.name,value:v,owner:i.owner,id:i.id}); }); let sw=0; const sd=[]; state.holdings.forEach(h=>{ const q=state.quotes[h.symbol]; const p=q&&typeof q.price==="number"?q.price:null; const mv=p!=null?h.shares*p:0; const r=getLikningsprosentForAccount(h.account); const lv=mv*(r/100); sw+=lv; if(mv>0)sd.push({name:h.name,symbol:h.symbol,marketValue:mv,likningsverdi:lv,rate:r,account:h.account,owner:h.owner}); }); let fw=0; const fd=[]; state.funds.forEach(f=>{ const mv=Number(f.amount)||0; const r=getLikningsprosentForAccount("ASK"); const lv=mv*(r/100); fw+=lv; if(mv>0)fd.push({name:f.name,marketValue:mv,likningsverdi:lv,rate:r,owner:f.owner}); }); let td=0; const dd=[]; (state.wealthItems||[]).forEach(i=>{ if(!["mortgage","consumer_loan","credit_card","other_debt"].includes(i.type))return; const v=Number(i.value)||0; td+=v; dd.push({name:i.name,value:v,owner:i.owner,id:i.id}); }); const ta=hw+ow+sw+fw; const nw=Math.max(0,ta-td); const tw=Math.max(0,nw-cs.wealthTaxThreshold); let wt=0,tl=0,th=0; if(tw>0){ if(tw<=cs.wealthTaxBracket){tl=tw*(cs.wealthTaxRateLow/100);}else{tl=cs.wealthTaxBracket*(cs.wealthTaxRateLow/100);th=(tw-cs.wealthTaxBracket)*(cs.wealthTaxRateHigh/100);} wt=tl+th; } return {housingWealthValue:hw,housingDetails:hd,otherAssetsWealthValue:ow,otherAssetsDetails:od,stocksWealthValue:sw,stockWealthDetails:sd,fundsWealthValue:fw,fundWealthDetails:fd,totalAssetsWealth:ta,totalDebt:td,debtDetails:dd,netWealthForTax:nw,taxableWealth:tw,wealthTax:wt,taxLow:tl,taxHigh:th,bunnfradrag:cs.wealthTaxThreshold,bracket:cs.wealthTaxBracket,rateLow:cs.wealthTaxRateLow,rateHigh:cs.wealthTaxRateHigh}; }
 
-function getWealthTotals(){
-let sv=0; state.holdings.forEach(h=>{ const q=state.quotes[h.symbol]; const p=q&&typeof q.price==="number"?q.price:null; if(p!=null)sv+=h.shares*p; });
-let fv=0; state.funds.forEach(f=>{fv+=Number(f.amount)||0;});
-let pv=0,ov=0,td=0; (state.wealthItems||[]).forEach(i=>{ const v=Number(i.value)||0; if(["primary_home","secondary_home","property"].includes(i.type))pv+=v; else if(["car","boat","other_asset"].includes(i.type))ov+=v; else if(["mortgage","consumer_loan","credit_card","other_debt"].includes(i.type))td+=v; });
-const ta=sv+fv+pv+ov; return {stocksValue:sv,fundsValue:fv,propertyValue:pv,otherAssetsValue:ov,totalAssets:ta,totalDebt:td,netWealth:ta-td};
-}
+function getWealthTotals(){ let sv=0; state.holdings.forEach(h=>{ const q=state.quotes[h.symbol]; const p=q&&typeof q.price==="number"?q.price:null; if(p!=null)sv+=h.shares*p; }); let fv=0; state.funds.forEach(f=>{fv+=Number(f.amount)||0;}); let pv=0,ov=0,td=0; (state.wealthItems||[]).forEach(i=>{ const v=Number(i.value)||0; if(["primary_home","secondary_home","property"].includes(i.type))pv+=v; else if(["car","boat","other_asset"].includes(i.type))ov+=v; else if(["mortgage","consumer_loan","credit_card","other_debt"].includes(i.type))td+=v; }); const ta=sv+fv+pv+ov; return {stocksValue:sv,fundsValue:fv,propertyValue:pv,otherAssetsValue:ov,totalAssets:ta,totalDebt:td,netWealth:ta-td}; }
 
-// 🆕 Formuehistorikk funksjoner
-function snapshotWealthHistory(){
-const today=new Date().toISOString().slice(0,10);
-if(state.lastHistorySnapshot===today)return; // Bare ett snapshot per dag
-const totals=getWealthTotals();
-const tax=calcWealthTax();
-if(!Array.isArray(state.wealthHistory))state.wealthHistory=[];
-// Fjern duplikater for samme dag
-state.wealthHistory=state.wealthHistory.filter(s=>s.date!==today);
-state.wealthHistory.push({ date:today, totalAssets:totals.totalAssets, totalDebt:totals.totalDebt, netWealth:totals.netWealth, stocksValue:totals.stocksValue, fundsValue:totals.fundsValue, propertyValue:totals.propertyValue, wealthTax:tax.wealthTax, timestamp:Date.now() });
-// Behold maks 2 år med data
-const twoYearsAgo=Date.now()-2*365*864e5;
-state.wealthHistory=state.wealthHistory.filter(s=>s.timestamp>twoYearsAgo);
-state.lastHistorySnapshot=today;
-saveState(false,true);
-}
+// 🆕 Formuehistorikk
+function snapshotWealthHistory(){ const today=new Date().toISOString().slice(0,10); if(state.lastHistorySnapshot===today)return; const totals=getWealthTotals(); const tax=calcWealthTax(); if(!Array.isArray(state.wealthHistory))state.wealthHistory=[]; state.wealthHistory=state.wealthHistory.filter(s=>s.date!==today); state.wealthHistory.push({ date:today, totalAssets:totals.totalAssets, totalDebt:totals.totalDebt, netWealth:totals.netWealth, stocksValue:totals.stocksValue, fundsValue:totals.fundsValue, propertyValue:totals.propertyValue, wealthTax:tax.wealthTax, timestamp:Date.now() }); const twoYearsAgo=Date.now()-2*365*864e5; state.wealthHistory=state.wealthHistory.filter(s=>s.timestamp>twoYearsAgo); state.lastHistorySnapshot=today; saveState(false,true); }
 
-function renderWealthHistoryChart(){
-const container=document.getElementById("wealthHistoryChart");
-const statsContainer=document.getElementById("wealthHistoryStats");
-if(!container||!statsContainer)return;
-const history=state.wealthHistory||[];
-const now=Date.now();
-const cutoff=currentHistoryRange>0?now-currentHistoryRange*864e5:0;
-const filtered=history.filter(s=>s.timestamp>=cutoff);
-if(filtered.length<2){
-container.innerHTML=`<div style="color:var(--muted);font-style:italic;padding:40px;text-align:center;">Ikke nok data ennå. Grafen bygges opp etter hvert som du bruker appen daglig.</div>`;
-statsContainer.innerHTML="";
-return;
-}
-const values=filtered.map(s=>s.netWealth);
-const minV=Math.min(...values);
-const maxV=Math.max(...values);
-const range=maxV-minV||1;
-const padding=range*0.1;
-const yMin=minV-padding;
-const yMax=maxV+padding;
-const width=800;
-const height=280;
-const margin={top:20,right:20,bottom:30,left:70};
-const chartW=width-margin.left-margin.right;
-const chartH=height-margin.top-margin.bottom;
-const xScale=(i)=>margin.left+(i/(filtered.length-1))*chartW;
-const yScale=(v)=>margin.top+chartH-((v-yMin)/(yMax-yMin))*chartH;
-let pathD=`M ${xScale(0)} ${yScale(values[0])}`;
-for(let i=1;i<values.length;i++){ pathD+=` L ${xScale(i)} ${yScale(values[i])}`; }
-let areaD=pathD+` L ${xScale(values.length-1)} ${margin.top+chartH} L ${xScale(0)} ${margin.top+chartH} Z`;
-// Y-akser
-const yTicks=5;
-let yLabels="";
-for(let i=0;i<=yTicks;i++){
-const v=yMin+(yMax-yMin)*(i/yTicks);
-const y=yScale(v);
-yLabels+=`<line x1="${margin.left}" y1="${y}" x2="${width-margin.right}" y2="${y}" class="axis-line" stroke-dasharray="2,2"/>`;
-yLabels+=`<text x="${margin.left-8}" y="${y+4}" class="axis-label" text-anchor="end">${fmtNOK(v).replace(" kr","")}</text>`;
-}
-// X-akser (datoer)
-const xLabelCount=Math.min(filtered.length,6);
-let xLabels="";
-for(let i=0;i<xLabelCount;i++){
-const idx=Math.floor(i*(filtered.length-1)/(xLabelCount-1));
-const x=xScale(idx);
-const d=new Date(filtered[idx].timestamp);
-const label=d.toLocaleDateString("nb-NO",{day:"2-digit",month:"short"});
-xLabels+=`<text x="${x}" y="${height-8}" class="axis-label" text-anchor="middle">${label}</text>`;
-}
-// Data-punkter
-let points="";
-filtered.forEach((s,i)=>{
-points+=`<circle cx="${xScale(i)}" cy="${yScale(s.netWealth)}" r="4" class="data-point" data-date="${s.date}" data-value="${s.netWealth}"/>`;
-});
-container.innerHTML=`<svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid meet">
-<defs>
-<linearGradient id="wealthGradient" x1="0" y1="0" x2="0" y2="1">
-<stop offset="0%" stop-color="var(--primary)" stop-opacity="0.4"/>
-<stop offset="100%" stop-color="var(--primary)" stop-opacity="0"/>
-</linearGradient>
-</defs>
-${yLabels}
-${xLabels}
-<path d="${areaD}" class="data-area"/>
-<path d="${pathD}" class="data-line"/>
-${points}
-</svg>`;
-// Tooltip på hover
-container.querySelectorAll(".data-point").forEach(pt=>{
-pt.addEventListener("mouseenter",(e)=>{
-const date=pt.dataset.date;
-const value=Number(pt.dataset.value);
-pt.setAttribute("r","6");
-const tooltip=document.createElement("div");
-tooltip.className="chart-tooltip";
-tooltip.style.cssText=`position:absolute;background:var(--surface);border:1px solid var(--border);padding:6px 10px;border-radius:var(--radius);font-size:0.78rem;pointer-events:none;z-index:100;box-shadow:var(--shadow-md);`;
-tooltip.innerHTML=`<strong>${fmtDate(date)}</strong><br>${fmtNOK(value)}`;
-const rect=pt.getBoundingClientRect();
-const containerRect=container.getBoundingClientRect();
-tooltip.style.left=(rect.left-containerRect.left+10)+"px";
-tooltip.style.top=(rect.top-containerRect.top-40)+"px";
-container.style.position="relative";
-container.appendChild(tooltip);
-pt._tooltip=tooltip;
-});
-pt.addEventListener("mouseleave",()=>{
-pt.setAttribute("r","4");
-if(pt._tooltip){pt._tooltip.remove();pt._tooltip=null;}
-});
-});
-// Statistikk
-const first=filtered[0].netWealth;
-const last=filtered[filtered.length-1].netWealth;
-const change=last-first;
-const changePct=first>0?(change/first)*100:0;
-const maxWealth=Math.max(...values);
-const minWealth=Math.min(...values);
-statsContainer.innerHTML=`
-<div class="wealth-history-stat"><div class="stat-label">Første verdi</div><div class="stat-value">${fmtNOK(first)}</div></div>
-<div class="wealth-history-stat"><div class="stat-label">Siste verdi</div><div class="stat-value">${fmtNOK(last)}</div></div>
-<div class="wealth-history-stat"><div class="stat-label">Endring</div><div class="stat-value ${change>=0?"pos":"neg"}">${fmtChangeNOK(change)} (${fmtChangePct(changePct)})</div></div>
-<div class="wealth-history-stat"><div class="stat-label">Høyeste</div><div class="stat-value pos">${fmtNOK(maxWealth)}</div></div>
-<div class="wealth-history-stat"><div class="stat-label">Laveste</div><div class="stat-value neg">${fmtNOK(minWealth)}</div></div>
-<div class="wealth-history-stat"><div class="stat-label">Datapunkter</div><div class="stat-value">${filtered.length} dager</div></div>
-`;
-}
+function renderWealthHistoryChart(){ const container=document.getElementById("wealthHistoryChart"); const statsContainer=document.getElementById("wealthHistoryStats"); if(!container||!statsContainer)return; const history=state.wealthHistory||[]; const now=Date.now(); const cutoff=currentHistoryRange>0?now-currentHistoryRange*864e5:0; const filtered=history.filter(s=>s.timestamp>=cutoff); if(filtered.length<2){ container.innerHTML=`<div style="color:var(--muted);font-style:italic;padding:40px;text-align:center;">Ikke nok data ennå. Grafen bygges opp etter hvert som du bruker appen daglig.</div>`; statsContainer.innerHTML=""; return; } const values=filtered.map(s=>s.netWealth); const minV=Math.min(...values); const maxV=Math.max(...values); const range=maxV-minV||1; const padding=range*0.1; const yMin=minV-padding; const yMax=maxV+padding; const width=800; const height=280; const margin={top:20,right:20,bottom:30,left:70}; const chartW=width-margin.left-margin.right; const chartH=height-margin.top-margin.bottom; const xScale=(i)=>margin.left+(i/(filtered.length-1))*chartW; const yScale=(v)=>margin.top+chartH-((v-yMin)/(yMax-yMin))*chartH; let pathD=`M ${xScale(0)} ${yScale(values[0])}`; for(let i=1;i<values.length;i++){ pathD+=` L ${xScale(i)} ${yScale(values[i])}`; } let areaD=pathD+` L ${xScale(values.length-1)} ${margin.top+chartH} L ${xScale(0)} ${margin.top+chartH} Z`; const yTicks=5; let yLabels=""; for(let i=0;i<=yTicks;i++){ const v=yMin+(yMax-yMin)*(i/yTicks); const y=yScale(v); yLabels+=`<line x1="${margin.left}" y1="${y}" x2="${width-margin.right}" y2="${y}" class="axis-line" stroke-dasharray="2,2"/>`; yLabels+=`<text x="${margin.left-8}" y="${y+4}" class="axis-label" text-anchor="end">${fmtNOK(v).replace(" kr","")}</text>`; } const xLabelCount=Math.min(filtered.length,6); let xLabels=""; for(let i=0;i<xLabelCount;i++){ const idx=Math.floor(i*(filtered.length-1)/(xLabelCount-1)); const x=xScale(idx); const d=new Date(filtered[idx].timestamp); const label=d.toLocaleDateString("nb-NO",{day:"2-digit",month:"short"}); xLabels+=`<text x="${x}" y="${height-8}" class="axis-label" text-anchor="middle">${label}</text>`; } let points=""; filtered.forEach((s,i)=>{ points+=`<circle cx="${xScale(i)}" cy="${yScale(s.netWealth)}" r="4" class="data-point" data-date="${s.date}" data-value="${s.netWealth}"/>`; }); container.innerHTML=`<svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid meet"><defs><linearGradient id="wealthGradient" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--primary)" stop-opacity="0.4"/><stop offset="100%" stop-color="var(--primary)" stop-opacity="0"/></linearGradient></defs>${yLabels}${xLabels}<path d="${areaD}" class="data-area"/><path d="${pathD}" class="data-line"/>${points}</svg>`; container.querySelectorAll(".data-point").forEach(pt=>{ pt.addEventListener("mouseenter",(e)=>{ const date=pt.dataset.date; const value=Number(pt.dataset.value); pt.setAttribute("r","6"); const tooltip=document.createElement("div"); tooltip.style.cssText=`position:absolute;background:var(--surface);border:1px solid var(--border);padding:6px 10px;border-radius:var(--radius);font-size:0.78rem;pointer-events:none;z-index:100;box-shadow:var(--shadow-md);`; tooltip.innerHTML=`<strong>${fmtDate(date)}</strong><br>${fmtNOK(value)}`; const rect=pt.getBoundingClientRect(); const containerRect=container.getBoundingClientRect(); tooltip.style.left=(rect.left-containerRect.left+10)+"px"; tooltip.style.top=(rect.top-containerRect.top-40)+"px"; container.style.position="relative"; container.appendChild(tooltip); pt._tooltip=tooltip; }); pt.addEventListener("mouseleave",()=>{ pt.setAttribute("r","4"); if(pt._tooltip){pt._tooltip.remove();pt._tooltip=null;} }); }); const first=filtered[0].netWealth; const last=filtered[filtered.length-1].netWealth; const change=last-first; const changePct=first>0?(change/first)*100:0; const maxWealth=Math.max(...values); const minWealth=Math.min(...values); statsContainer.innerHTML=`<div class="wealth-history-stat"><div class="stat-label">Første verdi</div><div class="stat-value">${fmtNOK(first)}</div></div><div class="wealth-history-stat"><div class="stat-label">Siste verdi</div><div class="stat-value">${fmtNOK(last)}</div></div><div class="wealth-history-stat"><div class="stat-label">Endring</div><div class="stat-value ${change>=0?"pos":"neg"}">${fmtChangeNOK(change)} (${fmtChangePct(changePct)})</div></div><div class="wealth-history-stat"><div class="stat-label">Høyeste</div><div class="stat-value pos">${fmtNOK(maxWealth)}</div></div><div class="wealth-history-stat"><div class="stat-label">Laveste</div><div class="stat-value neg">${fmtNOK(minWealth)}</div></div><div class="wealth-history-stat"><div class="stat-label">Datapunkter</div><div class="stat-value">${filtered.length} dager</div></div>`; }
 
-function setHistoryRange(days){
-currentHistoryRange=days;
-document.querySelectorAll(".wealth-history-controls .pill").forEach(b=>{
-b.classList.toggle("active",Number(b.dataset.range)===days);
-});
-renderWealthHistoryChart();
-}
+function setHistoryRange(days){ currentHistoryRange=days; document.querySelectorAll(".wealth-history-controls .pill").forEach(b=>{ b.classList.toggle("active",Number(b.dataset.range)===days); }); renderWealthHistoryChart(); }
 
-function clearWealthHistory(){
-if(!confirm("Tøm all formuehistorikk? Dette kan ikke angres."))return;
-state.wealthHistory=[];
-state.lastHistorySnapshot=null;
-saveState(true);
-renderWealthHistoryChart();
-}
+function clearWealthHistory(){ if(!confirm("Tøm all formuehistorikk? Dette kan ikke angres."))return; state.wealthHistory=[]; state.lastHistorySnapshot=null; saveState(true); renderWealthHistoryChart(); }
 
-// 🆕 Utbytte-påminnelser
-function getUpcomingDividends(){
-const now=new Date();
-const currentYear=now.getFullYear();
-const currentMonth=now.getMonth()+1; // 1-12
-const reminders=[];
-state.holdings.forEach(h=>{
-if(!h.dividendPerShare||h.dividendPerShare<=0)return;
-if(!h.months||h.months.length===0)return;
-const gross=h.shares*h.dividendPerShare*state.scenario;
-if(gross<=0)return;
-if(state.ownerFilter!=="Alle"&&h.owner!==state.ownerFilter)return;
-const perMonth=gross/h.months.length;
-h.months.forEach(m=>{
-// Finn neste forekomst av denne måneden
-let year=currentYear;
-let daysUntil;
-if(m<currentMonth){
-year=currentYear+1;
-}else if(m===currentMonth){
-// Sjekk om vi er før eller etter 15. (estimering)
-daysUntil=15-now.getDate();
-if(daysUntil<0)year=currentYear+1;
-}
-if(year>currentYear){
-daysUntil=(new Date(year,m-1,15)-now)/(864e5);
-}else if(daysUntil===undefined){
-daysUntil=(new Date(year,m-1,15)-now)/(864e5);
-}
-reminders.push({
-name:h.name,
-symbol:h.symbol,
-owner:h.owner,
-month:m,
-monthName:MONTHS[m-1],
-year:year,
-estimatedDate:new Date(year,m-1,15),
-daysUntil:Math.round(daysUntil),
-amount:perMonth,
-totalGross:gross
-});
-});
-});
-// Sorter etter dager til
-reminders.sort((a,b)=>a.daysUntil-b.daysUntil);
-return reminders;
-}
+// 🆕 Utbytte-påminnelser (kun 60 dager frem)
+function getUpcomingDividends(){ const now=new Date(); const currentYear=now.getFullYear(); const currentMonth=now.getMonth()+1; const MAX_DAYS=60; const reminders=[]; state.holdings.forEach(h=>{ if(!h.dividendPerShare||h.dividendPerShare<=0)return; if(!h.months||h.months.length===0)return; const gross=h.shares*h.dividendPerShare*state.scenario; if(gross<=0)return; if(state.ownerFilter!=="Alle"&&h.owner!==state.ownerFilter)return; const perMonth=gross/h.months.length; h.months.forEach(m=>{ let year=currentYear; let daysUntil; if(m<currentMonth){ year=currentYear+1; }else if(m===currentMonth){ daysUntil=15-now.getDate(); if(daysUntil<0)year=currentYear+1; } if(year>currentYear){ daysUntil=(new Date(year,m-1,15)-now)/(864e5); }else if(daysUntil===undefined){ daysUntil=(new Date(year,m-1,15)-now)/(864e5); } if(daysUntil>MAX_DAYS)return; reminders.push({ name:h.name, symbol:h.symbol, owner:h.owner, month:m, monthName:MONTHS[m-1], year:year, estimatedDate:new Date(year,m-1,15), daysUntil:Math.round(daysUntil), amount:perMonth, totalGross:gross }); }); }); reminders.sort((a,b)=>a.daysUntil-b.daysUntil); return reminders; }
 
-function renderDividendReminders(){
-const container=document.getElementById("dividendReminders");
-const summaryContainer=document.getElementById("dividendSummary");
-const subtitle=document.getElementById("dividendReminderSubtitle");
-if(!container||!summaryContainer)return;
-const reminders=getUpcomingDividends();
-const totalGross=state.holdings.reduce((s,h)=>s+h.shares*h.dividendPerShare*state.scenario,0);
-const upcomingCount=reminders.filter(r=>r.daysUntil>=0).length;
-const nextReminder=reminders.find(r=>r.daysUntil>=0);
-summaryContainer.innerHTML=`
-<div class="dividend-summary-item"><div class="label">Årlig estimert utbytte</div><div class="value">${fmtNOK(totalGross)}</div></div>
-<div class="dividend-summary-item"><div class="label">Kommende utbytter</div><div class="value">${upcomingCount} stk</div></div>
-<div class="dividend-summary-item"><div class="label">Neste utbytte</div><div class="value">${nextReminder?nextReminder.monthName:"–"}</div></div>
-`;
-if(subtitle)subtitle.textContent=`Basert på utbyttemåneder · Scenario ${state.scenario.toFixed(2).replace(".",",")}×`;
-if(reminders.length===0){
-container.innerHTML=`<div class="dividend-reminder"><div style="color:var(--muted);font-style:italic;padding:12px;text-align:center;">Ingen kommende utbytter. Legg til aksjer med utbytte og utbyttemåneder.</div></div>`;
-return;
-}
-container.innerHTML=`<div class="dividend-reminder"><div class="dividend-reminder-list">`+
-reminders.slice(0,12).map(r=>{
-let cls="";
-let daysText="";
-if(r.daysUntil<0){
-cls="paid";
-daysText=`${Math.abs(r.daysUntil)} dager siden`;
-}else if(r.daysUntil<=7){
-cls="urgent";
-daysText=`Om ${r.daysUntil} dager!`;
-}else if(r.daysUntil<=30){
-cls="soon";
-daysText=`Om ${r.daysUntil} dager`;
-}else{
-daysText=`Om ${r.daysUntil} dager`;
-}
-return `
-<div class="dividend-reminder-item ${cls}">
-<div class="dividend-reminder-icon">💰</div>
-<div class="dividend-reminder-info">
-<div class="dividend-reminder-name">${r.name} <span style="color:var(--muted);font-weight:400;font-size:0.8rem">(${r.symbol})</span></div>
-<div class="dividend-reminder-date">${r.monthName} ${r.year} · ${r.owner}</div>
-</div>
-<div style="text-align:right">
-<div class="dividend-reminder-amount">${fmtNOK(r.amount)}</div>
-<div class="dividend-reminder-days ${cls}">${daysText}</div>
-</div>
-</div>
-`;
-}).join("")+`</div></div>`;
-}
+function renderDividendReminders(){ const container=document.getElementById("dividendReminders"); const summaryContainer=document.getElementById("dividendSummary"); const subtitle=document.getElementById("dividendReminderSubtitle"); if(!container||!summaryContainer)return; const reminders=getUpcomingDividends(); const totalGross=state.holdings.reduce((s,h)=>s+h.shares*h.dividendPerShare*state.scenario,0); const upcomingCount=reminders.filter(r=>r.daysUntil>=0).length; const nextReminder=reminders.find(r=>r.daysUntil>=0); const totalUpcoming=reminders.reduce((s,r)=>s+r.amount,0); summaryContainer.innerHTML=`<div class="dividend-summary-item"><div class="label">Årlig estimert utbytte</div><div class="value">${fmtNOK(totalGross)}</div></div><div class="dividend-summary-item"><div class="label">Innen 2 mnd</div><div class="value">${upcomingCount} stk</div></div><div class="dividend-summary-item"><div class="label">Forventet beløp</div><div class="value">${fmtNOK(totalUpcoming)}</div></div><div class="dividend-summary-item"><div class="label">Neste utbytte</div><div class="value">${nextReminder?nextReminder.monthName:"–"}</div></div>`; if(subtitle)subtitle.textContent=`Neste 60 dager · Scenario ${state.scenario.toFixed(2).replace(".",",")}×`; if(reminders.length===0){ container.innerHTML=`<div class="dividend-reminder"><div style="color:var(--muted);font-style:italic;padding:12px;text-align:center;">Ingen utbytter de neste 2 månedene. Legg til aksjer med utbytte og utbyttemåneder.</div></div>`; return; } container.innerHTML=`<div class="dividend-reminder"><div class="dividend-reminder-list">`+reminders.slice(0,12).map(r=>{ let cls=""; let daysText=""; if(r.daysUntil<0){ cls="paid"; daysText=`${Math.abs(r.daysUntil)} dager siden`; }else if(r.daysUntil<=7){ cls="urgent"; daysText=`Om ${r.daysUntil} dager!`; }else if(r.daysUntil<=30){ cls="soon"; daysText=`Om ${r.daysUntil} dager`; }else{ daysText=`Om ${r.daysUntil} dager`; } return `<div class="dividend-reminder-item ${cls}"><div class="dividend-reminder-icon">💰</div><div class="dividend-reminder-info"><div class="dividend-reminder-name">${r.name} <span style="color:var(--muted);font-weight:400;font-size:0.8rem">(${r.symbol})</span></div><div class="dividend-reminder-date">${r.monthName} ${r.year} · ${r.owner}</div></div><div style="text-align:right"><div class="dividend-reminder-amount">${fmtNOK(r.amount)}</div><div class="dividend-reminder-days ${cls}">${daysText}</div></div></div>`; }).join("")+`</div></div>`; }
 
-function renderWealthTab(){
-const t=getWealthTotals(); const tax=calcWealthTax(); const cs=state.calcSettings;
-document.getElementById("wealthAssetsTotal").textContent=fmtNOK(t.totalAssets);
-document.getElementById("wealthDebtTotal").textContent=fmtNOK(t.totalDebt);
-const ne=document.getElementById("wealthNetTotal"); ne.textContent=fmtNOK(t.netWealth); ne.className="wealth-total "+(t.netWealth>=0?"positive":"negative");
-const te=document.getElementById("wealthTaxTotal"); if(te){te.textContent=fmtNOK(tax.wealthTax);te.className="wealth-total "+(tax.wealthTax>0?"negative":"positive");}
-const tse=document.getElementById("wealthTaxSub"); if(tse)tse.textContent=tax.taxableWealth>0?`På ${fmtNOK(tax.taxableWealth)} grunnlag`:"Under bunnfradrag";
-const ste=document.getElementById("wealthStocksTotal"); if(ste){const mv=t.stocksValue+t.fundsValue;ste.textContent=fmtNOK(mv);ste.title=`Aksjer: ${fmtNOK(t.stocksValue)} + Fond: ${fmtNOK(t.fundsValue)}`;}
-const pse=document.getElementById("wealthPropertySubtitle"); if(pse)pse.textContent=`Likning: Primær ${cs.likningPrimary}%, Sekundær ${cs.likningSecondary}%, Annen ${cs.likningProperty}%`;
-const sl=document.getElementById("wealthStocksList"); const ai=[];
-tax.stockWealthDetails.forEach(d=>ai.push({name:`${d.name} (${d.symbol})`,marketValue:d.marketValue,likningsverdi:d.likningsverdi,rate:d.rate,account:d.account,owner:d.owner,icon:"📈"}));
-tax.fundWealthDetails.forEach(d=>ai.push({name:d.name,marketValue:d.marketValue,likningsverdi:d.likningsverdi,rate:d.rate,account:"ASK",owner:d.owner,icon:"📄"}));
-sl.innerHTML=ai.length===0?`<div style="color:var(--muted);font-style:italic;padding:12px">Ingen aksjer eller fond.</div>`:`<div style="font-size:.75rem;color:var(--muted);padding:8px 0;border-bottom:1px solid var(--border)">ASK liknes til <strong style="color:var(--primary)">${cs.likningAsk}%</strong>, andre <strong>${cs.likningOther}%</strong>. Total markedsverdi: <strong>${fmtNOK(t.stocksValue+t.fundsValue)}</strong></div>`+ai.map(i=>`<div class="wealth-item"><div class="wealth-item-info"><span class="wealth-item-icon">${i.icon}</span><div style="min-width:0;flex:1"><div class="wealth-item-name">${i.name}</div><div class="wealth-item-desc">${i.owner} · ${i.account}</div><div class="wealth-item-likning">Likningsverdi (${i.rate.toFixed(0)}%): <strong>${fmtNOK(i.likningsverdi)}</strong></div></div></div><div class="wealth-item-value">${fmtNOK(i.marketValue)}</div></div>`).join("");
-const pl=document.getElementById("wealthPropertyList"); const pi=(state.wealthItems||[]).filter(i=>["primary_home","secondary_home","property"].includes(i.type));
-pl.innerHTML=pi.length===0?`<div style="color:var(--muted);font-style:italic;padding:12px">Ingen eiendom.</div><button class="wealth-add-btn" onclick="openWealthItemModal('property')">➕ Legg til eiendom</button>`:pi.map(i=>{const v=Number(i.value)||0;const lv=getLikningsverdi(i.type,v);const p=getLikningsprosent(i.type);return`<div class="wealth-item"><div class="wealth-item-info"><span class="wealth-item-icon">${WEALTH_TYPE_ICONS[i.type]||"🏠"}</span><div style="min-width:0;flex:1"><div class="wealth-item-name">${i.name}</div><div class="wealth-item-desc">${WEALTH_TYPE_LABELS[i.type]} · ${i.owner}${i.note?" · "+i.note:""}</div><div class="wealth-item-likning">Likningsverdi (${p.toFixed(0)}%): <strong>${fmtNOK(lv)}</strong></div></div></div><div class="wealth-item-value">${fmtNOK(v)}</div><div class="wealth-item-actions"><button class="sm" onclick="editWealthItem('${i.id}')">✏️</button><button class="sm danger" onclick="deleteWealthItem('${i.id}')">🗑️</button></div></div>`;}).join("");
-const al=document.getElementById("wealthAssetsList"); const aitems=(state.wealthItems||[]).filter(i=>["car","boat","other_asset"].includes(i.type));
-al.innerHTML=aitems.length===0?`<div style="color:var(--muted);font-style:italic;padding:12px">Ingen eiendeler.</div><button class="wealth-add-btn" onclick="openWealthItemModal('asset')">➕ Legg til eiendel</button>`:aitems.map(i=>`<div class="wealth-item"><div class="wealth-item-info"><span class="wealth-item-icon">${WEALTH_TYPE_ICONS[i.type]||"📦"}</span><div style="min-width:0;flex:1"><div class="wealth-item-name">${i.name}</div><div class="wealth-item-desc">${WEALTH_TYPE_LABELS[i.type]} · ${i.owner}${i.note?" · "+i.note:""}</div></div></div><div class="wealth-item-value">${fmtNOK(i.value)}</div><div class="wealth-item-actions"><button class="sm" onclick="editWealthItem('${i.id}')">✏️</button><button class="sm danger" onclick="deleteWealthItem('${i.id}')">🗑️</button></div></div>`).join("");
-const dl=document.getElementById("wealthDebtsList"); const ditems=(state.wealthItems||[]).filter(i=>["mortgage","consumer_loan","credit_card","other_debt"].includes(i.type));
-dl.innerHTML=ditems.length===0?`<div style="color:var(--muted);font-style:italic;padding:12px">Ingen gjeld.</div><button class="wealth-add-btn" onclick="openWealthItemModal('debt')">➕ Legg til gjeld</button>`:ditems.map(i=>`<div class="wealth-item"><div class="wealth-item-info"><span class="wealth-item-icon">${WEALTH_TYPE_ICONS[i.type]||"💳"}</span><div style="min-width:0;flex:1"><div class="wealth-item-name">${i.name}</div><div class="wealth-item-desc">${WEALTH_TYPE_LABELS[i.type]} · ${i.owner}${i.note?" · "+i.note:""}</div></div></div><div class="wealth-item-value" style="color:var(--danger)">−${fmtNOK(i.value)}</div><div class="wealth-item-actions"><button class="sm" onclick="editWealthItem('${i.id}')">✏️</button><button class="sm danger" onclick="deleteWealthItem('${i.id}')">🗑️</button></div></div>`).join("");
-const ts=document.getElementById("wealthTaxSummary");
-if(ts){const tc=tax.wealthTax>0?"tax-highlight":"tax-highlight zero";const rn=tax.taxableWealth===0?"Ingen grunnlag":tax.taxableWealth<=tax.bracket?`${tax.rateLow}% av grunnlag`:`${tax.rateLow}% på første ${fmtNOK(tax.bracket)} + ${tax.rateHigh}% over`;ts.innerHTML=`<div class="tax-breakdown"><div class="tax-breakdown-row"><span class="label">Boliger (likning)</span><span class="value">${fmtNOK(tax.housingWealthValue)}</span></div><div class="tax-breakdown-row"><span class="label">Aksjer (likning)</span><span class="value">${fmtNOK(tax.stocksWealthValue)}</span></div><div class="tax-breakdown-row"><span class="label">Fond (likning)</span><span class="value">${fmtNOK(tax.fundsWealthValue)}</span></div><div class="tax-breakdown-row"><span class="label">Andre eiendeler</span><span class="value">${fmtNOK(tax.otherAssetsWealthValue)}</span></div><div class="tax-breakdown-row total"><span class="label">Sum eiendeler</span><span class="value">${fmtNOK(tax.totalAssetsWealth)}</span></div><div class="tax-breakdown-row"><span class="label" style="color:var(--danger)">− Gjeld</span><span class="value" style="color:var(--danger)">−${fmtNOK(tax.totalDebt)}</span></div><div class="tax-breakdown-row total"><span class="label">Netto formue</span><span class="value">${fmtNOK(tax.netWealthForTax)}</span></div><div class="tax-breakdown-row"><span class="label">− Bunnfradrag</span><span class="value">−${fmtNOK(tax.bunnfradrag)}</span></div><div class="tax-breakdown-row total"><span class="label">Skattegrunnlag</span><span class="value">${fmtNOK(tax.taxableWealth)}</span></div></div><div class="${tc}"><div class="tax-label">Estimert årlig formueskatt</div><div class="tax-amount" style="color:${tax.wealthTax>0?"var(--danger)":"var(--ok)"}">${fmtNOK(tax.wealthTax)}</div><div class="tax-note">${rn}</div></div>`;}
-renderWealthBar(tax);
-renderWealthHistoryChart(); // 🆕
-}
+function renderWealthTab(){ const t=getWealthTotals(); const tax=calcWealthTax(); const cs=state.calcSettings; document.getElementById("wealthAssetsTotal").textContent=fmtNOK(t.totalAssets); document.getElementById("wealthDebtTotal").textContent=fmtNOK(t.totalDebt); const ne=document.getElementById("wealthNetTotal"); ne.textContent=fmtNOK(t.netWealth); ne.className="wealth-total "+(t.netWealth>=0?"positive":"negative"); const te=document.getElementById("wealthTaxTotal"); if(te){te.textContent=fmtNOK(tax.wealthTax);te.className="wealth-total "+(tax.wealthTax>0?"negative":"positive");} const tse=document.getElementById("wealthTaxSub"); if(tse)tse.textContent=tax.taxableWealth>0?`På ${fmtNOK(tax.taxableWealth)} grunnlag`:"Under bunnfradrag"; const ste=document.getElementById("wealthStocksTotal"); if(ste){const mv=t.stocksValue+t.fundsValue;ste.textContent=fmtNOK(mv);ste.title=`Aksjer: ${fmtNOK(t.stocksValue)} + Fond: ${fmtNOK(t.fundsValue)}`;} const pse=document.getElementById("wealthPropertySubtitle"); if(pse)pse.textContent=`Likning: Primær ${cs.likningPrimary}%, Sekundær ${cs.likningSecondary}%, Annen ${cs.likningProperty}%`; const sl=document.getElementById("wealthStocksList"); const ai=[]; tax.stockWealthDetails.forEach(d=>ai.push({name:`${d.name} (${d.symbol})`,marketValue:d.marketValue,likningsverdi:d.likningsverdi,rate:d.rate,account:d.account,owner:d.owner,icon:"📈"})); tax.fundWealthDetails.forEach(d=>ai.push({name:d.name,marketValue:d.marketValue,likningsverdi:d.likningsverdi,rate:d.rate,account:"ASK",owner:d.owner,icon:"📄"})); sl.innerHTML=ai.length===0?`<div style="color:var(--muted);font-style:italic;padding:12px">Ingen aksjer eller fond.</div>`:`<div style="font-size:.75rem;color:var(--muted);padding:8px 0;border-bottom:1px solid var(--border)">ASK liknes til <strong style="color:var(--primary)">${cs.likningAsk}%</strong>, andre <strong>${cs.likningOther}%</strong>. Total markedsverdi: <strong>${fmtNOK(t.stocksValue+t.fundsValue)}</strong></div>`+ai.map(i=>`<div class="wealth-item"><div class="wealth-item-info"><span class="wealth-item-icon">${i.icon}</span><div style="min-width:0;flex:1"><div class="wealth-item-name">${i.name}</div><div class="wealth-item-desc">${i.owner} · ${i.account}</div><div class="wealth-item-likning">Likningsverdi (${i.rate.toFixed(0)}%): <strong>${fmtNOK(i.likningsverdi)}</strong></div></div></div><div class="wealth-item-value">${fmtNOK(i.marketValue)}</div></div>`).join(""); const pl=document.getElementById("wealthPropertyList"); const pi=(state.wealthItems||[]).filter(i=>["primary_home","secondary_home","property"].includes(i.type)); pl.innerHTML=pi.length===0?`<div style="color:var(--muted);font-style:italic;padding:12px">Ingen eiendom.</div><button class="wealth-add-btn" onclick="openWealthItemModal('property')">➕ Legg til eiendom</button>`:pi.map(i=>{const v=Number(i.value)||0;const lv=getLikningsverdi(i.type,v);const p=getLikningsprosent(i.type);return`<div class="wealth-item"><div class="wealth-item-info"><span class="wealth-item-icon">${WEALTH_TYPE_ICONS[i.type]||"🏠"}</span><div style="min-width:0;flex:1"><div class="wealth-item-name">${i.name}</div><div class="wealth-item-desc">${WEALTH_TYPE_LABELS[i.type]} · ${i.owner}${i.note?" · "+i.note:""}</div><div class="wealth-item-likning">Likningsverdi (${p.toFixed(0)}%): <strong>${fmtNOK(lv)}</strong></div></div></div><div class="wealth-item-value">${fmtNOK(v)}</div><div class="wealth-item-actions"><button class="sm" onclick="editWealthItem('${i.id}')">✏️</button><button class="sm danger" onclick="deleteWealthItem('${i.id}')">🗑️</button></div></div>`;}).join(""); const al=document.getElementById("wealthAssetsList"); const aitems=(state.wealthItems||[]).filter(i=>["car","boat","other_asset"].includes(i.type)); al.innerHTML=aitems.length===0?`<div style="color:var(--muted);font-style:italic;padding:12px">Ingen eiendeler.</div><button class="wealth-add-btn" onclick="openWealthItemModal('asset')">➕ Legg til eiendel</button>`:aitems.map(i=>`<div class="wealth-item"><div class="wealth-item-info"><span class="wealth-item-icon">${WEALTH_TYPE_ICONS[i.type]||"📦"}</span><div style="min-width:0;flex:1"><div class="wealth-item-name">${i.name}</div><div class="wealth-item-desc">${WEALTH_TYPE_LABELS[i.type]} · ${i.owner}${i.note?" · "+i.note:""}</div></div></div><div class="wealth-item-value">${fmtNOK(i.value)}</div><div class="wealth-item-actions"><button class="sm" onclick="editWealthItem('${i.id}')">✏️</button><button class="sm danger" onclick="deleteWealthItem('${i.id}')">🗑️</button></div></div>`).join(""); const dl=document.getElementById("wealthDebtsList"); const ditems=(state.wealthItems||[]).filter(i=>["mortgage","consumer_loan","credit_card","other_debt"].includes(i.type)); dl.innerHTML=ditems.length===0?`<div style="color:var(--muted);font-style:italic;padding:12px">Ingen gjeld.</div><button class="wealth-add-btn" onclick="openWealthItemModal('debt')">➕ Legg til gjeld</button>`:ditems.map(i=>`<div class="wealth-item"><div class="wealth-item-info"><span class="wealth-item-icon">${WEALTH_TYPE_ICONS[i.type]||"💳"}</span><div style="min-width:0;flex:1"><div class="wealth-item-name">${i.name}</div><div class="wealth-item-desc">${WEALTH_TYPE_LABELS[i.type]} · ${i.owner}${i.note?" · "+i.note:""}</div></div></div><div class="wealth-item-value" style="color:var(--danger)">−${fmtNOK(i.value)}</div><div class="wealth-item-actions"><button class="sm" onclick="editWealthItem('${i.id}')">✏️</button><button class="sm danger" onclick="deleteWealthItem('${i.id}')">🗑️</button></div></div>`).join(""); const ts=document.getElementById("wealthTaxSummary"); if(ts){const tc=tax.wealthTax>0?"tax-highlight":"tax-highlight zero";const rn=tax.taxableWealth===0?"Ingen grunnlag":tax.taxableWealth<=tax.bracket?`${tax.rateLow}% av grunnlag`:`${tax.rateLow}% på første ${fmtNOK(tax.bracket)} + ${tax.rateHigh}% over`;ts.innerHTML=`<div class="tax-breakdown"><div class="tax-breakdown-row"><span class="label">Boliger (likning)</span><span class="value">${fmtNOK(tax.housingWealthValue)}</span></div><div class="tax-breakdown-row"><span class="label">Aksjer (likning)</span><span class="value">${fmtNOK(tax.stocksWealthValue)}</span></div><div class="tax-breakdown-row"><span class="label">Fond (likning)</span><span class="value">${fmtNOK(tax.fundsWealthValue)}</span></div><div class="tax-breakdown-row"><span class="label">Andre eiendeler</span><span class="value">${fmtNOK(tax.otherAssetsWealthValue)}</span></div><div class="tax-breakdown-row total"><span class="label">Sum eiendeler</span><span class="value">${fmtNOK(tax.totalAssetsWealth)}</span></div><div class="tax-breakdown-row"><span class="label" style="color:var(--danger)">− Gjeld</span><span class="value" style="color:var(--danger)">−${fmtNOK(tax.totalDebt)}</span></div><div class="tax-breakdown-row total"><span class="label">Netto formue</span><span class="value">${fmtNOK(tax.netWealthForTax)}</span></div><div class="tax-breakdown-row"><span class="label">− Bunnfradrag</span><span class="value">−${fmtNOK(tax.bunnfradrag)}</span></div><div class="tax-breakdown-row total"><span class="label">Skattegrunnlag</span><span class="value">${fmtNOK(tax.taxableWealth)}</span></div></div><div class="${tc}"><div class="tax-label">Estimert årlig formueskatt</div><div class="tax-amount" style="color:${tax.wealthTax>0?"var(--danger)":"var(--ok)"}">${fmtNOK(tax.wealthTax)}</div><div class="tax-note">${rn}</div></div>`;} renderWealthBar(tax); renderWealthHistoryChart(); }
 
 function renderWealthBar(tax){ const c=document.getElementById("wealthBarContainer"); const tot=tax.totalAssetsWealth+tax.totalDebt; if(tot===0){c.innerHTML=`<div style="color:var(--muted);font-style:italic;padding:20px;text-align:center">Legg til eiendeler.</div>`;return;} const segs=[{l:"Bolig",v:tax.housingWealthValue,c:"var(--primary)"},{l:"Aksjer",v:tax.stocksWealthValue,c:"var(--ok)"},{l:"Fond",v:tax.fundsWealthValue,c:"var(--fund-color)"},{l:"Annet",v:tax.otherAssetsWealthValue,c:"var(--hold)"},{l:"Gjeld",v:tax.totalDebt,c:"var(--danger)"}].filter(s=>s.v>0); c.innerHTML=`<div class="wealth-bar">${segs.map(s=>{const p=(s.v/tot)*100;return`<div class="wealth-bar-segment" style="width:${p}%;background:${s.c}" title="${s.l}: ${fmtNOK(s.v)} (${p.toFixed(1)}%)">${p>8?p.toFixed(0)+"%":""}</div>`;}).join("")}</div><div class="wealth-bar-legend">${segs.map(s=>{const p=(s.v/tot)*100;return`<div class="wealth-bar-legend-item"><span class="wealth-bar-legend-dot" style="background:${s.c}"></span>${s.l}: ${fmtNOK(s.v)} (${p.toFixed(1)}%)</div>`;}).join("")}</div>`; }
 
@@ -1069,7 +772,7 @@ function buildAggBuckets(){ const owners=["Totalt","Kenneth","Marielle","Ufordel
 
 function loadState(){ try{ const raw=localStorage.getItem(STORAGE_KEY); if(!raw)return; const p=JSON.parse(raw); state.holdings=(p.holdings||[]).map(h=>({id:h.id,symbol:(h.symbol||"").toUpperCase(),name:h.name||h.symbol,owner:["Kenneth","Marielle","Ufordelt"].includes(h.owner)?h.owner:"Ufordelt",account:["ASK","AF","IKZ"].includes(h.account)?h.account:"ASK",taxType:h.taxType==="innbetalt"?"innbetalt":"utbytte",shares:Number(h.shares)||0,dividendPerShare:Number(h.dividendPerShare)||0,months:Array.isArray(h.months)?h.months:[],recommendation:h.recommendation||"Ingen",targetPrice:h.targetPrice!=null?Number(h.targetPrice):null,avgPrice:h.avgPrice!=null?Number(h.avgPrice):null})); state.funds=Array.isArray(p.funds)?p.funds:[]; state.fundDeposits=Array.isArray(p.fundDeposits)?p.fundDeposits:[]; state.transactions=Array.isArray(p.transactions)?p.transactions:[]; state.scenario=Number(p.scenario)||1; state.quotes=p.quotes||{}; state.quotesUpdatedAt=p.quotesUpdatedAt||null; state.cloudUpdatedAt=p.cloudUpdatedAt||null; state.holdingsOrder=p.holdingsOrder||[]; state.sortMode=p.sortMode||{holdings:"manual",perf:"manual"}; state.columns=p.columns||null; state.askTaxFreeRemaining=p.askTaxFreeRemaining||0; state.askTaxFreeSetDate=p.askTaxFreeSetDate||null; state.askScreeningRate=p.askScreeningRate??DEFAULT_SCREENING_RATE; state.askPortfolioStart=p.askPortfolioStart||DEFAULT_PORTFOLIO_START; state.wealthItems=Array.isArray(p.wealthItems)?p.wealthItems:[]; state.wealthItemsUpdatedAt=Number(p.wealthItemsUpdatedAt)||0; state.calcSettings=p.calcSettings?{...DEFAULT_CALC_SETTINGS,...p.calcSettings}:{...DEFAULT_CALC_SETTINGS}; state.calcSettingsUpdatedAt=Number(p.calcSettingsUpdatedAt)||0; state.wealthHistory=Array.isArray(p.wealthHistory)?p.wealthHistory:[]; state.lastHistorySnapshot=p.lastHistorySnapshot||null; }catch(e){console.error("loadState feil:",e);} recomputeUnrealizedSnapshots(); }
 
-async function loadFromCloud(forceAll=false){ const se=document.getElementById("quoteStatus"); try{ const res=await fetch("/api/state?_="+Date.now(),{cache:"no-store"}); if(!res.ok){se.textContent="Kunne ikke hente fra skyen (HTTP "+res.status+").";return false;} const data=await res.json(); if(data.exists&&data.state){ const s=data.state; if(Array.isArray(s.holdings)&&(forceAll||s.holdings.length>0||state.holdings.length===0))state.holdings=s.holdings; if(Array.isArray(s.funds)&&(forceAll||s.funds.length>0||state.funds.length===0))state.funds=s.funds; if(Array.isArray(s.fundDeposits))state.fundDeposits=s.fundDeposits; if(Array.isArray(s.transactions))state.transactions=s.transactions; if(Array.isArray(s.wealthItems)){const rt=Number(s.wealthItemsUpdatedAt)||0;const lt=Number(state.wealthItemsUpdatedAt)||0;if(forceAll||rt>lt){state.wealthItems=s.wealthItems;state.wealthItemsUpdatedAt=rt;}} if(s.calcSettings){const rt=Number(s.calcSettingsUpdatedAt)||0;const lt=Number(state.calcSettingsUpdatedAt)||0;if(forceAll||rt>lt){state.calcSettings={...DEFAULT_CALC_SETTINGS,...s.calcSettings};state.calcSettingsUpdatedAt=rt;}} if(Array.isArray(s.wealthHistory))state.wealthHistory=s.wealthHistory; state.scenario=Number(s.scenario)||state.scenario||1; state.cloudUpdatedAt=s.updatedAt||null; if(s.askTaxFreeRemaining!==undefined)state.askTaxFreeRemaining=s.askTaxFreeRemaining; if(s.askTaxFreeSetDate!==undefined)state.askTaxFreeSetDate=s.askTaxFreeSetDate; if(s.askScreeningRate!==undefined)state.askScreeningRate=s.askScreeningRate; if(s.askPortfolioStart!==undefined)state.askPortfolioStart=s.askPortfolioStart; recomputeUnrealizedSnapshots(); saveState(false,true); render(); se.textContent="Synkronisert fra skyen ("+new Date(s.updatedAt).toLocaleTimeString("nb-NO")+")."; return true; } return false; }catch(e){console.error("loadFromCloud feil:",e);se.textContent="Nettverksfeil: "+e.message;return false;} }
+async function loadFromCloud(forceAll=false){ const se=document.getElementById("quoteStatus"); try{ const res=await fetch("/api/state?_="+Date.now(),{cache:"no-store"}); if(!res.ok){se.textContent="Kunne ikke hente fra skyen (HTTP "+res.status+").";return false;} const data=await res.json(); if(data.exists&&data.state){ const s=data.state; if(Array.isArray(s.holdings)&&(forceAll||s.holdings.length>0||state.holdings.length===0))state.holdings=s.holdings; if(Array.isArray(s.funds)&&(forceAll||s.funds.length>0||state.funds.length===0))state.funds=s.funds; if(Array.isArray(s.fundDeposits))state.fundDeposits=s.fundDeposits; if(Array.isArray(s.transactions))state.transactions=s.transactions; if(Array.isArray(s.wealthItems)){const rt=Number(s.wealthItemsUpdatedAt)||0;const lt=Number(state.wealthItemsUpdatedAt)||0;if(forceAll||rt>lt){state.wealthItems=s.wealthItems;state.wealthItemsUpdatedAt=rt;}} if(s.calcSettings){const rt=Number(s.calcSettingsUpdatedAt)||0;const lt=Number(state.calcSettingsUpdatedAt)||0;if(forceAll||rt>lt){state.calcSettings={...DEFAULT_CALC_SETTINGS,...s.calcSettings};state.calcSettingsUpdatedAt=rt;}} if(Array.isArray(s.wealthHistory))state.wealthHistory=s.wealthHistory; if(s.lastHistorySnapshot!==undefined)state.lastHistorySnapshot=s.lastHistorySnapshot; state.scenario=Number(s.scenario)||state.scenario||1; state.cloudUpdatedAt=s.updatedAt||null; if(s.askTaxFreeRemaining!==undefined)state.askTaxFreeRemaining=s.askTaxFreeRemaining; if(s.askTaxFreeSetDate!==undefined)state.askTaxFreeSetDate=s.askTaxFreeSetDate; if(s.askScreeningRate!==undefined)state.askScreeningRate=s.askScreeningRate; if(s.askPortfolioStart!==undefined)state.askPortfolioStart=s.askPortfolioStart; recomputeUnrealizedSnapshots(); saveState(false,true); render(); se.textContent="Synkronisert fra skyen ("+new Date(s.updatedAt).toLocaleTimeString("nb-NO")+")."; return true; } return false; }catch(e){console.error("loadFromCloud feil:",e);se.textContent="Nettverksfeil: "+e.message;return false;} }
 
 async function saveToCloud(showMessage=false){ const se=document.getElementById("quoteStatus"); const payload={schemaVersion:SCHEMA_VERSION,scenario:state.scenario,holdings:state.holdings,funds:state.funds,fundDeposits:state.fundDeposits,transactions:state.transactions,askTaxFreeRemaining:state.askTaxFreeRemaining,askTaxFreeSetDate:state.askTaxFreeSetDate,askScreeningRate:state.askScreeningRate,askPortfolioStart:state.askPortfolioStart,wealthItems:state.wealthItems||[],wealthItemsUpdatedAt:state.wealthItemsUpdatedAt||0,calcSettings:state.calcSettings||{...DEFAULT_CALC_SETTINGS},calcSettingsUpdatedAt:state.calcSettingsUpdatedAt||0,wealthHistory:state.wealthHistory||[],lastHistorySnapshot:state.lastHistorySnapshot||null,baseUpdatedAt:state.cloudUpdatedAt}; console.log("📤 Sender til skyen:",{holdings:payload.holdings.length,funds:payload.funds.length,wealthItems:payload.wealthItems.length,wealthHistory:payload.wealthHistory.length}); try{ const res=await fetch("/api/state",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)}); if(res.status===409){const cd=await res.json();if(cd.state){const s=cd.state;if(Array.isArray(s.holdings))state.holdings=s.holdings;if(Array.isArray(s.funds))state.funds=s.funds;if(Array.isArray(s.fundDeposits))state.fundDeposits=s.fundDeposits;if(Array.isArray(s.transactions))state.transactions=s.transactions;if(Array.isArray(s.wealthItems)){state.wealthItems=s.wealthItems;state.wealthItemsUpdatedAt=Number(s.wealthItemsUpdatedAt)||0;}if(s.calcSettings){state.calcSettings={...DEFAULT_CALC_SETTINGS,...s.calcSettings};state.calcSettingsUpdatedAt=Number(s.calcSettingsUpdatedAt)||0;}if(Array.isArray(s.wealthHistory))state.wealthHistory=s.wealthHistory;state.cloudUpdatedAt=s.updatedAt||null;recomputeUnrealizedSnapshots();saveState(false,true);render();}se.textContent="⚠️ Skyen hadde nyere data – hentet nyeste.";return false;} if(!res.ok)throw new Error("HTTP "+res.status); const d=await res.json(); state.cloudUpdatedAt=d.updatedAt||state.cloudUpdatedAt; saveState(false,true); if(showMessage)se.textContent="✓ Lastet opp til skyen ("+new Date(d.updatedAt).toLocaleTimeString("nb-NO")+")"; return true; }catch(e){console.error("❌ Upload feilet:",e);if(showMessage)se.textContent="❌ Upload feilet: "+e.message;return false;} }
 
@@ -1112,24 +815,7 @@ function saveTransaction(){const d=document.getElementById("txDate").value;const
 function deleteTransaction(id){if(!confirm("Slett transaksjonen?"))return;state.transactions=state.transactions.filter(t=>t.id!==id);saveState(true);render();}
 function renderTransactions(){const tb=document.getElementById("txBody");const sm=document.getElementById("txSummary");if(!tb||!sm)return;const fl=state.ownerFilter==="Alle"?state.transactions:state.transactions.filter(t=>t.owner===state.ownerFilter);if(!fl.length){tb.innerHTML=`<tr><td colspan="11" style="color:var(--muted);text-align:center">Ingen transaksjoner.</td></tr>`;sm.innerHTML="";return;}const s=[...fl].sort((a,b)=>b.date.localeCompare(a.date));tb.innerHTML=s.map(tx=>{const su=tx.quantity*tx.price;const tc=tx.type==="buy"?su+tx.commission:su-tx.commission;const tb2=tx.type==="buy"?`<span class="badge badge-buy">Kjøp</span>`:`<span class="badge badge-sell">Salg</span>`;const rh=tx.realized!=null?`<span class="tx-realized ${tx.realized>=0?"pos":"neg"}">${fmtChangeNOK(tx.realized)}</span>`:"–";return`<tr><td>${tx.date}</td><td><strong>${tx.name}</strong><div style="font-size:.72rem;color:var(--muted)">${tx.symbol}</div></td><td>${tb2}</td><td class="num">${tx.quantity}</td><td class="num">${fmtPrice(tx.price)}</td><td class="num">${fmtNOK(tc)}</td><td class="num">${tx.commission>0?fmtNOK(tx.commission):"–"}</td><td class="num">${rh}</td><td>${ownerBadge(tx.owner)}</td><td style="font-size:.82rem;color:var(--muted)">${tx.note||"–"}</td><td><button class="sm danger" onclick="deleteTransaction('${tx.id}')">Slett</button></td></tr>`;}).join("");const tbuy=fl.filter(t=>t.type==="buy").reduce((s,t)=>s+t.quantity*t.price+t.commission,0);const tsell=fl.filter(t=>t.type==="sell").reduce((s,t)=>s+t.quantity*t.price-t.commission,0);const treal=fl.filter(t=>t.realized!=null).reduce((s,t)=>s+t.realized,0);const hr=fl.some(t=>t.realized!=null);sm.innerHTML=`<div class="tx-summary-item"><span class="tx-summary-label">Antall</span><span class="tx-summary-value">${fl.length}</span></div><div class="tx-summary-item"><span class="tx-summary-label">Kjøpt</span><span class="tx-summary-value" style="color:var(--ok)">${fmtNOK(tbuy)}</span></div><div class="tx-summary-item"><span class="tx-summary-label">Solgt</span><span class="tx-summary-value" style="color:var(--danger)">${fmtNOK(tsell)}</span></div>${hr?`<div class="tx-summary-item"><span class="tx-summary-label">Realisert</span><span class="tx-summary-value ${treal>=0?"pos":"neg"}">${fmtChangeNOK(treal)}</span></div>`:""}`;}
 
-function render(){
-const fl=state.ownerFilter==="Alle"?state.holdings:state.holdings.filter(h=>h.owner===state.ownerFilter);let tg=0,tv=0,hq=false,ug=0;const mo=Array.from({length:12},()=>({Kenneth:0,Marielle:0,Ufordelt:0}));
-state.holdings.forEach(h=>{const g=h.shares*h.dividendPerShare*state.scenario;if(h.owner==="Ufordelt")ug+=g;if(h.months.length>0&&(state.ownerFilter==="Alle"||h.owner===state.ownerFilter)){const pm=g/h.months.length;h.months.forEach(m=>{mo[m-1][h.owner]+=pm;});}});
-fl.forEach(h=>{tg+=h.shares*h.dividendPerShare*state.scenario;const q=state.quotes[h.symbol];if(q&&typeof q.price==="number"){tv+=h.shares*q.price;hq=true;}});
-state.funds.forEach(f=>{tv+=Number(f.amount)||0;});
-const hov={Kenneth:0,Marielle:0,Ufordelt:0};state.holdings.forEach(h=>{const q=state.quotes[h.symbol];const p=q&&typeof q.price==="number"?q.price:null;if(p!=null)hov[h.owner]=(hov[h.owner]||0)+h.shares*p;});state.funds.forEach(f=>{hov[f.owner]=(hov[f.owner]||0)+(Number(f.amount)||0);});
-document.getElementById("kpiGross").textContent=fmtNOK(tg);document.getElementById("kpiGrossSub").textContent=`Scenario ${state.scenario.toFixed(2).replace(".",",")}×`;document.getElementById("kpiValue").textContent=hq||state.funds.length?fmtNOK(tv):"Ikke hentet";document.getElementById("scenarioLabel").textContent=`${state.scenario.toFixed(2).replace(".",",")}×`;document.getElementById("scenarioSlider").value=state.scenario;
-const kvo=document.getElementById("kpiValueOwners");if(kvo)kvo.innerHTML=`<div class="kpi-owner-row"><span class="owner-dot k"></span><span class="owner-name">Kenneth</span><span class="owner-amount">${fmtNOK(hov.Kenneth||0)}</span></div><div class="kpi-owner-row"><span class="owner-dot m"></span><span class="owner-name">Marielle</span><span class="owner-amount">${fmtNOK(hov.Marielle||0)}</span></div>${hov.Ufordelt>0?`<div class="kpi-owner-row"><span class="owner-dot u"></span><span class="owner-name">Ufordelt</span><span class="owner-amount">${fmtNOK(hov.Ufordelt)}</span></div>`:""}`;
-const{totalAgg:ta}=buildAggBuckets();const td=ta["Totalt"].day;const dp=td.ref>0?(td.diff/td.ref)*100:null;const kd=document.getElementById("kpiDayChange");if(kd){if(dp!=null){kd.textContent=`${fmtChangePct(dp)} (${fmtChangeNOK(td.diff)})`;kd.className="kpi-value "+(td.diff>=0?"pos":"neg");}else{kd.textContent="–";kd.className="kpi-value";}}
-const ko=document.getElementById("kpiOwnerChanges");if(ko){const k=ta["Kenneth"].day,m=ta["Marielle"].day;const kp=k.ref>0?(k.diff/k.ref)*100:null;const mp=m.ref>0?(m.diff/m.ref)*100:null;ko.innerHTML=`<div class="kpi-owner-row ${kp==null?"neutral":k.diff>=0?"pos":"neg"}"><span class="owner-dot k"></span><span class="owner-name">Kenneth</span><span class="owner-amount">${kp!=null?`${fmtChangePct(kp)} ${fmtChangeNOK(k.diff)}`:"–"}</span></div><div class="kpi-owner-row ${mp==null?"neutral":m.diff>=0?"pos":"neg"}"><span class="owner-dot m"></span><span class="owner-name">Marielle</span><span class="owner-amount">${mp!=null?`${fmtChangePct(mp)} ${fmtChangeNOK(m.diff)}`:"–"}</span></div>`;}
-renderAskKpi();
-const bn=document.getElementById("unassignedBanner");if(ug>0){bn.classList.add("visible");document.getElementById("unassignedText").textContent=`${fmtNOK(ug)} i utbytte er «Ufordelt».`;}else bn.classList.remove("visible");
-const mm=Math.max(1,...mo.map(m=>m.Kenneth+m.Marielle+m.Ufordelt));const ch=document.getElementById("monthlyChart");ch.innerHTML="";mo.forEach((m,i)=>{const t=m.Kenneth+m.Marielle+m.Ufordelt;const pc=(t/mm)*145;const col=document.createElement("div");col.className="bar-col"+(selectedMonth===i+1?" selected":"");col.onclick=()=>toggleMonthSelection(i+1);col.innerHTML=`<div class="bar-total">${t>0?Math.round(t).toLocaleString("nb-NO"):""}</div><div class="bar-stack"><div class="seg-k" style="height:${t>0?(m.Kenneth/t)*pc:0}px"></div><div class="seg-m" style="height:${t>0?(m.Marielle/t)*pc:0}px"></div><div class="seg-u" style="height:${t>0?(m.Ufordelt/t)*pc:0}px"></div></div><div class="bar-label">${MONTHS[i]}</div>`;ch.appendChild(col);});
-renderPortfolioOverview();renderMonthlyDetail();renderFunds();renderPerformance();renderTransactions();renderDividendReminders(); // 🆕
-snapshotWealthHistory(); // 🆕 Ta daglig snapshot
-renderWealthTab();
-if(state.quotesUpdatedAt){const mn=Math.max(0,Math.round((Date.now()-state.quotesUpdatedAt)/6e4));document.getElementById("quoteStatus").textContent=`Siste kursoppdatering: for ${mn} min siden.`;}
-}
+function render(){ const fl=state.ownerFilter==="Alle"?state.holdings:state.holdings.filter(h=>h.owner===state.ownerFilter);let tg=0,tv=0,hq=false,ug=0;const mo=Array.from({length:12},()=>({Kenneth:0,Marielle:0,Ufordelt:0})); state.holdings.forEach(h=>{const g=h.shares*h.dividendPerShare*state.scenario;if(h.owner==="Ufordelt")ug+=g;if(h.months.length>0&&(state.ownerFilter==="Alle"||h.owner===state.ownerFilter)){const pm=g/h.months.length;h.months.forEach(m=>{mo[m-1][h.owner]+=pm;});}}); fl.forEach(h=>{tg+=h.shares*h.dividendPerShare*state.scenario;const q=state.quotes[h.symbol];if(q&&typeof q.price==="number"){tv+=h.shares*q.price;hq=true;}}); state.funds.forEach(f=>{tv+=Number(f.amount)||0;}); const hov={Kenneth:0,Marielle:0,Ufordelt:0};state.holdings.forEach(h=>{const q=state.quotes[h.symbol];const p=q&&typeof q.price==="number"?q.price:null;if(p!=null)hov[h.owner]=(hov[h.owner]||0)+h.shares*p;});state.funds.forEach(f=>{hov[f.owner]=(hov[f.owner]||0)+(Number(f.amount)||0);}); document.getElementById("kpiGross").textContent=fmtNOK(tg);document.getElementById("kpiGrossSub").textContent=`Scenario ${state.scenario.toFixed(2).replace(".",",")}×`;document.getElementById("kpiValue").textContent=hq||state.funds.length?fmtNOK(tv):"Ikke hentet";document.getElementById("scenarioLabel").textContent=`${state.scenario.toFixed(2).replace(".",",")}×`;document.getElementById("scenarioSlider").value=state.scenario; const kvo=document.getElementById("kpiValueOwners");if(kvo)kvo.innerHTML=`<div class="kpi-owner-row"><span class="owner-dot k"></span><span class="owner-name">Kenneth</span><span class="owner-amount">${fmtNOK(hov.Kenneth||0)}</span></div><div class="kpi-owner-row"><span class="owner-dot m"></span><span class="owner-name">Marielle</span><span class="owner-amount">${fmtNOK(hov.Marielle||0)}</span></div>${hov.Ufordelt>0?`<div class="kpi-owner-row"><span class="owner-dot u"></span><span class="owner-name">Ufordelt</span><span class="owner-amount">${fmtNOK(hov.Ufordelt)}</span></div>`:""}`; const{totalAgg:ta}=buildAggBuckets();const td=ta["Totalt"].day;const dp=td.ref>0?(td.diff/td.ref)*100:null;const kd=document.getElementById("kpiDayChange");if(kd){if(dp!=null){kd.textContent=`${fmtChangePct(dp)} (${fmtChangeNOK(td.diff)})`;kd.className="kpi-value "+(td.diff>=0?"pos":"neg");}else{kd.textContent="–";kd.className="kpi-value";}} const ko=document.getElementById("kpiOwnerChanges");if(ko){const k=ta["Kenneth"].day,m=ta["Marielle"].day;const kp=k.ref>0?(k.diff/k.ref)*100:null;const mp=m.ref>0?(m.diff/m.ref)*100:null;ko.innerHTML=`<div class="kpi-owner-row ${kp==null?"neutral":k.diff>=0?"pos":"neg"}"><span class="owner-dot k"></span><span class="owner-name">Kenneth</span><span class="owner-amount">${kp!=null?`${fmtChangePct(kp)} ${fmtChangeNOK(k.diff)}`:"–"}</span></div><div class="kpi-owner-row ${mp==null?"neutral":m.diff>=0?"pos":"neg"}"><span class="owner-dot m"></span><span class="owner-name">Marielle</span><span class="owner-amount">${mp!=null?`${fmtChangePct(mp)} ${fmtChangeNOK(m.diff)}`:"–"}</span></div>`;} renderAskKpi(); const bn=document.getElementById("unassignedBanner");if(ug>0){bn.classList.add("visible");document.getElementById("unassignedText").textContent=`${fmtNOK(ug)} i utbytte er «Ufordelt».`;}else bn.classList.remove("visible"); const mm=Math.max(1,...mo.map(m=>m.Kenneth+m.Marielle+m.Ufordelt));const ch=document.getElementById("monthlyChart");ch.innerHTML="";mo.forEach((m,i)=>{const t=m.Kenneth+m.Marielle+m.Ufordelt;const pc=(t/mm)*145;const col=document.createElement("div");col.className="bar-col"+(selectedMonth===i+1?" selected":"");col.onclick=()=>toggleMonthSelection(i+1);col.innerHTML=`<div class="bar-total">${t>0?Math.round(t).toLocaleString("nb-NO"):""}</div><div class="bar-stack"><div class="seg-k" style="height:${t>0?(m.Kenneth/t)*pc:0}px"></div><div class="seg-m" style="height:${t>0?(m.Marielle/t)*pc:0}px"></div><div class="seg-u" style="height:${t>0?(m.Ufordelt/t)*pc:0}px"></div></div><div class="bar-label">${MONTHS[i]}</div>`;ch.appendChild(col);}); renderPortfolioOverview();renderMonthlyDetail();renderFunds();renderPerformance();renderTransactions();renderDividendReminders(); snapshotWealthHistory(); renderWealthTab(); if(state.quotesUpdatedAt){const mn=Math.max(0,Math.round((Date.now()-state.quotesUpdatedAt)/6e4));document.getElementById("quoteStatus").textContent=`Siste kursoppdatering: for ${mn} min siden.`;} }
 
 async function syncExdayMonths(){const se=document.getElementById("quoteStatus");se.textContent="Henter betalingsmåneder…";const sy=[...new Set(state.holdings.map(h=>h.symbol.replace(/\.OL$/i,"")).filter(Boolean))];if(!sy.length)return;try{const r=await fetch(`/api/exday?symbols=${encodeURIComponent(sy.join(","))}`);if(!r.ok)throw new Error("HTTP "+r.status);const d=await r.json();const dt=d.data||{};let uc=0;state.holdings.forEach(h=>{const tk=h.symbol.toUpperCase().replace(/\.OL$/i,"");const i=dt[tk];if(i&&Array.isArray(i.months)&&i.months.length){h.months=i.months;uc++;}});saveState(false);render();se.textContent=`Oppdaterte ${uc} selskap(er).`;}catch(e){se.textContent="Kunne ikke hente: "+e.message;}}
 async function fetchQuotes(){const sy=[...new Set([...state.holdings.map(h=>h.symbol),...state.funds.map(f=>f.symbol)].filter(Boolean))];if(!sy.length)return;const se=document.getElementById("quoteStatus");const ee=document.getElementById("quoteErrors");se.textContent="Henter kurser…";ee.textContent="";try{const r=await fetch(`/api/quotes?force=1&symbols=${encodeURIComponent(sy.join(","))}`);if(!r.ok)throw new Error("HTTP "+r.status);const d=await r.json();if(d.quotes){state.quotes={...state.quotes,...d.quotes};state.holdings.forEach(h=>{const q=d.quotes[h.symbol];if(!q)return;if(q.recommendation)h.recommendation=q.recommendation;if(typeof q.targetPrice==="number")h.targetPrice=q.targetPrice;});state.quotesUpdatedAt=Date.now();applyMarketChangeToFunds();recomputeUnrealizedSnapshots();saveState(false,true);}if(Array.isArray(d.errors)&&d.errors.length)ee.textContent="Kunne ikke hente: "+d.errors.map(e=>e.symbol).join(", ");render();}catch(e){se.textContent="Kursfeil: "+e.message;}}
@@ -1174,7 +860,7 @@ function moveTableColumn(k,id,dir){ensureTableCustomizationState();const c=state
 function toggleTableColumn(k,id){ensureTableCustomizationState();const hk=k==="holdings"?"hiddenHoldings":"hiddenPerf";const h=state.columns[hk];const ix=h.indexOf(id);if(ix>=0)h.splice(ix,1);else h.push(id);saveState();render();}
 function resetTableLayout(k){ensureTableCustomizationState();if(k==="holdings"){state.holdingsOrder=state.holdings.map(h=>h.id);state.columns.holdings=TABLE_COL_DEFS.holdings.map(c=>c.id);state.columns.hiddenHoldings=[];}saveState();render();}
 function renderTableToolbar(k,cid){ensureTableCustomizationState();const el=document.getElementById(cid);if(!el)return;const defs=TABLE_COL_DEFS[k];const order=state.columns[k];const hk=k==="holdings"?"hiddenHoldings":"hiddenPerf";const hidden=state.columns[hk];const sv=state.sortMode[k]||"manual";const pid=`settingsPanel-${k}`;const bid=`settingsBtn-${k}`;const ch=order.map((id,i)=>{const d=defs.find(x=>x.id===id);if(!d)return"";const ih=hidden.includes(id);return`<label class="col-chip ${ih?"hidden":""}"><input type="checkbox" ${!ih?"checked":""} onchange="toggleTableColumn('${k}','${id}')"/><span class="chip-label">${d.label}</span><button type="button" class="chip-move" ${i===0?"disabled":""} onclick="event.stopPropagation();moveTableColumn('${k}','${id}',-1)">‹</button><button type="button" class="chip-move" ${i===order.length-1?"disabled":""} onclick="event.stopPropagation();moveTableColumn('${k}','${id}',1)">›</button></label>`;}).join("");el.innerHTML=`<div class="settings-wrapper"><button type="button" id="${bid}" class="settings-btn" onclick="toggleSettingsPanel('${k}')">⚙️ Innstillinger</button><div id="${pid}" class="settings-panel"><div class="settings-panel-header"><strong>Tabellinnstillinger</strong><button type="button" class="settings-panel-close" onclick="toggleSettingsPanel('${k}')">✕</button></div><div class="settings-row"><div class="settings-row-label">Sortering</div><select class="settings-select" onchange="setTableSort('${k}',this.value)"><option value="manual" ${sv==="manual"?"selected":""}>Manuell</option><option value="alpha-asc" ${sv==="alpha-asc"?"selected":""}>Navn A→Å</option><option value="alpha-desc" ${sv==="alpha-desc"?"selected":""}>Navn Å→A</option></select></div><div class="settings-row"><div class="settings-row-label">Kolonner</div><div class="col-chips">${ch}</div></div><button type="button" class="settings-reset-btn" onclick="resetTableLayout('${k}')">Tilbakestill</button></div></div>`;}
-function toggleSettingsPanel(k){const p=document.getElementById(`settingsPanel-${k}`);const b=document.getElementById(`settingsBtn-${k}`);if(!p)return;const io=p.classList.contains("open");document.querySelectorAll(".settings-panel.open").forEach(x=>x.classList.remove("open"));if(!io)p.classList.add("open");}
+function toggleSettingsPanel(k){const p=document.getElementById(`settingsPanel-${k}`);if(!p)return;const io=p.classList.contains("open");document.querySelectorAll(".settings-panel.open").forEach(x=>x.classList.remove("open"));if(!io)p.classList.add("open");}
 function attachDragHandlers(tb,k,rk){let di=null;[...tb.querySelectorAll("tr[data-row-idx]")].forEach(tr=>{const ix=Number(tr.dataset.rowIdx);tr.draggable=true;tr.addEventListener("dragstart",e=>{di=ix;e.dataTransfer.setData("text/plain",String(ix));});tr.addEventListener("dragover",e=>{e.preventDefault();tr.classList.add("drag-over");});tr.addEventListener("dragleave",()=>tr.classList.remove("drag-over"));tr.addEventListener("drop",e=>{e.preventDefault();tr.classList.remove("drag-over");const fr=di!=null?di:Number(e.dataTransfer.getData("text/plain"));if(!Number.isNaN(fr)&&fr!==ix){const ka=k==="holdings"?state.holdingsOrder:state.perfOrder;const fp=ka.indexOf(rk[fr]);const tp=ka.indexOf(rk[ix]);if(fp!==-1&&tp!==-1)moveTableRow(k,fp,tp);}di=null;});});}
 
 const _origRender=render;

@@ -45,9 +45,9 @@ export default async function handler(req, res) {
         });
       }
 
-      // 🆕 Lagre ALLE felt fra frontend
+      // 🆕 Lagre ALLE felt fra frontend (inkludert watchlist, wealthItems, calcSettings, wealthHistory)
       const toSave = {
-        schemaVersion: payload.schemaVersion || 19,
+        schemaVersion: payload.schemaVersion || 21,
         scenario: Number(payload.scenario) || 1,
         holdings: payload.holdings,
         funds: Array.isArray(payload.funds) ? payload.funds : [],
@@ -57,7 +57,6 @@ export default async function handler(req, res) {
         askTaxFreeSetDate: payload.askTaxFreeSetDate || null,
         askScreeningRate: payload.askScreeningRate ?? 0.024,
         askPortfolioStart: payload.askPortfolioStart || "2023-01-01",
-        // 🆕 Nye felt for formue
         wealthItems: Array.isArray(payload.wealthItems) ? payload.wealthItems : [],
         wealthItemsUpdatedAt: payload.wealthItemsUpdatedAt || 0,
         calcSettings: payload.calcSettings || {
@@ -68,6 +67,10 @@ export default async function handler(req, res) {
           askWithdrawalTax: 37.84
         },
         calcSettingsUpdatedAt: payload.calcSettingsUpdatedAt || 0,
+        wealthHistory: Array.isArray(payload.wealthHistory) ? payload.wealthHistory : [],
+        lastHistorySnapshot: payload.lastHistorySnapshot || null,
+        watchlist: Array.isArray(payload.watchlist) ? payload.watchlist : [],
+        watchlistPeriods: payload.watchlistPeriods || {},
         updatedAt: new Date().toISOString()
       };
 
